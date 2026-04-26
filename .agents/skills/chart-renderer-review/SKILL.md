@@ -1,11 +1,15 @@
 ---
 name: delfos-web-chart-renderer-review
-description: Use para criar ou revisar ChartRenderer, modelos de chart, adapters fl_chart/graphic, cards de gráfico, KPI cards, responsividade, tooltips e fallback textual.
+description: Revise ChartRenderer Flutter: modelos de chart, adapters fl_chart/graphic, KPI cards, tooltips, responsividade e fallback textual.
 ---
 
 # Skill — ChartRenderer do Delfos Web
 
 Use esta skill quando a tarefa envolver gráficos, KPIs, dashboards, ranking, tabelas analíticas, cards de gráfico, adapters `fl_chart`/`graphic` ou normalização de dados para visualização.
+
+## Quando não usar
+
+Não use para componente visual comum sem gráfico. Para botão, card, modal, toolbar ou layout geral, use `delfos-web-design-system-review`.
 
 ## Leitura obrigatória antes de agir
 
@@ -45,6 +49,15 @@ lib/shared/charts/
     └── delfos_chart_card.dart
 ```
 
+## Fluxo obrigatório
+
+1. Definir contrato declarativo do gráfico antes do adapter concreto.
+2. Garantir que a feature entregue dados normalizados.
+3. Escolher adapter apenas dentro de `shared/charts/adapters/`.
+4. Modelar loading, empty, error e fallback textual.
+5. Validar tema claro/escuro e responsividade.
+6. Evitar depender apenas de cor para transmitir informação.
+
 ## Tipos iniciais
 
 - KPI card
@@ -74,3 +87,11 @@ lib/shared/charts/
 - O gráfico é responsivo?
 - A legenda não quebra em telas menores?
 - O gráfico não depende apenas de cor?
+
+## Saída esperada
+
+- tipos/configurações de gráficos alterados;
+- adapters afetados;
+- estados visuais contemplados;
+- validação responsiva;
+- riscos de acoplamento encontrados.

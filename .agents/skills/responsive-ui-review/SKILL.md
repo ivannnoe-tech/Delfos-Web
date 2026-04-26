@@ -1,11 +1,15 @@
 ---
 name: delfos-web-responsive-ui-review
-description: Use para revisar responsividade, breakpoints, layout web/mobile/tablet, sidebar, topbar, grids, tabelas, filtros e adaptação visual em Flutter Web.
+description: Revise responsividade Flutter Web: breakpoints, mobile/tablet/desktop/wide, sidebar, topbar, grids, tabelas, filtros e modais.
 ---
 
 # Skill — Responsividade e Layout Web
 
 Use esta skill quando a tarefa envolver adaptação de tela, grid, sidebar, topbar, tabela, modal, filtro, toolbar, página de dashboard ou comportamento em larguras diferentes.
+
+## Quando não usar
+
+Não use para regra de negócio, HTTP ou modelagem de contrato. Para UI compartilhada, combine com `delfos-web-design-system-review`.
 
 ## Leitura obrigatória antes de agir
 
@@ -23,6 +27,15 @@ tablet:  640–1023
 desktop: 1024–1439
 wide:    >= 1440
 ```
+
+## Fluxo obrigatório
+
+1. Identificar os breakpoints afetados.
+2. Definir comportamento de sidebar/topbar/filtros/cards/tabelas antes de codar.
+3. Validar overflow, scroll e truncamento de textos.
+4. Garantir acesso às ações críticas em telas menores.
+5. Validar loading, empty e error também nos breakpoints.
+6. Conferir claro/escuro após ajustes de layout.
 
 ## Regras obrigatórias
 
@@ -54,3 +67,10 @@ wide:    >= 1440
 - Tabelas continuam utilizáveis?
 - Gráficos ajustam legenda, labels e altura?
 - Estados loading/empty/error também são responsivos?
+
+## Saída esperada
+
+- breakpoints validados;
+- problemas de overflow corrigidos/encontrados;
+- comportamento de sidebar/topbar/filtros;
+- pendências visuais por viewport.

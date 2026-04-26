@@ -1,11 +1,15 @@
 ---
 name: delfos-web-flutter-structure
-description: Use ao criar ou reorganizar a estrutura Flutter Web do delfos-web, incluindo pastas core/shared/features, Riverpod, go_router, tema, network, bootstrap e testes base.
+description: Crie ou reorganize estrutura Flutter Web do delfos-web: core, shared, features, Riverpod, go_router, tema, network e testes.
 ---
 
 # Skill — Estrutura Flutter Web do delfos-web
 
 Use esta skill quando a tarefa envolver criação, reorganização ou revisão da base técnica do `delfos-web`.
+
+## Quando não usar
+
+Não use para revisar contrato de API isolado, corrigir CI ou desenhar componente específico sem impacto estrutural. Para mudanças grandes, use também `delfos-web-execution-plan`.
 
 ## Leitura obrigatória antes de agir
 
@@ -67,27 +71,41 @@ lib/
     └── preferences/
 ```
 
+## Fluxo obrigatório
+
+1. Conferir padrão existente antes de criar pasta/arquivo novo.
+2. Separar `core`, `shared` e `features`.
+3. Garantir feature em `data → domain → application → presentation`.
+4. Centralizar rotas em `core/router`.
+5. Centralizar network em `core/network`.
+6. Centralizar tokens e tema em `core/theme`.
+7. Prever testes e estados visuais obrigatórios.
+
 ## Regras de implementação
 
-- Features seguem `data → domain → application → presentation`.
 - Widgets não fazem chamada HTTP direta.
 - Providers/controllers orquestram estado.
 - DTOs ficam na camada `data`.
 - Entidades ficam na camada `domain`.
 - Componentes compartilhados ficam em `shared/widgets`.
 - Layouts compartilhados ficam em `shared/layout`.
-- Tema e tokens ficam em `core/theme`.
-- Rotas ficam em `core/router`.
-- Network fica em `core/network`.
 - Não usar `Navigator.push` direto em features.
 - Não criar componente visual comum dentro de feature.
 
 ## Checklist de saída
 
-- `flutter analyze` previsto/rodando sem warnings.
-- `flutter test` previsto/rodando.
-- tema claro e escuro respeitados.
-- rotas centralizadas.
-- nenhum import direto de biblioteca de gráfico em features.
-- nenhum hardcode de cor em tela de feature.
-- documentação atualizada quando a estrutura mudar.
+- `flutter analyze` previsto/executado quando existir.
+- `flutter test` previsto/executado quando existir.
+- Tema claro e escuro respeitados.
+- Rotas centralizadas.
+- Nenhum import direto de biblioteca de gráfico em features.
+- Nenhum hardcode de cor em tela de feature.
+- Documentação atualizada quando a estrutura mudar.
+
+## Saída esperada
+
+- estrutura criada/alterada;
+- decisões técnicas tomadas;
+- comandos executados ou pendentes;
+- riscos conhecidos;
+- documentação atualizada.

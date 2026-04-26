@@ -48,20 +48,26 @@ Use a skill mais específica quando a tarefa se encaixar em um destes fluxos:
 
 | Skill | Quando usar |
 |---|---|
+| `delfos-web-execution-plan` | planejar telas, componentes, estados, contratos e validações antes de editar |
 | `delfos-web-flutter-structure` | criar/reorganizar base Flutter Web, pastas, Riverpod, go_router, tema e testes |
 | `delfos-web-design-system-review` | criar/revisar componentes, tokens, tema claro/escuro, layout e consistência visual |
 | `delfos-web-chart-renderer-review` | criar/revisar ChartRenderer, adapters, KPI cards e gráficos |
 | `delfos-web-responsive-ui-review` | revisar breakpoints, sidebar, topbar, grids, filtros, tabelas e modais |
 | `delfos-web-api-integration-review` | criar/revisar clients HTTP, DTOs, mappers, repositories e tratamento de erro |
+| `delfos-web-webapp-testing` | validar tela em navegador, console, tema claro/escuro, responsividade e jornadas |
+| `delfos-web-ci-fix-review` | corrigir falhas de Flutter analyze/test/build e CI com causa raiz |
 
 Regras:
 
 - skills complementam este `AGENTS.md`; não substituem `docs/`.
+- se a tarefa for grande, estrutural ou tocar várias telas/arquivos, comece com `delfos-web-execution-plan`.
 - se a tarefa criar estrutura Flutter, use `delfos-web-flutter-structure`.
 - se a tarefa mexer em UI compartilhada, use `delfos-web-design-system-review`.
 - se a tarefa mexer em dashboards/gráficos, use `delfos-web-chart-renderer-review`.
 - se a tarefa mexer em layout responsivo, use `delfos-web-responsive-ui-review`.
 - se a tarefa consumir API, use `delfos-web-api-integration-review`.
+- se a tarefa precisar validar tela renderizada, use `delfos-web-webapp-testing`.
+- se houver erro de analyze/test/build/CI, use `delfos-web-ci-fix-review`.
 
 ---
 

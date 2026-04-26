@@ -1,11 +1,15 @@
 ---
 name: delfos-web-api-integration-review
-description: Use para criar ou revisar clients HTTP com dio, DTOs, repositories, mappers, autenticação, tratamento de erro e consumo de contratos do delfos-api pelo Flutter Web.
+description: Revise integração HTTP Flutter com delfos-api: dio, clients, DTOs, repositories, mappers, auth, erros, loading e contratos.
 ---
 
 # Skill — Integração do delfos-web com delfos-api
 
 Use esta skill quando a tarefa envolver chamadas HTTP, `dio`, clients, repositories, DTOs, mappers, autenticação, tratamento de erro, loading, retry, refresh token ou consumo de contratos do `delfos-api`.
+
+## Quando não usar
+
+Não use para UI sem API, ChartRenderer sem backend ou regra visual. Para mudança de contrato no backend, acione também `delfos-api-contract-review` no repositório da API.
 
 ## Leitura obrigatória antes de agir
 
@@ -33,6 +37,16 @@ features/<feature>/
 └── presentation/
 ```
 
+## Fluxo obrigatório
+
+1. Ler o contrato da API antes de criar DTO.
+2. Criar client/repository na camada `data`.
+3. Separar DTO de entidade de domínio.
+4. Criar mapper explícito.
+5. Modelar estados de loading, empty, error, permission e configuração incompleta.
+6. Mapear erro HTTP para erro de aplicação.
+7. Garantir que widget não conhece `dio`, URL ou payload bruto.
+
 ## Regras obrigatórias
 
 - Widget não chama HTTP.
@@ -41,7 +55,6 @@ features/<feature>/
 - DTO é separado da entidade de domínio.
 - Mapper converte DTO para domínio.
 - Erro da API vira erro padronizado de aplicação.
-- Loading, empty, error, permission e configuração incompleta são modelados.
 - Token fica em storage seguro definido pelo projeto.
 - Base URL vem de configuração, não de hardcode.
 
@@ -66,3 +79,11 @@ Diferenciar:
 - O contrato do backend foi respeitado?
 - Testes cobrem sucesso e erro?
 - Não há endpoint/base URL hardcoded?
+
+## Saída esperada
+
+- clients/repositories/mappers criados/alterados;
+- contratos consumidos;
+- estados de tela cobertos;
+- erros modelados;
+- testes/validações executados ou pendentes.
