@@ -1,0 +1,109 @@
+# Contributing — Delfos Analytics (delfos-web)
+
+Este documento define como contribuir com o repositório `delfos-web` (Flutter Web).
+
+A leitura de `AGENTS.md` deste repositório, do `delfos-api/AGENTS.md` (regras compartilhadas), do `DESIGN.md` (canônico em `delfos-api/`) e da `docs/` deste repo é obrigatória **antes** de qualquer mudança.
+
+---
+
+## 1. Pré-requisitos
+
+- **Flutter** canal `stable`, versão mínima 3.41
+- **Dart** 3.5+
+- **Git** e acesso ao repositório privado no GitHub
+- O `delfos-api` rodando localmente em `http://localhost:3001` (ver `delfos-api/CONTRIBUTING.md`)
+
+Verificar:
+
+```bash
+flutter --version
+flutter doctor -v
+```
+
+---
+
+## 2. Setup local
+
+```bash
+git clone git@github.com:ivannoe-debug/delfos-web.git
+cd delfos-web
+flutter pub get
+flutter pub run build_runner build --delete-conflicting-outputs
+flutter run -d chrome --dart-define=API_URL=http://localhost:3001
+```
+
+---
+
+## 3. Idioma
+
+- **Código** (classes, variáveis, comentários): inglês
+- **Mensagens de commit**: inglês
+- **Mensagens de erro voltadas ao usuário final**: português brasileiro (i18n preparado para EN, arquivos em `lib/core/i18n/`)
+- **Documentação** (`docs/`, `README.md`, `AGENTS.md`): português brasileiro
+
+---
+
+## 4. Branches e Conventional Commits
+
+Mesma política do `delfos-api`. Tipos: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+
+Escopos recomendados: `auth`, `dashboards`, `reports`, `connections`, `datasets`, `field_mappings`, `shared`, `theme`, `router`, `network`, `ci`, `docs`.
+
+Exemplos:
+
+```
+feat(dashboards): add KPI mini-chart card
+fix(network): handle 401 with refresh token retry
+refactor(shared): extract DelfosFilterBar from dashboards page
+docs(chart-renderer): document graphic adapter contract
+```
+
+---
+
+## 5. Antes de abrir PR
+
+```bash
+flutter analyze
+flutter test
+flutter build web --release
+```
+
+PR sem CI verde não entra.
+
+---
+
+## 6. Code generation
+
+Mudanças em `freezed`, `json_serializable` ou `riverpod_annotation` exigem rebuild:
+
+```bash
+flutter pub run build_runner build --delete-conflicting-outputs
+```
+
+Os arquivos `.g.dart`, `.freezed.dart` e `.gr.dart` **são** versionados (decisão para evitar quebra em CI). Se um diff só de geração for necessário, manter num commit separado: `chore(codegen): regenerate after model changes`.
+
+---
+
+## 7. Regras invioláveis do front
+
+Resumo do `AGENTS.md` deste repo (detalhes lá):
+
+1. **Nada de cor hardcoded** fora de `lib/core/theme/tokens.dart`.
+2. **Nada de `Navigator.push` direto** em features — sempre via `go_router`.
+3. **Nada de import de `fl_chart` ou `graphic`** fora dos adapters em `lib/shared/charts/adapters/`.
+4. **Nada de botão/card/input/modal/tabela criado dentro de `features/`** — sempre via Design System em `lib/shared/widgets/`.
+5. **Toda tela com dados** prevê `DelfosLoadingState`, `DelfosEmptyState`, `DelfosErrorState`, `DelfosPermissionState`.
+6. **Tema claro e escuro** testados antes de PR.
+
+---
+
+## 8. Code review
+
+Toda PR exige pelo menos **1 aprovação humana**. O revisor verifica:
+
+- segue `AGENTS.md` deste repo + `delfos-api/AGENTS.md`
+- segue `DESIGN.md` (canônico em `delfos-api/`)
+- nenhum import direto de lib de gráfico fora dos adapters
+- features não criam widgets visuais que deveriam ser do Design System
+- testes de widget cobrem estados (loading/empty/error/permission)
+- responsividade preservada
