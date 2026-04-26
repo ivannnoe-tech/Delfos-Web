@@ -1,6 +1,6 @@
 ---
 name: delfos-web-responsive-ui-review
-description: Revise responsividade Flutter Web: breakpoints, mobile/tablet/desktop/wide, sidebar, topbar, grids, tabelas, filtros e modais.
+description: "Revise responsividade Flutter Web: breakpoints, mobile/tablet/desktop/wide, sidebar, topbar, grids, tabelas, filtros e modais."
 ---
 
 # Skill — Responsividade e Layout Web

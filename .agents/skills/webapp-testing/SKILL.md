@@ -1,6 +1,6 @@
 ---
 name: delfos-web-webapp-testing
-description: Teste visualmente o delfos-web em navegador: Flutter Web, rotas, console, responsividade, tema claro/escuro e jornadas críticas.
+description: "Teste visualmente o delfos-web em navegador: Flutter Web, rotas, console, responsividade, tema claro/escuro e jornadas críticas."
 ---
 
 # Skill — Teste visual e funcional do Flutter Web

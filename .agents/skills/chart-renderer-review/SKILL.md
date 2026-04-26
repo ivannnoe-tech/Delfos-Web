@@ -1,6 +1,6 @@
 ---
 name: delfos-web-chart-renderer-review
-description: Revise ChartRenderer Flutter: modelos de chart, adapters fl_chart/graphic, KPI cards, tooltips, responsividade e fallback textual.
+description: "Revise ChartRenderer Flutter: modelos de chart, adapters fl_chart/graphic, KPI cards, tooltips, responsividade e fallback textual."
 ---
 
 # Skill — ChartRenderer do Delfos Web

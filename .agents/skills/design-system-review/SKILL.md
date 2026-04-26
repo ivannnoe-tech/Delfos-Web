@@ -1,6 +1,6 @@
 ---
 name: delfos-web-design-system-review
-description: Revise Design System Flutter: tokens, tema claro/escuro, botões, cards, inputs, modais, tabelas, toolbar, sidebar e layout.
+description: "Revise Design System Flutter: tokens, tema claro/escuro, botões, cards, inputs, modais, tabelas, toolbar, sidebar e layout."
 ---
 
 # Skill — Revisão do Design System Delfos Web

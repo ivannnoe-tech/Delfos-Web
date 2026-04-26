@@ -1,6 +1,6 @@
 ---
 name: delfos-web-api-integration-review
-description: Revise integração HTTP Flutter com delfos-api: dio, clients, DTOs, repositories, mappers, auth, erros, loading e contratos.
+description: "Revise integração HTTP Flutter com delfos-api: dio, clients, DTOs, repositories, mappers, auth, erros, loading e contratos."
 ---
 
 # Skill — Integração do delfos-web com delfos-api

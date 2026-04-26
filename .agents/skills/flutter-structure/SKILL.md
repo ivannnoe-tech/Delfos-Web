@@ -1,6 +1,6 @@
 ---
 name: delfos-web-flutter-structure
-description: Crie ou reorganize estrutura Flutter Web do delfos-web: core, shared, features, Riverpod, go_router, tema, network e testes.
+description: "Crie ou reorganize estrutura Flutter Web do delfos-web: core, shared, features, Riverpod, go_router, tema, network e testes."
 ---
 
 # Skill — Estrutura Flutter Web do delfos-web

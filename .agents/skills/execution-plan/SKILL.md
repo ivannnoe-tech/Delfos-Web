@@ -1,6 +1,6 @@
 ---
 name: delfos-web-execution-plan
-description: Planeje tarefas do delfos-web antes de editar código: escopo, telas, componentes, estados, responsividade, contratos e validações.
+description: "Planeje tarefas do delfos-web antes de editar código: escopo, telas, componentes, estados, responsividade, contratos e validações."
 ---
 
 # Skill — Plano de execução do delfos-web
