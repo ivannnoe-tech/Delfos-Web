@@ -18,6 +18,7 @@ Para regras compartilhadas entre os dois repositórios (princípios, proibiçõe
 - `delfos-api/docs/components-strategy.md`
 - `delfos-api/docs/libraries-policy.md`
 - `delfos-api/docs/security-checklist.md`
+- `.agents/skills/` quando a tarefa tiver skill específica
 
 Os arquivos `AGENTS.md` e `DESIGN.md` deste repositório só adicionam regras **específicas de Flutter Web** sobre as do `delfos-api`.
 
@@ -39,7 +40,32 @@ Bibliotecas fora dessa lista exigem revisão via `delfos-api/prompts/library-rev
 
 ---
 
-## 3. Estrutura obrigatória das features
+## 3. Repo skills para Codex
+
+Este repositório possui skills versionadas em `.agents/skills/`.
+
+Use a skill mais específica quando a tarefa se encaixar em um destes fluxos:
+
+| Skill | Quando usar |
+|---|---|
+| `delfos-web-flutter-structure` | criar/reorganizar base Flutter Web, pastas, Riverpod, go_router, tema e testes |
+| `delfos-web-design-system-review` | criar/revisar componentes, tokens, tema claro/escuro, layout e consistência visual |
+| `delfos-web-chart-renderer-review` | criar/revisar ChartRenderer, adapters, KPI cards e gráficos |
+| `delfos-web-responsive-ui-review` | revisar breakpoints, sidebar, topbar, grids, filtros, tabelas e modais |
+| `delfos-web-api-integration-review` | criar/revisar clients HTTP, DTOs, mappers, repositories e tratamento de erro |
+
+Regras:
+
+- skills complementam este `AGENTS.md`; não substituem `docs/`.
+- se a tarefa criar estrutura Flutter, use `delfos-web-flutter-structure`.
+- se a tarefa mexer em UI compartilhada, use `delfos-web-design-system-review`.
+- se a tarefa mexer em dashboards/gráficos, use `delfos-web-chart-renderer-review`.
+- se a tarefa mexer em layout responsivo, use `delfos-web-responsive-ui-review`.
+- se a tarefa consumir API, use `delfos-web-api-integration-review`.
+
+---
+
+## 4. Estrutura obrigatória das features
 
 Toda feature segue o padrão `data → domain → application → presentation`:
 
@@ -55,7 +81,7 @@ Detalhes em `docs/frontend-architecture.md`.
 
 ---
 
-## 4. Design System: nada de componente solto
+## 5. Design System: nada de componente solto
 
 `features/` **nunca** usa botão, card, input, modal, drawer, tabela, badge, breadcrumb, sidebar ou topbar criados localmente. Tudo vem de `lib/shared/widgets/` (Design System Delfos).
 
@@ -65,7 +91,7 @@ Catálogo completo em `docs/widget-catalog.md`.
 
 ---
 
-## 5. Gráficos: sempre por trás do ChartRenderer
+## 6. Gráficos: sempre por trás do ChartRenderer
 
 `features/` **nunca** importa `package:fl_chart/...` ou `package:graphic/...` diretamente.
 
@@ -75,7 +101,7 @@ Detalhes em `docs/chart-renderer.md`.
 
 ---
 
-## 6. Tema claro e escuro: obrigatórios desde o início
+## 7. Tema claro e escuro: obrigatórios desde o início
 
 - Nenhuma cor hardcoded em widget de feature.
 - Sempre via `Theme.of(context)` ou tokens em `lib/core/theme/tokens.dart`.
@@ -83,7 +109,7 @@ Detalhes em `docs/chart-renderer.md`.
 
 ---
 
-## 7. Estados visuais obrigatórios
+## 8. Estados visuais obrigatórios
 
 Toda tela com dados deve prever:
 
@@ -96,7 +122,7 @@ Páginas que dependem de configuração externa (ex: conexão de cliente) devem 
 
 ---
 
-## 8. Roteamento
+## 9. Roteamento
 
 Toda rota é declarada em `lib/core/router/routes.dart` e registrada em `lib/core/router/app_router.dart`. Nenhum `Navigator.push` direto fora do router em features.
 
@@ -104,7 +130,7 @@ Guards (auth, tenant, permissão) ficam em `lib/core/router/guards.dart`.
 
 ---
 
-## 9. Tamanho de arquivo
+## 10. Tamanho de arquivo
 
 A regra do `delfos-api/AGENTS.md` se aplica também aqui:
 
@@ -115,7 +141,7 @@ Páginas grandes são quebradas em widgets em uma pasta `presentation/widgets/` 
 
 ---
 
-## 10. Definition of Done específico do front
+## 11. Definition of Done específico do front
 
 Além do DoD global do `delfos-api/AGENTS.md`:
 
