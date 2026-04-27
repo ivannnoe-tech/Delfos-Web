@@ -99,6 +99,7 @@ class _ApiStatusError extends StatelessWidget {
       description: appError?.message ??
           'Verifique se a API está rodando e se API_URL foi configurada.',
       requestId: appError?.requestId,
+      correlationId: appError?.correlationId,
       onRetry: onRetry,
     );
   }

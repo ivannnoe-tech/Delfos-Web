@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/api_status/presentation/api_status_page.dart';
+import '../../features/data_catalog/presentation/dashboard_definitions_page.dart';
+import '../../features/data_catalog/presentation/datasets_page.dart';
+import '../../features/data_catalog/presentation/query_definitions_page.dart';
 import '../../features/home/presentation/home_page.dart';
 import '../../shared/layout/delfos_app_shell.dart';
 import 'guards.dart';
@@ -26,6 +29,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             name: AppRoutes.apiStatus.name,
             path: AppRoutes.apiStatus.path,
             builder: (context, state) => const ApiStatusPage(),
+          ),
+          GoRoute(
+            name: AppRoutes.datasets.name,
+            path: AppRoutes.datasets.path,
+            builder: (context, state) => const DatasetsPage(),
+          ),
+          GoRoute(
+            name: AppRoutes.queryDefinitions.name,
+            path: AppRoutes.queryDefinitions.path,
+            builder: (context, state) => const QueryDefinitionsPage(),
+          ),
+          GoRoute(
+            name: AppRoutes.dashboardDefinitions.name,
+            path: AppRoutes.dashboardDefinitions.path,
+            builder: (context, state) => const DashboardDefinitionsPage(),
           ),
         ],
       ),

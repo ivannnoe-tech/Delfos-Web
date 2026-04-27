@@ -3,6 +3,18 @@ class AppRoutes {
 
   static const home = AppRoute(name: 'home', path: '/');
   static const apiStatus = AppRoute(name: 'api-status', path: '/status/api');
+  static const datasets = AppRoute(
+    name: 'datasets',
+    path: '/catalog/datasets',
+  );
+  static const queryDefinitions = AppRoute(
+    name: 'query-definitions',
+    path: '/catalog/query-definitions',
+  );
+  static const dashboardDefinitions = AppRoute(
+    name: 'dashboard-definitions',
+    path: '/catalog/dashboard-definitions',
+  );
 }
 
 class AppRoute {

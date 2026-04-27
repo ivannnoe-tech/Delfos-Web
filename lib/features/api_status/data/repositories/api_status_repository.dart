@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_error.dart';
 import '../../domain/api_health_status.dart';
 import '../clients/api_status_client.dart';
 import '../mappers/api_health_status_mapper.dart';

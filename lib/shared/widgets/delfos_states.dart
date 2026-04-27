@@ -49,6 +49,7 @@ class DelfosErrorState extends StatelessWidget {
     required this.title,
     this.description,
     this.requestId,
+    this.correlationId,
     this.onRetry,
     super.key,
   });
@@ -56,6 +57,7 @@ class DelfosErrorState extends StatelessWidget {
   final String title;
   final String? description;
   final String? requestId;
+  final String? correlationId;
   final VoidCallback? onRetry;
 
   @override
@@ -70,6 +72,7 @@ class DelfosErrorState extends StatelessWidget {
       description: [
         description,
         if (requestId != null) 'Request ID: $requestId',
+        if (correlationId != null) 'Correlation ID: $correlationId',
       ].whereType<String>().join('\n'),
       action: onRetry == null
           ? null
