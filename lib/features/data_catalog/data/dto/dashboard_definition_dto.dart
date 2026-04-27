@@ -6,10 +6,13 @@ class DashboardDefinitionDto {
     required this.name,
     required this.status,
     required this.visibility,
+    required this.layout,
     required this.sections,
     required this.widgets,
     required this.filters,
     required this.tags,
+    required this.metadata,
+    required this.settings,
     this.description,
     this.createdAt,
     this.updatedAt,
@@ -24,10 +27,13 @@ class DashboardDefinitionDto {
       description: _readOptionalString(json, 'description'),
       status: _readString(json, 'status', fallback: 'unknown'),
       visibility: _readString(json, 'visibility', fallback: 'unknown'),
-      sections: _readList(json, 'sections'),
-      widgets: _readList(json, 'widgets'),
-      filters: _readList(json, 'filters'),
+      layout: _readMap(json, 'layout'),
+      sections: _readMapList(json, 'sections'),
+      widgets: _readMapList(json, 'widgets'),
+      filters: _readMapList(json, 'filters'),
       tags: _readStringList(json, 'tags'),
+      metadata: _readMap(json, 'metadata'),
+      settings: _readMap(json, 'settings'),
       createdAt: _readOptionalString(json, 'createdAt'),
       updatedAt: _readOptionalString(json, 'updatedAt'),
     );
@@ -40,10 +46,13 @@ class DashboardDefinitionDto {
   final String? description;
   final String status;
   final String visibility;
-  final List<Object?> sections;
-  final List<Object?> widgets;
-  final List<Object?> filters;
+  final Map<String, Object?> layout;
+  final List<Map<String, Object?>> sections;
+  final List<Map<String, Object?>> widgets;
+  final List<Map<String, Object?>> filters;
   final List<String> tags;
+  final Map<String, Object?> metadata;
+  final Map<String, Object?> settings;
   final String? createdAt;
   final String? updatedAt;
 }
@@ -75,4 +84,36 @@ List<Object?> _readList(Map<String, Object?> json, String key) {
 
 List<String> _readStringList(Map<String, Object?> json, String key) {
   return _readList(json, key).whereType<String>().toList(growable: false);
+}
+
+Map<String, Object?> _readMap(Map<String, Object?> json, String key) {
+  return _normalizeMap(json[key]);
+}
+
+List<Map<String, Object?>> _readMapList(Map<String, Object?> json, String key) {
+  return _readList(json, key)
+      .map(_normalizeMap)
+      .where((item) => item.isNotEmpty)
+      .toList(growable: false);
+}
+
+Map<String, Object?> _normalizeMap(Object? value) {
+  if (value is! Map) {
+    return const {};
+  }
+
+  return {
+    for (final entry in value.entries)
+      entry.key.toString(): _normalizeValue(entry.value),
+  };
+}
+
+Object? _normalizeValue(Object? value) {
+  if (value is Map) {
+    return _normalizeMap(value);
+  }
+  if (value is List) {
+    return value.map(_normalizeValue).toList(growable: false);
+  }
+  return value;
 }

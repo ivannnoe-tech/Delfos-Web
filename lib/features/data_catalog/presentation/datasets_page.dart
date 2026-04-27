@@ -1,98 +1,243 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/tokens.dart';
-import '../../../shared/layout/delfos_page_scaffold.dart';
-import '../../../shared/widgets/delfos_badge.dart';
-import '../../../shared/widgets/delfos_button.dart';
-import '../../../shared/widgets/delfos_card.dart';
-import '../../../shared/widgets/delfos_states.dart';
+import '../../../shared/widgets/delfos_widgets.dart';
 import '../application/data_catalog_config_provider.dart';
 import '../application/data_catalog_providers.dart';
 import '../domain/dataset.dart';
 import 'widgets/catalog_error_view.dart';
-import 'widgets/catalog_info_row.dart';
-import 'widgets/catalog_list_section.dart';
-import 'widgets/catalog_tags.dart';
+import 'widgets/catalog_formatters.dart';
+import 'widgets/dataset_detail_panel.dart';
 
-class DatasetsPage extends ConsumerWidget {
+class DatasetsPage extends ConsumerStatefulWidget {
   const DatasetsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final config = ref.watch(dataCatalogConfigProvider);
-    final datasets = ref.watch(datasetsProvider);
-
-    return DelfosPageScaffold(
-      title: 'Catalogo de datasets',
-      description: 'Listagem declarativa dos datasets foundation por tenant.',
-      actions: [
-        DelfosButton(
-          label: 'Atualizar',
-          icon: Icons.refresh,
-          onPressed: () => ref.invalidate(datasetsProvider),
-          variant: DelfosButtonVariant.secondary,
-        ),
-      ],
-      child: !config.canReadCatalog
-          ? SizedBox(
-              height: 320,
-              child: DelfosConfigurationState(
-                description: config.missingMessage,
-              ),
-            )
-          : datasets.when(
-              loading: () => const SizedBox(
-                height: 320,
-                child: DelfosLoadingState(message: 'Carregando datasets'),
-              ),
-              error: (error, stackTrace) => SizedBox(
-                height: 360,
-                child: CatalogErrorView(
-                  error: error,
-                  onRetry: () => ref.invalidate(datasetsProvider),
-                ),
-              ),
-              data: (items) => CatalogListSection<Dataset>(
-                items: items,
-                emptyTitle: 'Nenhum dataset encontrado',
-                emptyDescription:
-                    'Crie datasets declarativos na API para este tenant.',
-                itemBuilder: (context, dataset) {
-                  return _DatasetCard(dataset: dataset);
-                },
-              ),
-            ),
-    );
-  }
+  ConsumerState<DatasetsPage> createState() => _DatasetsPageState();
 }
 
-class _DatasetCard extends StatelessWidget {
-  const _DatasetCard({required this.dataset});
+class _DatasetsPageState extends ConsumerState<DatasetsPage> {
+  final _searchController = TextEditingController();
+  String _selectedStatus = allFilterValue;
+  String _selectedSourceType = allFilterValue;
+  String _selectedSchemaMode = allFilterValue;
+  String? _selectedId;
 
-  final Dataset dataset;
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return DelfosCard(
-      title: dataset.name,
-      trailing: DelfosBadge(label: dataset.status),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (dataset.description != null) ...[
-            Text(dataset.description!),
-            const SizedBox(height: DelfosSpacing.sm),
-          ],
-          CatalogInfoRow(label: 'Chave', value: dataset.datasetKey),
-          CatalogInfoRow(label: 'Origem', value: dataset.sourceType),
-          CatalogInfoRow(label: 'Refresh', value: dataset.refreshMode),
-          CatalogInfoRow(label: 'Schema', value: dataset.schemaMode),
-          CatalogInfoRow(label: 'Campos', value: '${dataset.fieldCount}'),
-          CatalogInfoRow(label: 'Campo temporal', value: dataset.timeField),
-          CatalogTags(tags: dataset.tags),
+    final config = ref.watch(dataCatalogConfigProvider);
+    final datasets = ref.watch(datasetsProvider);
+
+    if (!config.canReadCatalog) {
+      return _StateScaffold(
+        onRefresh: () => ref.invalidate(datasetsProvider),
+        child: DelfosConfigurationState(description: config.missingMessage),
+      );
+    }
+
+    return datasets.when(
+      loading: () => _StateScaffold(
+        onRefresh: () => ref.invalidate(datasetsProvider),
+        child: const DelfosLoadingState(message: 'Carregando datasets'),
+      ),
+      error: (error, stackTrace) => _StateScaffold(
+        onRefresh: () => ref.invalidate(datasetsProvider),
+        child: CatalogErrorView(
+          error: error,
+          onRetry: () => ref.invalidate(datasetsProvider),
+        ),
+      ),
+      data: (items) => _buildContent(items),
+    );
+  }
+
+  Widget _buildContent(List<Dataset> items) {
+    final filtered = _filter(items);
+    final selected = _selectedDataset(filtered);
+
+    return CatalogPageScaffold(
+      title: 'Catalogo de datasets',
+      description:
+          'Recursos declarativos disponiveis para dashboards e relatorios.',
+      totalLabel: 'datasets',
+      totalValue: items.length,
+      onRefresh: () => ref.invalidate(datasetsProvider),
+      stats: [
+        CatalogStat(
+          label: 'Ativos',
+          value: "${items.where((item) => item.status == 'active').length}",
+          description: 'status active',
+          icon: Icons.check_circle_outline,
+          tone: CatalogBadgeTone.success,
+        ),
+        CatalogStat(
+          label: 'Origem API',
+          value: "${items.where((item) => item.sourceType == 'api').length}",
+          description: 'sourceType api',
+          icon: Icons.hub_outlined,
+          tone: CatalogBadgeTone.primary,
+        ),
+        CatalogStat(
+          label: 'Schema declarado',
+          value:
+              "${items.where((item) => item.schemaMode == 'declared').length}",
+          description: 'schemaMode declared',
+          icon: Icons.schema_outlined,
+          tone: CatalogBadgeTone.info,
+        ),
+        CatalogStat(
+          label: 'Campos',
+          value: '${items.fold<int>(0, (sum, item) => sum + item.fieldCount)}',
+          description: 'total declarado',
+          icon: Icons.view_column_outlined,
+          tone: CatalogBadgeTone.neutral,
+        ),
+      ],
+      toolbar: CatalogToolbar(
+        searchController: _searchController,
+        searchHint: 'Buscar por nome, chave ou tag',
+        onSearchChanged: (_) => setState(() {}),
+        resultLabel: '${filtered.length} de ${items.length} resultados',
+        filters: [
+          CatalogFilterChips(
+            label: 'Status',
+            selectedValue: _selectedStatus,
+            options: buildFilterOptions(
+              items.map((item) => item.status),
+              allLabel: 'Todos',
+            ),
+            onSelected: (value) => setState(() => _selectedStatus = value),
+          ),
+          CatalogFilterChips(
+            label: 'Origem',
+            selectedValue: _selectedSourceType,
+            options: buildFilterOptions(
+              items.map((item) => item.sourceType),
+              allLabel: 'Todas',
+            ),
+            onSelected: (value) => setState(() => _selectedSourceType = value),
+          ),
+          CatalogFilterChips(
+            label: 'Schema',
+            selectedValue: _selectedSchemaMode,
+            options: buildFilterOptions(
+              items.map((item) => item.schemaMode),
+              allLabel: 'Todos',
+            ),
+            onSelected: (value) => setState(() => _selectedSchemaMode = value),
+          ),
         ],
       ),
+      content: CatalogTwoPaneLayout(
+        list: CatalogEntityList(
+          emptyTitle: items.isEmpty
+              ? 'Nenhum dataset encontrado'
+              : 'Nenhum dataset corresponde aos filtros',
+          emptyDescription: items.isEmpty
+              ? 'Crie datasets declarativos na API para este tenant.'
+              : 'Ajuste a busca ou remova filtros para ampliar os resultados.',
+          children: [
+            for (final dataset in filtered)
+              CatalogEntityCard(
+                title: dataset.name,
+                subtitle: dataset.datasetKey,
+                description: dataset.description,
+                isSelected: selected?.id == dataset.id,
+                onTap: () => setState(() => _selectedId = dataset.id),
+                badges: [
+                  CatalogBadge(
+                    label: dataset.status,
+                    tone: statusTone(dataset.status),
+                  ),
+                  CatalogBadge(
+                    label: dataset.sourceType,
+                    tone: typeTone(dataset.sourceType),
+                  ),
+                  CatalogBadge(
+                    label: dataset.schemaMode,
+                    tone: typeTone(dataset.schemaMode),
+                  ),
+                ],
+                metrics: [
+                  CatalogMetric(
+                    label: 'Campos',
+                    value: '${dataset.fieldCount}',
+                  ),
+                  CatalogMetric(
+                    label: 'Tempo',
+                    value: dataset.timeField ?? '-',
+                  ),
+                ],
+                tags: dataset.tags,
+              ),
+          ],
+        ),
+        detail: selected == null ? null : DatasetDetailPanel(dataset: selected),
+      ),
+    );
+  }
+
+  List<Dataset> _filter(List<Dataset> items) {
+    return items.where((item) {
+      final matchesSearch = matchesCatalogSearch(
+        query: _searchController.text,
+        name: item.name,
+        key: item.datasetKey,
+        tags: item.tags,
+      );
+      final matchesStatus =
+          _selectedStatus == allFilterValue || item.status == _selectedStatus;
+      final matchesSource = _selectedSourceType == allFilterValue ||
+          item.sourceType == _selectedSourceType;
+      final matchesSchema = _selectedSchemaMode == allFilterValue ||
+          item.schemaMode == _selectedSchemaMode;
+
+      return matchesSearch && matchesStatus && matchesSource && matchesSchema;
+    }).toList(growable: false);
+  }
+
+  Dataset? _selectedDataset(List<Dataset> items) {
+    if (items.isEmpty) {
+      return null;
+    }
+
+    for (final item in items) {
+      if (item.id == _selectedId) {
+        return item;
+      }
+    }
+
+    return items.first;
+  }
+}
+
+class _StateScaffold extends StatelessWidget {
+  const _StateScaffold({
+    required this.onRefresh,
+    required this.child,
+  });
+
+  final VoidCallback onRefresh;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return CatalogPageScaffold(
+      title: 'Catalogo de datasets',
+      description:
+          'Recursos declarativos disponiveis para dashboards e relatorios.',
+      totalLabel: 'datasets',
+      totalValue: 0,
+      stats: const [],
+      onRefresh: onRefresh,
+      toolbar: const SizedBox.shrink(),
+      content: SizedBox(height: 360, child: child),
     );
   }
 }

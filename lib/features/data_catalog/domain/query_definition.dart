@@ -11,6 +11,13 @@ class QueryDefinition {
     required this.dimensionCount,
     required this.filterCount,
     required this.tags,
+    this.metrics = const [],
+    this.dimensions = const [],
+    this.filters = const [],
+    this.sorts = const [],
+    this.allowedGranularities = const [],
+    this.metadata = const {},
+    this.settings = const {},
     this.description,
     this.defaultLimit,
     this.timeField,
@@ -29,9 +36,16 @@ class QueryDefinition {
   final int metricCount;
   final int dimensionCount;
   final int filterCount;
+  final List<Map<String, Object?>> metrics;
+  final List<Map<String, Object?>> dimensions;
+  final List<Map<String, Object?>> filters;
+  final List<Map<String, Object?>> sorts;
   final int? defaultLimit;
   final String? timeField;
+  final List<String> allowedGranularities;
   final List<String> tags;
+  final Map<String, Object?> metadata;
+  final Map<String, Object?> settings;
   final String? createdAt;
   final String? updatedAt;
 }

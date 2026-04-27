@@ -42,6 +42,26 @@ const delfosWidgetCatalog = [
     description: 'Card base para agrupamento de conteúdo.',
   ),
   DelfosWidgetCatalogEntry(
+    name: 'CatalogPageScaffold',
+    category: DelfosWidgetCategory.layout,
+    description: 'Base compacta para paginas administrativas de catalogo.',
+  ),
+  DelfosWidgetCatalogEntry(
+    name: 'CatalogToolbar',
+    category: DelfosWidgetCategory.form,
+    description: 'Busca local, filtros e resumo de resultados de catalogo.',
+  ),
+  DelfosWidgetCatalogEntry(
+    name: 'CatalogEntityCard',
+    category: DelfosWidgetCategory.data,
+    description: 'Linha/card hibrido para listagens densas de catalogo.',
+  ),
+  DelfosWidgetCatalogEntry(
+    name: 'CatalogDetailPanel',
+    category: DelfosWidgetCategory.overlay,
+    description: 'Painel lateral responsivo para detalhes declarativos.',
+  ),
+  DelfosWidgetCatalogEntry(
     name: 'DelfosLoadingState',
     category: DelfosWidgetCategory.feedback,
     description: 'Estado visual de carregamento.',

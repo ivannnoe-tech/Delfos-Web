@@ -1,99 +1,237 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/tokens.dart';
-import '../../../shared/layout/delfos_page_scaffold.dart';
-import '../../../shared/widgets/delfos_badge.dart';
-import '../../../shared/widgets/delfos_button.dart';
-import '../../../shared/widgets/delfos_card.dart';
-import '../../../shared/widgets/delfos_states.dart';
+import '../../../shared/widgets/delfos_widgets.dart';
 import '../application/data_catalog_config_provider.dart';
 import '../application/data_catalog_providers.dart';
 import '../domain/dashboard_definition.dart';
 import 'widgets/catalog_error_view.dart';
-import 'widgets/catalog_info_row.dart';
-import 'widgets/catalog_list_section.dart';
-import 'widgets/catalog_tags.dart';
+import 'widgets/catalog_formatters.dart';
+import 'widgets/dashboard_definition_detail_panel.dart';
 
-class DashboardDefinitionsPage extends ConsumerWidget {
+class DashboardDefinitionsPage extends ConsumerStatefulWidget {
   const DashboardDefinitionsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final config = ref.watch(dataCatalogConfigProvider);
-    final definitions = ref.watch(dashboardDefinitionsProvider);
-
-    return DelfosPageScaffold(
-      title: 'Definicoes de dashboards',
-      description: 'Dashboards declarativos, sem renderizacao real nesta fase.',
-      actions: [
-        DelfosButton(
-          label: 'Atualizar',
-          icon: Icons.refresh,
-          onPressed: () => ref.invalidate(dashboardDefinitionsProvider),
-          variant: DelfosButtonVariant.secondary,
-        ),
-      ],
-      child: !config.canReadCatalog
-          ? SizedBox(
-              height: 320,
-              child: DelfosConfigurationState(
-                description: config.missingMessage,
-              ),
-            )
-          : definitions.when(
-              loading: () => const SizedBox(
-                height: 320,
-                child: DelfosLoadingState(
-                  message: 'Carregando definicoes de dashboards',
-                ),
-              ),
-              error: (error, stackTrace) => SizedBox(
-                height: 360,
-                child: CatalogErrorView(
-                  error: error,
-                  onRetry: () => ref.invalidate(dashboardDefinitionsProvider),
-                ),
-              ),
-              data: (items) => CatalogListSection<DashboardDefinition>(
-                items: items,
-                emptyTitle: 'Nenhuma definicao encontrada',
-                emptyDescription:
-                    'Crie dashboard definitions na API para este tenant.',
-                itemBuilder: (context, definition) {
-                  return _DashboardDefinitionCard(definition: definition);
-                },
-              ),
-            ),
-    );
-  }
+  ConsumerState<DashboardDefinitionsPage> createState() =>
+      _DashboardDefinitionsPageState();
 }
 
-class _DashboardDefinitionCard extends StatelessWidget {
-  const _DashboardDefinitionCard({required this.definition});
+class _DashboardDefinitionsPageState
+    extends ConsumerState<DashboardDefinitionsPage> {
+  final _searchController = TextEditingController();
+  String _selectedStatus = allFilterValue;
+  String _selectedVisibility = allFilterValue;
+  String? _selectedId;
 
-  final DashboardDefinition definition;
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return DelfosCard(
-      title: definition.name,
-      trailing: DelfosBadge(label: definition.status),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (definition.description != null) ...[
-            Text(definition.description!),
-            const SizedBox(height: DelfosSpacing.sm),
-          ],
-          CatalogInfoRow(label: 'Chave', value: definition.dashboardKey),
-          CatalogInfoRow(label: 'Visibilidade', value: definition.visibility),
-          CatalogInfoRow(label: 'Secoes', value: '${definition.sectionCount}'),
-          CatalogInfoRow(label: 'Widgets', value: '${definition.widgetCount}'),
-          CatalogInfoRow(label: 'Filtros', value: '${definition.filterCount}'),
-          CatalogTags(tags: definition.tags),
+    final config = ref.watch(dataCatalogConfigProvider);
+    final definitions = ref.watch(dashboardDefinitionsProvider);
+
+    if (!config.canReadCatalog) {
+      return _StateScaffold(
+        onRefresh: () => ref.invalidate(dashboardDefinitionsProvider),
+        child: DelfosConfigurationState(description: config.missingMessage),
+      );
+    }
+
+    return definitions.when(
+      loading: () => _StateScaffold(
+        onRefresh: () => ref.invalidate(dashboardDefinitionsProvider),
+        child: const DelfosLoadingState(
+          message: 'Carregando definicoes de dashboards',
+        ),
+      ),
+      error: (error, stackTrace) => _StateScaffold(
+        onRefresh: () => ref.invalidate(dashboardDefinitionsProvider),
+        child: CatalogErrorView(
+          error: error,
+          onRetry: () => ref.invalidate(dashboardDefinitionsProvider),
+        ),
+      ),
+      data: (items) => _buildContent(items),
+    );
+  }
+
+  Widget _buildContent(List<DashboardDefinition> items) {
+    final filtered = _filter(items);
+    final selected = _selectedDefinition(filtered);
+
+    return CatalogPageScaffold(
+      title: 'Definicoes de dashboards',
+      description:
+          'Layouts, secoes e widgets declarativos para builders futuros.',
+      totalLabel: 'dashboards',
+      totalValue: items.length,
+      onRefresh: () => ref.invalidate(dashboardDefinitionsProvider),
+      stats: [
+        CatalogStat(
+          label: 'Ativos',
+          value: "${items.where((item) => item.status == 'active').length}",
+          description: 'status active',
+          icon: Icons.check_circle_outline,
+          tone: CatalogBadgeTone.success,
+        ),
+        CatalogStat(
+          label: 'Tenant',
+          value: "${items.where((item) => item.visibility == 'tenant').length}",
+          description: 'visibilidade padrao',
+          icon: Icons.business_outlined,
+          tone: CatalogBadgeTone.primary,
+        ),
+        CatalogStat(
+          label: 'Secoes',
+          value:
+              '${items.fold<int>(0, (sum, item) => sum + item.sectionCount)}',
+          description: 'agrupamentos',
+          icon: Icons.view_agenda_outlined,
+          tone: CatalogBadgeTone.info,
+        ),
+        CatalogStat(
+          label: 'Widgets',
+          value: '${items.fold<int>(0, (sum, item) => sum + item.widgetCount)}',
+          description: 'blocos declarados',
+          icon: Icons.dashboard_customize_outlined,
+          tone: CatalogBadgeTone.neutral,
+        ),
+      ],
+      toolbar: CatalogToolbar(
+        searchController: _searchController,
+        searchHint: 'Buscar por nome, chave ou tag',
+        onSearchChanged: (_) => setState(() {}),
+        resultLabel: '${filtered.length} de ${items.length} resultados',
+        filters: [
+          CatalogFilterChips(
+            label: 'Status',
+            selectedValue: _selectedStatus,
+            options: buildFilterOptions(
+              items.map((item) => item.status),
+              allLabel: 'Todos',
+            ),
+            onSelected: (value) => setState(() => _selectedStatus = value),
+          ),
+          CatalogFilterChips(
+            label: 'Visibilidade',
+            selectedValue: _selectedVisibility,
+            options: buildFilterOptions(
+              items.map((item) => item.visibility),
+              allLabel: 'Todas',
+            ),
+            onSelected: (value) => setState(() => _selectedVisibility = value),
+          ),
         ],
       ),
+      content: CatalogTwoPaneLayout(
+        list: CatalogEntityList(
+          emptyTitle: items.isEmpty
+              ? 'Nenhuma definicao encontrada'
+              : 'Nenhuma definicao corresponde aos filtros',
+          emptyDescription: items.isEmpty
+              ? 'Crie dashboard definitions na API para este tenant.'
+              : 'Ajuste a busca ou remova filtros para ampliar os resultados.',
+          children: [
+            for (final definition in filtered)
+              CatalogEntityCard(
+                title: definition.name,
+                subtitle: definition.dashboardKey,
+                description: definition.description,
+                isSelected: selected?.id == definition.id,
+                onTap: () => setState(() => _selectedId = definition.id),
+                badges: [
+                  CatalogBadge(
+                    label: definition.status,
+                    tone: statusTone(definition.status),
+                  ),
+                  CatalogBadge(
+                    label: definition.visibility,
+                    tone: typeTone(definition.visibility),
+                  ),
+                ],
+                metrics: [
+                  CatalogMetric(
+                    label: 'Secoes',
+                    value: '${definition.sectionCount}',
+                  ),
+                  CatalogMetric(
+                    label: 'Widgets',
+                    value: '${definition.widgetCount}',
+                  ),
+                  CatalogMetric(
+                    label: 'Filtros',
+                    value: '${definition.filterCount}',
+                  ),
+                ],
+                tags: definition.tags,
+              ),
+          ],
+        ),
+        detail: selected == null
+            ? null
+            : DashboardDefinitionDetailPanel(definition: selected),
+      ),
+    );
+  }
+
+  List<DashboardDefinition> _filter(List<DashboardDefinition> items) {
+    return items.where((item) {
+      final matchesSearch = matchesCatalogSearch(
+        query: _searchController.text,
+        name: item.name,
+        key: item.dashboardKey,
+        tags: item.tags,
+      );
+      final matchesStatus =
+          _selectedStatus == allFilterValue || item.status == _selectedStatus;
+      final matchesVisibility = _selectedVisibility == allFilterValue ||
+          item.visibility == _selectedVisibility;
+
+      return matchesSearch && matchesStatus && matchesVisibility;
+    }).toList(growable: false);
+  }
+
+  DashboardDefinition? _selectedDefinition(List<DashboardDefinition> items) {
+    if (items.isEmpty) {
+      return null;
+    }
+
+    for (final item in items) {
+      if (item.id == _selectedId) {
+        return item;
+      }
+    }
+
+    return items.first;
+  }
+}
+
+class _StateScaffold extends StatelessWidget {
+  const _StateScaffold({
+    required this.onRefresh,
+    required this.child,
+  });
+
+  final VoidCallback onRefresh;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return CatalogPageScaffold(
+      title: 'Definicoes de dashboards',
+      description:
+          'Layouts, secoes e widgets declarativos para builders futuros.',
+      totalLabel: 'dashboards',
+      totalValue: 0,
+      stats: const [],
+      onRefresh: onRefresh,
+      toolbar: const SizedBox.shrink(),
+      content: SizedBox(height: 360, child: child),
     );
   }
 }

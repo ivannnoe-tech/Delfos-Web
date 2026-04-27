@@ -1,0 +1,95 @@
+import 'package:flutter/material.dart';
+
+import '../../../../shared/widgets/delfos_widgets.dart';
+import '../../domain/dataset.dart';
+import 'catalog_formatters.dart';
+
+class DatasetDetailPanel extends StatelessWidget {
+  const DatasetDetailPanel({required this.dataset, super.key});
+
+  final Dataset dataset;
+
+  @override
+  Widget build(BuildContext context) {
+    return CatalogDetailPanel(
+      title: dataset.name,
+      subtitle: dataset.datasetKey,
+      badges: [
+        CatalogBadge(label: dataset.status, tone: statusTone(dataset.status)),
+        CatalogBadge(
+          label: dataset.sourceType,
+          tone: typeTone(dataset.sourceType),
+        ),
+        CatalogBadge(
+          label: dataset.schemaMode,
+          tone: typeTone(dataset.schemaMode),
+        ),
+      ],
+      sections: [
+        CatalogDetailSection(
+          title: 'Resumo',
+          children: [
+            CatalogDetailRow(label: 'Descricao', value: dataset.description),
+            CatalogDetailRow(
+              label: 'Tenant',
+              value: dataset.tenantId,
+              monospace: true,
+            ),
+            CatalogDetailRow(
+              label: 'Connection',
+              value: dataset.connectionId,
+              monospace: true,
+            ),
+            CatalogDetailRow(label: 'Refresh', value: dataset.refreshMode),
+            CatalogDetailRow(label: 'Campo temporal', value: dataset.timeField),
+            CatalogDetailRow(label: 'Criado em', value: dataset.createdAt),
+            CatalogDetailRow(label: 'Atualizado em', value: dataset.updatedAt),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Chaves e tags',
+          children: [
+            CatalogDetailRow(label: 'ID', value: dataset.id, monospace: true),
+            CatalogDetailRow(label: 'Dataset key', value: dataset.datasetKey),
+            const CatalogDetailLabel(label: 'Primary keys'),
+            const SizedBox(height: 4),
+            CatalogDetailChips(values: dataset.primaryKeyFields),
+            const SizedBox(height: 8),
+            const CatalogDetailLabel(label: 'Tags'),
+            const SizedBox(height: 4),
+            CatalogDetailChips(values: dataset.tags),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Fields',
+          children: [
+            CatalogDetailTable(
+              columns: const [
+                CatalogTableColumn('Key'),
+                CatalogTableColumn('Label'),
+                CatalogTableColumn('Type'),
+                CatalogTableColumn('Required'),
+              ],
+              rows: rowsFromMaps(
+                dataset.fields,
+                const ['key', 'label', 'type', 'required'],
+              ),
+            ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Metadata e settings',
+          children: [
+            const CatalogDetailLabel(label: 'Metadata'),
+            const SizedBox(height: 4),
+            CatalogMetadataBlock(values: dataset.metadata),
+            const SizedBox(height: 8),
+            const CatalogDetailLabel(label: 'Settings'),
+            const SizedBox(height: 4),
+            CatalogMetadataBlock(values: dataset.settings),
+          ],
+        ),
+      ],
+    );
+  }
+}

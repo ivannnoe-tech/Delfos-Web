@@ -10,7 +10,11 @@ class QueryDefinitionDto {
     required this.metrics,
     required this.dimensions,
     required this.filters,
+    required this.sorts,
+    required this.allowedGranularities,
     required this.tags,
+    required this.metadata,
+    required this.settings,
     this.description,
     this.defaultLimit,
     this.timeField,
@@ -28,12 +32,16 @@ class QueryDefinitionDto {
       description: _readOptionalString(json, 'description'),
       status: _readString(json, 'status', fallback: 'unknown'),
       type: _readString(json, 'type', fallback: 'unknown'),
-      metrics: _readList(json, 'metrics'),
-      dimensions: _readList(json, 'dimensions'),
-      filters: _readList(json, 'filters'),
+      metrics: _readMapList(json, 'metrics'),
+      dimensions: _readMapList(json, 'dimensions'),
+      filters: _readMapList(json, 'filters'),
+      sorts: _readMapList(json, 'sorts'),
       defaultLimit: _readInt(json, 'defaultLimit'),
       timeField: _readOptionalString(json, 'timeField'),
+      allowedGranularities: _readStringList(json, 'allowedGranularities'),
       tags: _readStringList(json, 'tags'),
+      metadata: _readMap(json, 'metadata'),
+      settings: _readMap(json, 'settings'),
       createdAt: _readOptionalString(json, 'createdAt'),
       updatedAt: _readOptionalString(json, 'updatedAt'),
     );
@@ -47,12 +55,16 @@ class QueryDefinitionDto {
   final String? description;
   final String status;
   final String type;
-  final List<Object?> metrics;
-  final List<Object?> dimensions;
-  final List<Object?> filters;
+  final List<Map<String, Object?>> metrics;
+  final List<Map<String, Object?>> dimensions;
+  final List<Map<String, Object?>> filters;
+  final List<Map<String, Object?>> sorts;
   final int? defaultLimit;
   final String? timeField;
+  final List<String> allowedGranularities;
   final List<String> tags;
+  final Map<String, Object?> metadata;
+  final Map<String, Object?> settings;
   final String? createdAt;
   final String? updatedAt;
 }
@@ -95,4 +107,36 @@ List<Object?> _readList(Map<String, Object?> json, String key) {
 
 List<String> _readStringList(Map<String, Object?> json, String key) {
   return _readList(json, key).whereType<String>().toList(growable: false);
+}
+
+Map<String, Object?> _readMap(Map<String, Object?> json, String key) {
+  return _normalizeMap(json[key]);
+}
+
+List<Map<String, Object?>> _readMapList(Map<String, Object?> json, String key) {
+  return _readList(json, key)
+      .map(_normalizeMap)
+      .where((item) => item.isNotEmpty)
+      .toList(growable: false);
+}
+
+Map<String, Object?> _normalizeMap(Object? value) {
+  if (value is! Map) {
+    return const {};
+  }
+
+  return {
+    for (final entry in value.entries)
+      entry.key.toString(): _normalizeValue(entry.value),
+  };
+}
+
+Object? _normalizeValue(Object? value) {
+  if (value is Map) {
+    return _normalizeMap(value);
+  }
+  if (value is List) {
+    return value.map(_normalizeValue).toList(growable: false);
+  }
+  return value;
 }

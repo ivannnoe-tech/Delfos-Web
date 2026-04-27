@@ -1,0 +1,122 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/tokens.dart';
+import 'catalog_models.dart';
+
+class CatalogDetailPanel extends StatelessWidget {
+  const CatalogDetailPanel({
+    required this.title,
+    required this.subtitle,
+    required this.sections,
+    this.badges = const [],
+    this.onClose,
+    super.key,
+  });
+
+  final String title;
+  final String subtitle;
+  final List<Widget> badges;
+  final List<CatalogDetailSection> sections;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(DelfosRadius.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(DelfosSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          const SizedBox(height: DelfosSpacing.xxs),
+                          SelectableText(
+                            subtitle,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(color: colors.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (onClose != null)
+                      IconButton(
+                        tooltip: 'Fechar detalhes',
+                        onPressed: onClose,
+                        icon: const Icon(Icons.close),
+                      ),
+                  ],
+                ),
+                if (badges.isNotEmpty) ...[
+                  const SizedBox(height: DelfosSpacing.md),
+                  Wrap(
+                    spacing: DelfosSpacing.xs,
+                    runSpacing: DelfosSpacing.xs,
+                    children: badges,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          Divider(height: 1, color: colors.outlineVariant),
+          for (final section in sections) ...[
+            _DetailSectionView(section: section),
+            if (section != sections.last)
+              Divider(height: 1, color: colors.outlineVariant),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DetailSectionView extends StatelessWidget {
+  const _DetailSectionView({required this.section});
+
+  final CatalogDetailSection section;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(DelfosSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            section.title,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+          const SizedBox(height: DelfosSpacing.sm),
+          ...section.children,
+        ],
+      ),
+    );
+  }
+}

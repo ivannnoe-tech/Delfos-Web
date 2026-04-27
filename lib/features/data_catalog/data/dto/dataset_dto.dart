@@ -9,7 +9,10 @@ class DatasetDto {
     required this.refreshMode,
     required this.schemaMode,
     required this.fields,
+    required this.primaryKeyFields,
     required this.tags,
+    required this.metadata,
+    required this.settings,
     this.description,
     this.connectionId,
     this.timeField,
@@ -29,9 +32,12 @@ class DatasetDto {
       sourceType: _readString(json, 'sourceType', fallback: 'unknown'),
       refreshMode: _readString(json, 'refreshMode', fallback: 'unknown'),
       schemaMode: _readString(json, 'schemaMode', fallback: 'unknown'),
-      fields: _readList(json, 'fields'),
+      fields: _readMapList(json, 'fields'),
+      primaryKeyFields: _readStringList(json, 'primaryKeyFields'),
       timeField: _readOptionalString(json, 'timeField'),
       tags: _readStringList(json, 'tags'),
+      metadata: _readMap(json, 'metadata'),
+      settings: _readMap(json, 'settings'),
       createdAt: _readOptionalString(json, 'createdAt'),
       updatedAt: _readOptionalString(json, 'updatedAt'),
     );
@@ -47,9 +53,12 @@ class DatasetDto {
   final String sourceType;
   final String refreshMode;
   final String schemaMode;
-  final List<Object?> fields;
+  final List<Map<String, Object?>> fields;
+  final List<String> primaryKeyFields;
   final String? timeField;
   final List<String> tags;
+  final Map<String, Object?> metadata;
+  final Map<String, Object?> settings;
   final String? createdAt;
   final String? updatedAt;
 }
@@ -81,4 +90,36 @@ List<Object?> _readList(Map<String, Object?> json, String key) {
 
 List<String> _readStringList(Map<String, Object?> json, String key) {
   return _readList(json, key).whereType<String>().toList(growable: false);
+}
+
+Map<String, Object?> _readMap(Map<String, Object?> json, String key) {
+  return _normalizeMap(json[key]);
+}
+
+List<Map<String, Object?>> _readMapList(Map<String, Object?> json, String key) {
+  return _readList(json, key)
+      .map(_normalizeMap)
+      .where((item) => item.isNotEmpty)
+      .toList(growable: false);
+}
+
+Map<String, Object?> _normalizeMap(Object? value) {
+  if (value is! Map) {
+    return const {};
+  }
+
+  return {
+    for (final entry in value.entries)
+      entry.key.toString(): _normalizeValue(entry.value),
+  };
+}
+
+Object? _normalizeValue(Object? value) {
+  if (value is Map) {
+    return _normalizeMap(value);
+  }
+  if (value is List) {
+    return value.map(_normalizeValue).toList(growable: false);
+  }
+  return value;
 }

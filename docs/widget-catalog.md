@@ -14,6 +14,8 @@
 | `DelfosPageScaffold` | base de página |
 | `DelfosPageHeader` | título, descrição e ações |
 | `DelfosResponsiveGrid` | grid responsivo |
+| `CatalogPageScaffold` | base administrativa compacta para paginas de catalogo |
+| `CatalogTwoPaneLayout` | lista + painel lateral responsivo para detalhes |
 
 ---
 
@@ -52,6 +54,11 @@
 | `DelfosPagination` | paginação |
 | `DelfosBadge` | status/label |
 | `DelfosFilterBar` | filtros |
+| `CatalogToolbar` | busca local, filtros e resumo de resultados |
+| `CatalogEntityCard` | card/lista hibrido para entidades de catalogo |
+| `CatalogDetailPanel` | painel lateral de detalhes declarativos |
+| `CatalogBadge` | badge compacto com tom semantico para catalogos |
+| `CatalogStatCard` | contador/resumo compacto de cabecalho |
 
 ---
 
