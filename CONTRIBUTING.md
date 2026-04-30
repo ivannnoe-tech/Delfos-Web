@@ -11,7 +11,7 @@ A leitura de `AGENTS.md` deste repositório, do `delfos-api/AGENTS.md` (regras c
 - **Flutter** canal `stable`, versão mínima 3.41
 - **Dart** 3.5+
 - **Git** e acesso ao repositório privado no GitHub
-- O `delfos-api` rodando localmente em `http://localhost:3001` (ver `delfos-api/CONTRIBUTING.md`)
+- O `delfos-api` rodando localmente em `http://localhost:3000` (ver `delfos-api/CONTRIBUTING.md`)
 
 Verificar:
 
@@ -29,7 +29,7 @@ git clone git@github.com:ivannoe-debug/delfos-web.git
 cd delfos-web
 flutter pub get
 flutter pub run build_runner build --delete-conflicting-outputs
-flutter run -d chrome --dart-define=API_URL=http://localhost:3001
+flutter run -d chrome --dart-define=API_URL=http://localhost:3000
 ```
 
 ---

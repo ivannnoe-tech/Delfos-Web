@@ -48,26 +48,26 @@ Use a skill mais específica quando a tarefa se encaixar em um destes fluxos:
 
 | Skill | Quando usar |
 |---|---|
-| `delfos-web-execution-plan` | planejar telas, componentes, estados, contratos e validações antes de editar |
-| `delfos-web-flutter-structure` | criar/reorganizar base Flutter Web, pastas, Riverpod, go_router, tema e testes |
-| `delfos-web-design-system-review` | criar/revisar componentes, tokens, tema claro/escuro, layout e consistência visual |
-| `delfos-web-chart-renderer-review` | criar/revisar ChartRenderer, adapters, KPI cards e gráficos |
-| `delfos-web-responsive-ui-review` | revisar breakpoints, sidebar, topbar, grids, filtros, tabelas e modais |
-| `delfos-web-api-integration-review` | criar/revisar clients HTTP, DTOs, mappers, repositories e tratamento de erro |
-| `delfos-web-webapp-testing` | validar tela em navegador, console, tema claro/escuro, responsividade e jornadas |
-| `delfos-web-ci-fix-review` | corrigir falhas de Flutter analyze/test/build e CI com causa raiz |
+| `execution-plan` | planejar telas, componentes, estados, contratos e validações antes de editar |
+| `flutter-structure` | criar/reorganizar base Flutter Web, pastas, Riverpod, go_router, tema e testes |
+| `design-system-review` | criar/revisar componentes, tokens, tema claro/escuro, layout e consistência visual |
+| `chart-renderer-review` | criar/revisar ChartRenderer, adapters, KPI cards e gráficos |
+| `responsive-ui-review` | revisar breakpoints, sidebar, topbar, grids, filtros, tabelas e modais |
+| `api-integration-review` | criar/revisar clients HTTP, DTOs, mappers, repositories e tratamento de erro |
+| `webapp-testing` | validar tela em navegador, console, tema claro/escuro, responsividade e jornadas |
+| `ci-fix-review` | corrigir falhas de Flutter analyze/test/build e CI com causa raiz |
 
 Regras:
 
 - skills complementam este `AGENTS.md`; não substituem `docs/`.
-- se a tarefa for grande, estrutural ou tocar várias telas/arquivos, comece com `delfos-web-execution-plan`.
-- se a tarefa criar estrutura Flutter, use `delfos-web-flutter-structure`.
-- se a tarefa mexer em UI compartilhada, use `delfos-web-design-system-review`.
-- se a tarefa mexer em dashboards/gráficos, use `delfos-web-chart-renderer-review`.
-- se a tarefa mexer em layout responsivo, use `delfos-web-responsive-ui-review`.
-- se a tarefa consumir API, use `delfos-web-api-integration-review`.
-- se a tarefa precisar validar tela renderizada, use `delfos-web-webapp-testing`.
-- se houver erro de analyze/test/build/CI, use `delfos-web-ci-fix-review`.
+- se a tarefa for grande, estrutural ou tocar várias telas/arquivos, comece com `execution-plan`.
+- se a tarefa criar estrutura Flutter, use `flutter-structure`.
+- se a tarefa mexer em UI compartilhada, use `design-system-review`.
+- se a tarefa mexer em dashboards/gráficos, use `chart-renderer-review`.
+- se a tarefa mexer em layout responsivo, use `responsive-ui-review`.
+- se a tarefa consumir API, use `api-integration-review`.
+- se a tarefa precisar validar tela renderizada, use `webapp-testing`.
+- se houver erro de analyze/test/build/CI, use `ci-fix-review`.
 
 ---
 
@@ -87,7 +87,38 @@ Detalhes em `docs/frontend-architecture.md`.
 
 ---
 
-## 5. Design System: nada de componente solto
+## 5. Estado atual da UI
+
+> A interface atual é uma foundation técnica funcional — não o design visual final do produto.  
+> Tokens, cores e layout base estão definidos em `DESIGN.md`, mas a experiência visual completa  
+> (tipografia, espaçamentos, micro-interações, telas de onboarding, etc.) será refinada em ciclos  
+> posteriores. Não tomar decisões de design como definitivas com base no estado atual da tela.
+
+### Telas e features implementadas
+
+| Feature | Tela / Caminho | Status |
+|---|---|---|
+| home | `features/home/` | Implementado — placeholder |
+| api_status | `features/api_status/` | Implementado — healthcheck da API |
+| data_catalog / datasets | `features/data_catalog/` | Implementado — lista, busca, filtro, painel de detalhe |
+| data_catalog / query_definitions | `features/data_catalog/` | Implementado — lista, busca, filtro, painel com preview demo |
+| data_catalog / dashboard_definitions | `features/data_catalog/` | Implementado — lista, busca, filtro, painel com preview demo |
+
+### Não implementado ainda
+
+**Não criar sem autorização explícita:**
+
+- Tela de login / autenticação real (depende de JWT real no backend)
+- Dashboard runtime (renderização real de widgets com dados reais)
+- Report builder
+- Gestão de conexões, credenciais, datasets pela UI
+- White label / configurações de empresa
+- Exportações
+- Preferências de usuário
+
+---
+
+## 6. Design System: nada de componente solto
 
 `features/` **nunca** usa botão, card, input, modal, drawer, tabela, badge, breadcrumb, sidebar ou topbar criados localmente. Tudo vem de `lib/shared/widgets/` (Design System Delfos).
 
@@ -97,7 +128,7 @@ Catálogo completo em `docs/widget-catalog.md`.
 
 ---
 
-## 6. Gráficos: sempre por trás do ChartRenderer
+## 7. Gráficos: sempre por trás do ChartRenderer
 
 `features/` **nunca** importa `package:fl_chart/...` ou `package:graphic/...` diretamente.
 
@@ -107,7 +138,7 @@ Detalhes em `docs/chart-renderer.md`.
 
 ---
 
-## 7. Tema claro e escuro: obrigatórios desde o início
+## 8. Tema claro e escuro: obrigatórios desde o início
 
 - Nenhuma cor hardcoded em widget de feature.
 - Sempre via `Theme.of(context)` ou tokens em `lib/core/theme/tokens.dart`.
@@ -115,7 +146,7 @@ Detalhes em `docs/chart-renderer.md`.
 
 ---
 
-## 8. Estados visuais obrigatórios
+## 9. Estados visuais obrigatórios
 
 Toda tela com dados deve prever:
 
@@ -128,7 +159,7 @@ Páginas que dependem de configuração externa (ex: conexão de cliente) devem 
 
 ---
 
-## 9. Roteamento
+## 10. Roteamento
 
 Toda rota é declarada em `lib/core/router/routes.dart` e registrada em `lib/core/router/app_router.dart`. Nenhum `Navigator.push` direto fora do router em features.
 
@@ -136,7 +167,7 @@ Guards (auth, tenant, permissão) ficam em `lib/core/router/guards.dart`.
 
 ---
 
-## 10. Tamanho de arquivo
+## 11. Tamanho de arquivo
 
 A regra do `delfos-api/AGENTS.md` se aplica também aqui:
 
@@ -147,13 +178,13 @@ Páginas grandes são quebradas em widgets em uma pasta `presentation/widgets/` 
 
 ---
 
-## 11. Definition of Done específico do front
+## 12. Definition of Done específico do front
 
 Além do DoD global do `delfos-api/AGENTS.md`:
 
 - passa `flutter analyze` sem warnings
 - passa `flutter test` (unit + widget)
-- testes de integração das jornadas críticas (login, dashboard, relatório) passam
+- testes de integração das jornadas implementadas até a fase atual passam
 - tema claro e escuro testados visualmente
 - responsividade testada (breakpoints definidos em `docs/frontend-architecture.md`)
 - nenhuma cor hardcoded fora de `tokens.dart`

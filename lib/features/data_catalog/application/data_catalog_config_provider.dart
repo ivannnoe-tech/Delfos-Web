@@ -34,7 +34,7 @@ class DataCatalogConfig {
     ];
 
     if (missing.isEmpty) {
-      return 'Configuracao temporaria pronta para consultas.';
+      return 'Configuração temporária pronta para consultas.';
     }
 
     return 'Configure ${missing.join(' e ')} via --dart-define.';

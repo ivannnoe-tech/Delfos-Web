@@ -10,7 +10,7 @@ AppError mapDioError(Object error) {
 
     return const AppError(
       type: AppErrorType.unknown,
-      message: 'Nao foi possivel concluir a operacao.',
+      message: 'Não foi possível concluir a operação.',
     );
   }
 
@@ -32,7 +32,7 @@ AppError mapDioError(Object error) {
       ),
     DioExceptionType.connectionError => parsed.copyWith(
         type: AppErrorType.unavailable,
-        message: 'Nao foi possivel conectar a API configurada.',
+        message: 'Não foi possível conectar à API configurada.',
       ),
     _ => parsed,
   };
@@ -78,7 +78,7 @@ AppErrorType _mapStatus(int? statusCode) {
 String _friendlyMessage(int? statusCode, String? apiMessage) {
   if (apiMessage != null && apiMessage.trim().isNotEmpty) {
     if (apiMessage == 'Validation failed') {
-      return 'Alguns parametros enviados para a API sao invalidos.';
+      return 'Alguns parâmetros enviados para a API são inválidos.';
     }
 
     if (apiMessage == 'Unexpected error.') {
@@ -89,12 +89,12 @@ String _friendlyMessage(int? statusCode, String? apiMessage) {
   }
 
   return switch (statusCode) {
-    400 || 422 => 'Revise os parametros enviados para a API.',
+    400 || 422 => 'Revise os parâmetros enviados para a API.',
     401 =>
-      'Configure a chave administrativa temporaria para consultar este catalogo.',
-    403 => 'O contexto configurado nao possui permissao para esta consulta.',
-    404 => 'O recurso solicitado nao foi encontrado para este tenant.',
-    502 || 503 || 504 => 'A API esta temporariamente indisponivel.',
+      'Configure a chave administrativa temporária para consultar este catálogo.',
+    403 => 'O contexto configurado não possui permissão para esta consulta.',
+    404 => 'O recurso solicitado não foi encontrado para este tenant.',
+    502 || 503 || 504 => 'A API está temporariamente indisponível.',
     _ => 'A API retornou uma resposta inesperada.',
   };
 }

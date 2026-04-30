@@ -47,7 +47,7 @@ void main() {
           datasetsProvider.overrideWith((ref) {
             throw const AppError(
               type: AppErrorType.validation,
-              message: 'Revise os parametros enviados para a API.',
+              message: 'Revise os parâmetros enviados para a API.',
               requestId: 'req-1',
               correlationId: 'corr-1',
             );
@@ -57,7 +57,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Nao foi possivel carregar o catalogo'), findsOneWidget);
+    expect(find.text('Não foi possível carregar o catálogo'), findsOneWidget);
     expect(find.textContaining('req-1'), findsOneWidget);
     expect(find.textContaining('corr-1'), findsOneWidget);
   });

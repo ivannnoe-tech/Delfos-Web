@@ -29,7 +29,7 @@ Consome o `delfos-api` via REST (JWT). O `delfos-api` é quem fala com as APIs c
 ```bash
 flutter pub get
 flutter pub run build_runner build --delete-conflicting-outputs
-flutter run -d chrome --dart-define=API_URL=http://localhost:3001
+flutter run -d chrome --dart-define=API_URL=http://localhost:3000
 ```
 
 Pré-requisito: o `delfos-api` deve estar rodando localmente.

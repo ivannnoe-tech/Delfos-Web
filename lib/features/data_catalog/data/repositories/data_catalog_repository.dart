@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_error.dart';
 import '../../domain/dashboard_definition.dart';
+import '../../domain/dashboard_preview_result.dart';
 import '../../domain/dataset.dart';
 import '../../domain/query_definition.dart';
+import '../../domain/query_preview_result.dart';
 import '../clients/data_catalog_client.dart';
 import '../mappers/data_catalog_mappers.dart';
 
@@ -55,6 +57,40 @@ class DataCatalogRepository {
       return response.items
           .map((dto) => dto.toDomain())
           .toList(growable: false);
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
+  Future<QueryPreviewResult> previewQuery({
+    required String tenantId,
+    required String queryDefinitionId,
+    int? rowLimit,
+  }) async {
+    try {
+      final dto = await _client.fetchQueryPreview(
+        tenantId: tenantId,
+        queryDefinitionId: queryDefinitionId,
+        rowLimit: rowLimit,
+      );
+      return dto.toDomain();
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
+  Future<DashboardPreviewResult> previewDashboard({
+    required String tenantId,
+    required String dashboardDefinitionId,
+    int? rowLimitPerWidget,
+  }) async {
+    try {
+      final dto = await _client.fetchDashboardPreview(
+        tenantId: tenantId,
+        dashboardDefinitionId: dashboardDefinitionId,
+        rowLimitPerWidget: rowLimitPerWidget,
+      );
+      return dto.toDomain();
     } catch (error) {
       throw mapDioError(error);
     }

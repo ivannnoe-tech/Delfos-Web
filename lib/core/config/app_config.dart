@@ -5,7 +5,7 @@ class AppConfig {
 
   static const apiBaseUrl = String.fromEnvironment(
     'API_URL',
-    defaultValue: 'http://localhost:3001',
+    defaultValue: 'http://localhost:3000',
   );
 
   static const apiHealthPath = String.fromEnvironment(

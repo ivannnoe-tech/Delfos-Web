@@ -19,7 +19,7 @@ class CatalogErrorView extends StatelessWidget {
     final details = appError?.details.join('\n');
 
     return DelfosErrorState(
-      title: 'Nao foi possivel carregar o catalogo',
+      title: 'Não foi possível carregar o catálogo',
       description: [
         appError?.message ?? 'A API retornou uma falha inesperada.',
         if (details != null && details.isNotEmpty) details,

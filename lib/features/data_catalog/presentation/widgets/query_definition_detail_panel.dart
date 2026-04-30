@@ -1,60 +1,82 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../shared/widgets/delfos_states.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
+import '../../application/data_catalog_providers.dart';
 import '../../domain/query_definition.dart';
+import '../../domain/query_preview_result.dart';
 import 'catalog_formatters.dart';
 
-class QueryDefinitionDetailPanel extends StatelessWidget {
+class QueryDefinitionDetailPanel extends ConsumerStatefulWidget {
   const QueryDefinitionDetailPanel({required this.definition, super.key});
 
   final QueryDefinition definition;
 
   @override
+  ConsumerState<QueryDefinitionDetailPanel> createState() =>
+      _QueryDefinitionDetailPanelState();
+}
+
+class _QueryDefinitionDetailPanelState
+    extends ConsumerState<QueryDefinitionDetailPanel> {
+  bool _previewRequested = false;
+
+  @override
   Widget build(BuildContext context) {
     return CatalogDetailPanel(
-      title: definition.name,
-      subtitle: definition.queryKey,
+      title: widget.definition.name,
+      subtitle: widget.definition.queryKey,
       badges: [
         CatalogBadge(
-          label: definition.status,
-          tone: statusTone(definition.status),
+          label: widget.definition.status,
+          tone: statusTone(widget.definition.status),
         ),
-        CatalogBadge(label: definition.type, tone: typeTone(definition.type)),
+        CatalogBadge(
+          label: widget.definition.type,
+          tone: typeTone(widget.definition.type),
+        ),
       ],
       sections: [
         CatalogDetailSection(
           title: 'Resumo',
           children: [
-            CatalogDetailRow(label: 'Descricao', value: definition.description),
+            CatalogDetailRow(
+              label: 'Descricao',
+              value: widget.definition.description,
+            ),
             CatalogDetailRow(
               label: 'Dataset',
-              value: definition.datasetId,
+              value: widget.definition.datasetId,
               monospace: true,
             ),
             CatalogDetailRow(
               label: 'Tenant',
-              value: definition.tenantId,
+              value: widget.definition.tenantId,
               monospace: true,
             ),
             CatalogDetailRow(
               label: 'Limite padrao',
-              value: definition.defaultLimit?.toString(),
+              value: widget.definition.defaultLimit?.toString(),
             ),
             CatalogDetailRow(
               label: 'Campo temporal',
-              value: definition.timeField,
+              value: widget.definition.timeField,
             ),
             const CatalogDetailLabel(label: 'Granularidades'),
             const SizedBox(height: 4),
-            CatalogDetailChips(values: definition.allowedGranularities),
+            CatalogDetailChips(values: widget.definition.allowedGranularities),
             const SizedBox(height: 8),
             const CatalogDetailLabel(label: 'Tags'),
             const SizedBox(height: 4),
-            CatalogDetailChips(values: definition.tags),
-            CatalogDetailRow(label: 'Criado em', value: definition.createdAt),
+            CatalogDetailChips(values: widget.definition.tags),
+            CatalogDetailRow(
+              label: 'Criado em',
+              value: widget.definition.createdAt,
+            ),
             CatalogDetailRow(
               label: 'Atualizado em',
-              value: definition.updatedAt,
+              value: widget.definition.updatedAt,
             ),
           ],
         ),
@@ -69,7 +91,7 @@ class QueryDefinitionDetailPanel extends StatelessWidget {
                 CatalogTableColumn('Aggregation'),
               ],
               rows: rowsFromMaps(
-                definition.metrics,
+                widget.definition.metrics,
                 const ['key', 'label', 'field', 'aggregation'],
               ),
             ),
@@ -86,7 +108,7 @@ class QueryDefinitionDetailPanel extends StatelessWidget {
                 CatalogTableColumn('Type'),
               ],
               rows: rowsFromMaps(
-                definition.dimensions,
+                widget.definition.dimensions,
                 const ['key', 'label', 'field', 'type'],
               ),
             ),
@@ -104,7 +126,7 @@ class QueryDefinitionDetailPanel extends StatelessWidget {
                 CatalogTableColumn('Required'),
               ],
               rows: rowsFromMaps(
-                definition.filters,
+                widget.definition.filters,
                 const ['key', 'label', 'field', 'operator', 'required'],
               ),
             ),
@@ -114,8 +136,10 @@ class QueryDefinitionDetailPanel extends StatelessWidget {
                 CatalogTableColumn('Field'),
                 CatalogTableColumn('Direction'),
               ],
-              rows:
-                  rowsFromMaps(definition.sorts, const ['field', 'direction']),
+              rows: rowsFromMaps(
+                widget.definition.sorts,
+                const ['field', 'direction'],
+              ),
               emptyLabel: 'Nenhuma ordenacao declarada.',
             ),
           ],
@@ -125,13 +149,114 @@ class QueryDefinitionDetailPanel extends StatelessWidget {
           children: [
             const CatalogDetailLabel(label: 'Metadata'),
             const SizedBox(height: 4),
-            CatalogMetadataBlock(values: definition.metadata),
+            CatalogMetadataBlock(values: widget.definition.metadata),
             const SizedBox(height: 8),
             const CatalogDetailLabel(label: 'Settings'),
             const SizedBox(height: 4),
-            CatalogMetadataBlock(values: definition.settings),
+            CatalogMetadataBlock(values: widget.definition.settings),
           ],
         ),
+        CatalogDetailSection(
+          title: 'Preview Demo',
+          children: [
+            _PreviewSection(
+              definition: widget.definition,
+              previewRequested: _previewRequested,
+              onRequest: () => setState(() => _previewRequested = true),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _PreviewSection extends ConsumerWidget {
+  const _PreviewSection({
+    required this.definition,
+    required this.previewRequested,
+    required this.onRequest,
+  });
+
+  final QueryDefinition definition;
+  final bool previewRequested;
+  final VoidCallback onRequest;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!previewRequested) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: OutlinedButton(
+          onPressed: onRequest,
+          child: const Text('Executar Preview Demo'),
+        ),
+      );
+    }
+
+    final preview = ref.watch(queryPreviewFamilyProvider(definition.id));
+
+    return preview.when(
+      loading: () => const DelfosLoadingState(),
+      error: (error, _) => DelfosErrorState(title: error.toString()),
+      data: (result) => _PreviewResult(result: result),
+    );
+  }
+}
+
+class _PreviewResult extends StatelessWidget {
+  const _PreviewResult({required this.result});
+
+  final QueryPreviewResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  'modo: ${result.mode}',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSecondaryContainer,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${result.rows.length} linha(s)',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+        if (result.rows.isEmpty)
+          const DelfosEmptyState(title: 'Nenhuma linha gerada no preview.')
+        else
+          CatalogDetailTable(
+            columns: result.columns
+                .map((c) => CatalogTableColumn(c.label))
+                .toList(growable: false),
+            rows: result.rows
+                .map(
+                  (row) => result.columns
+                      .map((c) => row[c.key]?.toString() ?? '')
+                      .toList(growable: false),
+                )
+                .toList(growable: false),
+          ),
       ],
     );
   }

@@ -1,8 +1,10 @@
 import '../../../../core/network/api_client.dart';
 import '../dto/dashboard_definition_dto.dart';
+import '../dto/dashboard_preview_result_dto.dart';
 import '../dto/dataset_dto.dart';
 import '../dto/list_response_dto.dart';
 import '../dto/query_definition_dto.dart';
+import '../dto/query_preview_result_dto.dart';
 
 class DataCatalogClient {
   const DataCatalogClient(this._apiClient);
@@ -46,5 +48,37 @@ class DataCatalogClient {
       response.data,
       DashboardDefinitionDto.fromJson,
     );
+  }
+
+  Future<QueryPreviewResultDto> fetchQueryPreview({
+    required String tenantId,
+    required String queryDefinitionId,
+    int? rowLimit,
+  }) async {
+    final response = await _apiClient.post(
+      '/api/v1/query-definitions/$queryDefinitionId/preview',
+      queryParameters: {'tenantId': tenantId},
+      data: {
+        if (rowLimit != null) 'rowLimit': rowLimit,
+      },
+    );
+
+    return QueryPreviewResultDto.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<DashboardPreviewResultDto> fetchDashboardPreview({
+    required String tenantId,
+    required String dashboardDefinitionId,
+    int? rowLimitPerWidget,
+  }) async {
+    final response = await _apiClient.post(
+      '/api/v1/dashboard-definitions/$dashboardDefinitionId/preview',
+      queryParameters: {'tenantId': tenantId},
+      data: {
+        if (rowLimitPerWidget != null) 'rowLimitPerWidget': rowLimitPerWidget,
+      },
+    );
+
+    return DashboardPreviewResultDto.fromJson(response.data as Map<String, dynamic>);
   }
 }

@@ -21,7 +21,7 @@ void main() {
     expect(error.type, AppErrorType.validation);
     expect(
       error.message,
-      'Alguns parametros enviados para a API sao invalidos.',
+      'Alguns parâmetros enviados para a API são inválidos.',
     );
     expect(error.code, 'Bad Request');
     expect(error.statusCode, 400);
