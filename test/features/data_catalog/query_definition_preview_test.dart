@@ -32,7 +32,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Executar Preview Demo'));
+    await _tapPreviewButton(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('Executar Preview Demo'), findsNothing);
@@ -53,7 +53,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Executar Preview Demo'));
+    await _tapPreviewButton(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('Receita'), findsWidgets);
@@ -73,16 +73,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Executar Preview Demo'));
+    await _tapPreviewButton(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('Executar Preview Demo'), findsNothing);
-    expect(
-      find.byWidgetPredicate(
-        (w) => w is Text && (w.data ?? '').contains('API indisponível'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Não foi possível gerar o preview demo.'), findsOneWidget);
   });
 
   testWidgets('shows empty state when preview returns no rows', (tester) async {
@@ -98,7 +93,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Executar Preview Demo'));
+    await _tapPreviewButton(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('Nenhuma linha gerada no preview.'), findsOneWidget);
@@ -167,4 +162,10 @@ Widget _testApp({required List<Override> overrides}) {
       ),
     ),
   );
+}
+
+Future<void> _tapPreviewButton(WidgetTester tester) async {
+  final button = find.text('Executar Preview Demo');
+  await tester.ensureVisible(button);
+  await tester.tap(button);
 }

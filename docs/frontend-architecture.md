@@ -1,43 +1,62 @@
-# Arquitetura Frontend — Delfos Analytics Web
+# Arquitetura Frontend - Delfos Analytics Web
 
-> Status: documento normativo  
+> Status: documento normativo.
 > Stack: Flutter Web + Riverpod + go_router.
+
+## Estado atual implementado
+
+O `delfos-web` atualmente consome a foundation administrativa/declarativa do `delfos-api`.
+
+Implementado:
+
+- home tecnico;
+- status da API via `/health`;
+- catalogos de datasets, query-definitions e dashboard-definitions;
+- paineis de detalhe;
+- consumo de `execution-preview` demo;
+- headers temporarios via `--dart-define`;
+- tratamento padronizado de erro com `requestId`/`correlationId` quando disponiveis.
+- build suportado atualmente: Flutter Web JS (`flutter build web`).
+
+Nao implementado no estado atual:
+
+- login/JWT/OAuth real;
+- refresh token;
+- i18n completo com pipeline ARB/l10n e suporte EN completo;
+- build Wasm suportado oficialmente;
+- dashboard runtime final;
+- query builder guiado;
+- conector real;
+- execucao real;
+- chamada direta para banco/API/arquivo de cliente.
 
 ---
 
-## 1. Estrutura geral
+## 1. Estrutura atual
 
 ```text
 lib/
-├── main.dart
-├── bootstrap.dart
-├── app.dart
-├── core/
-│   ├── config/
-│   ├── router/
-│   ├── theme/
-│   ├── network/
-│   ├── error/
-│   ├── storage/
-│   └── i18n/
-├── shared/
-│   ├── widgets/
-│   ├── charts/
-│   ├── layout/
-│   └── extensions/
-└── features/
-    ├── auth/
-    ├── tenants/
-    ├── users/
-    ├── permissions/
-    ├── connections/
-    ├── datasets/
-    ├── field_mappings/
-    ├── dashboards/
-    ├── reports/
-    ├── white_label/
-    └── preferences/
+|-- main.dart
+|-- bootstrap.dart
+|-- app.dart
+|-- core/
+|   |-- config/
+|   |-- router/
+|   |-- theme/
+|   |-- network/
+|   |-- error/
+|   `-- storage/
+|-- shared/
+|   |-- widgets/
+|   |-- charts/
+|   `-- layout/
+`-- features/
+    |-- home/
+    |-- api_status/
+    `-- data_catalog/
 ```
+
+Features como `auth`, `dashboards`, `reports`, `white_label` e `preferences` sao planejadas/futuras. Nao criar essas features sem escopo aprovado e alinhamento com o estado do backend.
 
 ---
 
@@ -47,10 +66,10 @@ Toda feature segue:
 
 ```text
 features/<feature>/
-├── data/
-├── domain/
-├── application/
-└── presentation/
+|-- data/
+|-- domain/
+|-- application/
+`-- presentation/
 ```
 
 ### data
@@ -69,15 +88,14 @@ features/<feature>/
 ### application
 
 - Riverpod providers
-- controllers
-- state notifiers
+- controllers/state notifiers quando necessarios
 - orchestration
 
 ### presentation
 
 - pages
-- widgets específicos
-- composição visual
+- widgets especificos
+- composicao visual
 
 ---
 
@@ -85,16 +103,22 @@ features/<feature>/
 
 Toda chamada HTTP usa `dio` configurado em `lib/core/network/`.
 
-Obrigatório:
+Obrigatorio no estado atual:
 
-- base URL via `--dart-define`
-- interceptor de auth
-- refresh token quando aplicável
-- tratamento padronizado de erro
-- request id quando disponível
-- timeout
+- base URL via `API_URL`;
+- headers foundation via `DELFOS_ADMIN_KEY`, `DELFOS_TENANT_ID`, `DELFOS_ACTOR_ID` e `DELFOS_ACTOR_ROLE`;
+- tratamento padronizado de erro;
+- request id/correlation id quando disponivel;
+- timeout.
 
-Features não criam cliente HTTP próprio.
+Planejado/futuro:
+
+- interceptor de auth real;
+- JWT;
+- refresh token;
+- tela de login/logout.
+
+Features nao criam cliente HTTP proprio.
 
 ---
 
@@ -107,6 +131,8 @@ Usar `go_router`.
 - guards em `lib/core/router/guards.dart`
 - nada de `Navigator.push` direto em features
 
+Guards de auth real sao futuros e dependem do backend implementar auth real.
+
 ---
 
 ## 5. Estado
@@ -115,10 +141,10 @@ Usar Riverpod.
 
 Regras:
 
-- estado de tela fica em provider/controller
-- widget não faz chamada HTTP direta
-- loading/error/empty são modelados explicitamente
-- provider deve ser pequeno e testável
+- estado de tela fica em provider/controller;
+- widget nao faz chamada HTTP direta;
+- loading/error/empty sao modelados explicitamente;
+- provider deve ser pequeno e testavel.
 
 ---
 
@@ -126,8 +152,8 @@ Regras:
 
 Tokens em `lib/core/theme/tokens.dart`.
 
-- cores semânticas
-- espaçamento
+- cores semanticas
+- espacamento
 - raio
 - sombra
 - tipografia
@@ -143,9 +169,11 @@ Componentes compartilhados em `lib/shared/widgets/`.
 
 Ver `docs/design-system.md` e `docs/widget-catalog.md`.
 
+Features devem usar componentes compartilhados para botoes, cards, estados, badges e superficies comuns.
+
 ---
 
-## 8. Gráficos
+## 8. Graficos
 
 Usar `lib/shared/charts/chart_renderer.dart`.
 
@@ -155,7 +183,9 @@ Adapters concretos ficam em:
 lib/shared/charts/adapters/
 ```
 
-Features nunca importam libs de gráfico diretamente.
+Features nunca importam libs de grafico diretamente.
+
+Dashboard runtime final ainda nao existe.
 
 ---
 
@@ -164,24 +194,38 @@ Features nunca importam libs de gráfico diretamente.
 | Nome | Largura |
 |---|---|
 | mobile | < 640 |
-| tablet | 640–1023 |
-| desktop | 1024–1439 |
+| tablet | 640-1023 |
+| desktop | 1024-1439 |
 | wide | >= 1440 |
 
 ---
 
 ## 10. Testes
 
-- providers/controllers com unit test
-- widgets compartilhados com widget test
-- telas críticas com estados loading/empty/error/permission
-- integração para login/dashboard/relatório
+Estado atual:
+
+- providers/repositories com unit test quando houver regra relevante;
+- widgets compartilhados com widget test;
+- telas de catalogo com loading/empty/error/configuracao;
+- preview demo com sucesso, erro e vazio.
+
+Futuro:
+
+- integracao para login/dashboard/relatorio quando esses fluxos existirem.
+
+Nao ha diretorio `integration_test/` no estado atual.
+
+## 11. Codegen e build targets
+
+`freezed`, `json_serializable`, `riverpod_generator` e `build_runner` permanecem disponiveis como preparacao futura. O codigo atual nao depende de geracao obrigatoria porque nao usa `part`, `*.g.dart`, `*.freezed.dart`, `@freezed` ou `JsonSerializable`.
+
+O alvo operacional atual e Flutter Web JS. Wasm fica planejado/futuro e experimental neste projeto enquanto houver incompatibilidade com `flutter_secure_storage_web`.
 
 ---
 
-## 11. Arquivos grandes
+## 12. Arquivos grandes
 
-- > 300 linhas: avaliar extração
-- > 500 linhas: refatorar ou justificar
+- > 300 linhas: avaliar extracao.
+- > 500 linhas: refatorar ou justificar.
 
-Quebrar páginas grandes em `presentation/widgets/`.
+Quebrar paginas grandes em `presentation/widgets/`.

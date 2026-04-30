@@ -32,7 +32,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Executar Preview Demo'));
+    await _tapPreviewButton(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('Executar Preview Demo'), findsNothing);
@@ -53,7 +53,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Executar Preview Demo'));
+    await _tapPreviewButton(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('KPI de vendas'), findsOneWidget);
@@ -73,7 +73,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Executar Preview Demo'));
+    await _tapPreviewButton(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('degradado'), findsOneWidget);
@@ -93,16 +93,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Executar Preview Demo'));
+    await _tapPreviewButton(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('Executar Preview Demo'), findsNothing);
-    expect(
-      find.byWidgetPredicate(
-        (w) => w is Text && (w.data ?? '').contains('timeout'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Não foi possível gerar o preview demo.'), findsOneWidget);
   });
 }
 
@@ -144,9 +139,12 @@ DashboardPreviewResult get _demoResult => DashboardPreviewResult(
           type: 'kpi',
           status: 'ready',
           visualization: const {},
-          data: PreviewTableData(columns: [_column], rows: [
-            {'value': 1000}
-          ]),
+          data: PreviewTableData(
+            columns: [_column],
+            rows: [
+              {'value': 1000},
+            ],
+          ),
         ),
         DashboardPreviewWidget(
           widgetKey: 'orders_table',
@@ -154,9 +152,12 @@ DashboardPreviewResult get _demoResult => DashboardPreviewResult(
           type: 'table',
           status: 'ready',
           visualization: const {},
-          data: PreviewTableData(columns: [_column], rows: [
-            {'value': 200}
-          ]),
+          data: PreviewTableData(
+            columns: [_column],
+            rows: [
+              {'value': 200},
+            ],
+          ),
         ),
       ],
       meta: const {},
@@ -192,4 +193,10 @@ Widget _testApp({required List<Override> overrides}) {
       ),
     ),
   );
+}
+
+Future<void> _tapPreviewButton(WidgetTester tester) async {
+  final button = find.text('Executar Preview Demo');
+  await tester.ensureVisible(button);
+  await tester.tap(button);
 }

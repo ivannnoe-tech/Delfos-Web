@@ -32,9 +32,9 @@ Os arquivos `AGENTS.md` e `DESIGN.md` deste repositório só adicionam regras **
 - **go_router** para rotas
 - **dio** como HTTP client (com interceptors próprios)
 - **fl_chart** + **graphic** atrás de `ChartRenderer`
-- **freezed** + **json_serializable** para data classes e DTOs
-- **flutter_secure_storage** para token de auth
-- **intl** para i18n (PT-BR ativo, EN preparado)
+- **freezed** + **json_serializable** preparados para codegen futuro; não são obrigatórios no código atual
+- **flutter_secure_storage** preparado para auth futuro; sem login/token real atual
+- **intl** disponível; PT-BR atual e EN/i18n completo planejado para etapa futura
 
 Bibliotecas fora dessa lista exigem revisão via `delfos-api/prompts/library-review-prompt.md`.
 
@@ -55,7 +55,7 @@ Use a skill mais específica quando a tarefa se encaixar em um destes fluxos:
 | `responsive-ui-review` | revisar breakpoints, sidebar, topbar, grids, filtros, tabelas e modais |
 | `api-integration-review` | criar/revisar clients HTTP, DTOs, mappers, repositories e tratamento de erro |
 | `webapp-testing` | validar tela em navegador, console, tema claro/escuro, responsividade e jornadas |
-| `ci-fix-review` | corrigir falhas de Flutter analyze/test/build e CI com causa raiz |
+| `ci-fix-review` | corrigir falhas de Flutter analyze/test/build e, quando houver CI configurado, falhas de workflow |
 
 Regras:
 
@@ -67,7 +67,7 @@ Regras:
 - se a tarefa mexer em layout responsivo, use `responsive-ui-review`.
 - se a tarefa consumir API, use `api-integration-review`.
 - se a tarefa precisar validar tela renderizada, use `webapp-testing`.
-- se houver erro de analyze/test/build/CI, use `ci-fix-review`.
+- se houver erro de analyze/test/build ou CI futuro, use `ci-fix-review`.
 
 ---
 
@@ -78,7 +78,7 @@ Toda feature segue o padrão `data → domain → application → presentation`:
 ```
 features/<feature>/
   data/                # API clients, DTOs, repositórios
-  domain/              # entidades imutáveis (freezed)
+  domain/              # entidades e value objects; codegen futuro quando aprovado
   application/         # providers Riverpod (state, controllers, notifiers)
   presentation/        # páginas e widgets específicos
 ```
@@ -184,7 +184,7 @@ Além do DoD global do `delfos-api/AGENTS.md`:
 
 - passa `flutter analyze` sem warnings
 - passa `flutter test` (unit + widget)
-- testes de integração das jornadas implementadas até a fase atual passam
+- testes de integração são planejados/futuros; no estado atual, passam os testes unit/widget existentes
 - tema claro e escuro testados visualmente
 - responsividade testada (breakpoints definidos em `docs/frontend-architecture.md`)
 - nenhuma cor hardcoded fora de `tokens.dart`

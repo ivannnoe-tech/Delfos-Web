@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../shared/widgets/delfos_states.dart';
+import '../../../../core/error/app_error.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../application/data_catalog_providers.dart';
 import '../../domain/dashboard_definition.dart';
@@ -171,9 +171,11 @@ class _PreviewSection extends ConsumerWidget {
     if (!previewRequested) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
-        child: OutlinedButton(
+        child: DelfosButton(
+          label: 'Executar Preview Demo',
+          icon: Icons.play_arrow_outlined,
           onPressed: onRequest,
-          child: const Text('Executar Preview Demo'),
+          variant: DelfosButtonVariant.secondary,
         ),
       );
     }
@@ -182,8 +184,31 @@ class _PreviewSection extends ConsumerWidget {
 
     return preview.when(
       loading: () => const DelfosLoadingState(),
-      error: (error, _) => DelfosErrorState(title: error.toString()),
+      error: (error, _) => _PreviewErrorState(error: error),
       data: (result) => _DashboardPreviewResult(result: result),
+    );
+  }
+}
+
+class _PreviewErrorState extends StatelessWidget {
+  const _PreviewErrorState({required this.error});
+
+  final Object error;
+
+  @override
+  Widget build(BuildContext context) {
+    if (error is AppError) {
+      final appError = error as AppError;
+      return DelfosErrorState(
+        title: appError.message,
+        requestId: appError.requestId,
+        correlationId: appError.correlationId,
+      );
+    }
+
+    return const DelfosErrorState(
+      title: 'Não foi possível gerar o preview demo.',
+      description: 'Tente novamente em instantes.',
     );
   }
 }

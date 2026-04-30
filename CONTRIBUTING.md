@@ -28,7 +28,6 @@ flutter doctor -v
 git clone git@github.com:ivannoe-debug/delfos-web.git
 cd delfos-web
 flutter pub get
-flutter pub run build_runner build --delete-conflicting-outputs
 flutter run -d chrome --dart-define=API_URL=http://localhost:3000
 ```
 
@@ -38,7 +37,7 @@ flutter run -d chrome --dart-define=API_URL=http://localhost:3000
 
 - **Código** (classes, variáveis, comentários): inglês
 - **Mensagens de commit**: inglês
-- **Mensagens de erro voltadas ao usuário final**: português brasileiro (i18n preparado para EN, arquivos em `lib/core/i18n/`)
+- **Mensagens de erro voltadas ao usuário final**: português brasileiro. EN/i18n completo com pipeline ARB/l10n é planejado/futuro.
 - **Documentação** (`docs/`, `README.md`, `AGENTS.md`): português brasileiro
 
 ---
@@ -68,19 +67,15 @@ flutter test
 flutter build web --release
 ```
 
-PR sem CI verde não entra.
+CI está planejado/futuro. No estado atual, rode os comandos acima localmente antes de abrir PR.
 
 ---
 
 ## 6. Code generation
 
-Mudanças em `freezed`, `json_serializable` ou `riverpod_annotation` exigem rebuild:
+`freezed`, `json_serializable`, `riverpod_generator` e `build_runner` estão disponíveis como preparação futura. O código atual não exige geração obrigatória.
 
-```bash
-flutter pub run build_runner build --delete-conflicting-outputs
-```
-
-Os arquivos `.g.dart`, `.freezed.dart` e `.gr.dart` **são** versionados (decisão para evitar quebra em CI). Se um diff só de geração for necessário, manter num commit separado: `chore(codegen): regenerate after model changes`.
+Quando o projeto voltar a usar `part`, `*.g.dart`, `*.freezed.dart`, `@freezed` ou `JsonSerializable`, rode `flutter pub run build_runner build --delete-conflicting-outputs` e versionar os arquivos gerados volta a ser obrigatório.
 
 ---
 

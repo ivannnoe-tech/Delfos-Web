@@ -18,6 +18,8 @@ flutter build web
 
 Também validar rotas principais, shell/layout base, estados loading/empty/error/success, responsividade, acessibilidade mínima e consumo de contratos da API.
 
+O alvo suportado no estado atual é Flutter Web JS. Wasm permanece planejado/futuro e experimental neste projeto por incompatibilidade atual com `flutter_secure_storage_web`.
+
 ## Configuração por ambiente
 
 Não hardcodar URL de produção, tokens, tenant, dados de cliente ou credenciais.
