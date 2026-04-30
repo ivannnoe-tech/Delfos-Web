@@ -48,6 +48,18 @@ class ApiClient {
       queryParameters: queryParameters,
     );
   }
+
+  Future<Response<Object?>> post(
+    String path, {
+    Object? data,
+    Map<String, Object?>? queryParameters,
+  }) {
+    return _dio.post<Object?>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+    );
+  }
 }
 
 final apiClientProvider = Provider<ApiClient>((ref) {
