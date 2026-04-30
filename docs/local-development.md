@@ -39,7 +39,7 @@ As telas administrativas de catalogo consomem endpoints temporarios da foundatio
 `delfos-api`. Para listagens locais, informe os valores por `--dart-define`:
 
 ```powershell
-flutter run -d edge --web-port=5173 --dart-define=API_URL=http://localhost:3000 --dart-define=DELFOS_ADMIN_KEY=dev-only-admin-key --dart-define=DELFOS_TENANT_ID=<tenantId local> --dart-define=DELFOS_ACTOR_ID=<actorId local> --dart-define=DELFOS_ACTOR_ROLE=owner
+flutter run -d edge --web-port=5173 --dart-define=API_URL=http://localhost:3000 --dart-define=DELFOS_ADMIN_KEY=dev-only-admin-key-for-local-foundation --dart-define=DELFOS_TENANT_ID=<tenantId local> --dart-define=DELFOS_ACTOR_ID=<actorId local> --dart-define=DELFOS_ACTOR_ROLE=owner
 ```
 
 Variaveis suportadas:
