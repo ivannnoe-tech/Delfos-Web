@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/error/app_error.dart';
-import '../../../../shared/widgets/delfos_states.dart';
+import '../../../core/error/app_error.dart';
+import '../delfos_states.dart';
 
 class CatalogErrorView extends StatelessWidget {
   const CatalogErrorView({

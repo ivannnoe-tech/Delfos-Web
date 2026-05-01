@@ -8,7 +8,6 @@ import '../../application/data_catalog_providers.dart';
 import '../../domain/query_definition.dart';
 import '../../domain/query_preview_result.dart';
 import '../../domain/preview_table.dart';
-import 'catalog_formatters.dart';
 
 class QueryDefinitionDetailPanel extends ConsumerStatefulWidget {
   const QueryDefinitionDetailPanel({required this.definition, super.key});

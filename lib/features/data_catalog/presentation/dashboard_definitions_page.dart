@@ -7,8 +7,6 @@ import '../../../shared/widgets/delfos_widgets.dart';
 import '../application/data_catalog_config_provider.dart';
 import '../application/data_catalog_providers.dart';
 import '../domain/dashboard_definition.dart';
-import 'widgets/catalog_error_view.dart';
-import 'widgets/catalog_formatters.dart';
 
 class DashboardDefinitionsPage extends ConsumerStatefulWidget {
   const DashboardDefinitionsPage({super.key});

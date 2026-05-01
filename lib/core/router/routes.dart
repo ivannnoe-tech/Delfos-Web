@@ -7,6 +7,10 @@ class AppRoutes {
     name: 'datasets',
     path: '/catalog/datasets',
   );
+  static const connections = AppRoute(
+    name: 'connections',
+    path: '/catalog/connections',
+  );
   static const queryDefinitions = AppRoute(
     name: 'query-definitions',
     path: '/catalog/query-definitions',

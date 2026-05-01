@@ -39,6 +39,7 @@ Wasm permanece futuro/experimental.
 - Home tecnica.
 - Status da API.
 - `/catalog/datasets`.
+- `/catalog/connections`.
 - `/catalog/query-definitions`.
 - `/catalog/dashboard-definitions`.
 - Query Preview Demo dentro do detalhe de query-definition.
@@ -51,6 +52,18 @@ Wasm permanece futuro/experimental.
 Lista datasets declarativos do `delfos-api`, com busca, filtros, cards,
 contadores e painel de detalhe conforme o fluxo atual. Em telas estreitas, a
 experiencia prioriza lista em uma coluna e evita overflow horizontal.
+
+### Connections UI Foundation
+
+Lista connections declarativas do `delfos-api` em `/catalog/connections`, com
+busca local, filtros simples, cards e painel de detalhe seguro. A tela mostra
+somente metadados de foundation, `hasCredentialReference`, headers permitidos e
+metadata sanitizada. A criacao usa apenas campos declarativos seguros e
+`credentialRef` opcional; a edicao fica restrita a metadados seguros.
+
+Esta tela nao executa teste real de conexao, discovery, sync, ingestao, conector
+real ou local agent. Ela tambem nao cria credencial secreta, nao pede token,
+senha ou API key real e nao persiste segredo aberto no frontend.
 
 ### Query Definitions
 

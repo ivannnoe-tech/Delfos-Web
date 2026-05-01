@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../domain/dashboard_definition.dart';
-import 'catalog_formatters.dart';
 import 'dashboard_preview_demo_panel.dart';
 
 class DashboardDefinitionDetailPanel extends StatelessWidget {

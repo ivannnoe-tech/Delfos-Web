@@ -1,4 +1,5 @@
-import '../../../../shared/widgets/delfos_widgets.dart';
+import 'catalog_detail_components.dart';
+import 'catalog_models.dart';
 
 const allFilterValue = '__all__';
 

@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/tokens.dart';
+import '../../../../shared/widgets/delfos_widgets.dart';
+import '../../domain/connection.dart';
+
+class ConnectionDetailPanel extends StatelessWidget {
+  const ConnectionDetailPanel({
+    required this.connection,
+    required this.onEdit,
+    super.key,
+  });
+
+  final Connection connection;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    return CatalogDetailPanel(
+      title: connection.name,
+      subtitle: 'ID ${connection.shortId}',
+      badges: [
+        CatalogBadge(
+          label: connection.status,
+          tone: statusTone(connection.status),
+        ),
+        CatalogBadge(
+          label: connection.type,
+          tone: typeTone(connection.type),
+        ),
+        CatalogBadge(
+          label: connection.authType,
+          tone: typeTone(connection.authType),
+        ),
+      ],
+      sections: [
+        CatalogDetailSection(
+          title: 'Resumo seguro',
+          children: [
+            _Notice(),
+            const SizedBox(height: DelfosSpacing.md),
+            CatalogDetailRow(label: 'Nome', value: connection.name),
+            CatalogDetailRow(label: 'Descricao', value: connection.description),
+            CatalogDetailRow(label: 'Provider', value: connection.provider),
+            CatalogDetailRow(label: 'Tipo', value: connection.type),
+            CatalogDetailRow(
+              label: 'Source type',
+              value: connection.sourceType,
+            ),
+            CatalogDetailRow(label: 'Status', value: connection.status),
+            CatalogDetailRow(
+              label: 'URL base',
+              value: connection.safeBaseUrl,
+              monospace: true,
+            ),
+            const SizedBox(height: DelfosSpacing.sm),
+            DelfosButton(
+              label: 'Editar metadados',
+              icon: Icons.edit_outlined,
+              onPressed: onEdit,
+              variant: DelfosButtonVariant.secondary,
+            ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Credencial e acesso',
+          children: [
+            CatalogDetailRow(
+              label: 'Auth declarativo',
+              value: connection.authType,
+            ),
+            CatalogDetailRow(
+              label: 'credentialRef',
+              value: connection.hasCredentialReference
+                  ? 'Referencia cadastrada na API'
+                  : 'Nao informado',
+            ),
+            const CatalogDetailLabel(label: 'Allowed headers'),
+            const SizedBox(height: 4),
+            CatalogDetailChips(values: connection.allowedHeaders),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Metadados sanitizados',
+          children: [
+            CatalogMetadataBlock(
+              values: sanitizeConnectionMetadata(connection.metadata),
+            ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Datasets vinculados',
+          children: [
+            Text(
+              'Este contrato de connections nao retorna datasets vinculados. '
+              'A relacao continua disponivel de forma segura nos datasets declarativos.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Auditoria foundation',
+          children: [
+            CatalogDetailRow(label: 'Tenant', value: connection.tenantId),
+            CatalogDetailRow(label: 'ID completo', value: connection.id),
+            CatalogDetailRow(label: 'Criado em', value: connection.createdAt),
+            CatalogDetailRow(
+              label: 'Atualizado em',
+              value: connection.updatedAt,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Notice extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.all(DelfosSpacing.md),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(DelfosRadius.sm),
+      ),
+      child: Text(
+        'Connection declarativa nesta fase. Nao ha chamada externa real, '
+        'validacao real de credencial ou acesso a banco/API de cliente. '
+        'Teste real de conexao, descoberta de schema e sync serao executados '
+        'futuramente pelo delfos-connectors/local agent.',
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+      ),
+    );
+  }
+}

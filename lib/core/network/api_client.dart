@@ -60,6 +60,18 @@ class ApiClient {
       queryParameters: queryParameters,
     );
   }
+
+  Future<Response<Object?>> patch(
+    String path, {
+    Object? data,
+    Map<String, Object?>? queryParameters,
+  }) {
+    return _dio.patch<Object?>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+    );
+  }
 }
 
 final apiClientProvider = Provider<ApiClient>((ref) {

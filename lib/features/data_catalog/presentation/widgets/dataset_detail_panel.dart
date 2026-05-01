@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../domain/dataset.dart';
-import 'catalog_formatters.dart';
 
 class DatasetDetailPanel extends StatelessWidget {
   const DatasetDetailPanel({required this.dataset, super.key});

@@ -6,8 +6,6 @@ import '../../../shared/widgets/delfos_widgets.dart';
 import '../application/data_catalog_config_provider.dart';
 import '../application/data_catalog_providers.dart';
 import '../domain/query_definition.dart';
-import 'widgets/catalog_error_view.dart';
-import 'widgets/catalog_formatters.dart';
 import 'widgets/query_definition_detail_panel.dart';
 
 class QueryDefinitionsPage extends ConsumerStatefulWidget {

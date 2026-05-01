@@ -146,4 +146,20 @@ class _FakeApiClient implements ApiClient {
       requestOptions: RequestOptions(path: path),
     );
   }
+
+  @override
+  Future<Response<Object?>> patch(
+    String path, {
+    Object? data,
+    Map<String, Object?>? queryParameters,
+  }) async {
+    this.path = path;
+    this.queryParameters = queryParameters;
+    body = data;
+
+    return Response<Object?>(
+      data: this.data,
+      requestOptions: RequestOptions(path: path),
+    );
+  }
 }
