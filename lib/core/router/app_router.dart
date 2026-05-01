@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/api_status/presentation/api_status_page.dart';
+import '../../features/data_catalog/presentation/dashboard_definition_preview_page.dart';
 import '../../features/data_catalog/presentation/dashboard_definitions_page.dart';
 import '../../features/data_catalog/presentation/datasets_page.dart';
 import '../../features/data_catalog/presentation/query_definitions_page.dart';
@@ -44,6 +45,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             name: AppRoutes.dashboardDefinitions.name,
             path: AppRoutes.dashboardDefinitions.path,
             builder: (context, state) => const DashboardDefinitionsPage(),
+          ),
+          GoRoute(
+            name: AppRoutes.dashboardDefinitionPreview.name,
+            path: AppRoutes.dashboardDefinitionPreview.path,
+            builder: (context, state) {
+              return DashboardDefinitionPreviewPage(
+                dashboardDefinitionId:
+                    state.pathParameters['dashboardDefinitionId'] ?? '',
+              );
+            },
           ),
         ],
       ),

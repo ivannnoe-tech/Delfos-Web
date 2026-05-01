@@ -15,6 +15,14 @@ class AppRoutes {
     name: 'dashboard-definitions',
     path: '/catalog/dashboard-definitions',
   );
+  static const dashboardDefinitionPreview = AppRoute(
+    name: 'dashboard-definition-preview',
+    path: '/catalog/dashboard-definitions/:dashboardDefinitionId/preview',
+  );
+
+  static String dashboardDefinitionPreviewPath(String dashboardDefinitionId) {
+    return '/catalog/dashboard-definitions/$dashboardDefinitionId/preview';
+  }
 }
 
 class AppRoute {
