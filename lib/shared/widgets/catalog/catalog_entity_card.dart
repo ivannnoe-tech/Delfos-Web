@@ -14,6 +14,8 @@ class CatalogEntityCard extends StatelessWidget {
     this.metrics = const [],
     this.tags = const [],
     this.isSelected = false,
+    this.onTrailingAction,
+    this.trailingActionTooltip = 'Abrir',
     super.key,
   });
 
@@ -25,6 +27,8 @@ class CatalogEntityCard extends StatelessWidget {
   final List<String> tags;
   final bool isSelected;
   final VoidCallback onTap;
+  final VoidCallback? onTrailingAction;
+  final String trailingActionTooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -56,15 +60,28 @@ class CatalogEntityCard extends StatelessWidget {
                 tags: tags,
               );
               final metricStrip = _MetricStrip(metrics: metrics);
+              final trailingAction = _TrailingAction(
+                tooltip: trailingActionTooltip,
+                onPressed: onTrailingAction,
+              );
 
               if (compact) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     summary,
-                    if (metrics.isNotEmpty) ...[
+                    if (metrics.isNotEmpty || onTrailingAction != null) ...[
                       const SizedBox(height: DelfosSpacing.md),
-                      metricStrip,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          if (metrics.isNotEmpty)
+                            Expanded(child: metricStrip)
+                          else
+                            const Spacer(),
+                          trailingAction,
+                        ],
+                      ),
                     ],
                   ],
                 );
@@ -79,17 +96,43 @@ class CatalogEntityCard extends StatelessWidget {
                     SizedBox(width: 300, child: metricStrip),
                   ],
                   const SizedBox(width: DelfosSpacing.sm),
-                  Icon(
-                    Icons.chevron_right,
-                    color: colors.onSurfaceVariant,
-                    size: 20,
-                  ),
+                  trailingAction,
                 ],
               );
             },
           ),
         ),
       ),
+    );
+  }
+}
+
+class _TrailingAction extends StatelessWidget {
+  const _TrailingAction({
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    if (onPressed == null) {
+      return Icon(
+        Icons.chevron_right,
+        color: colors.onSurfaceVariant,
+        size: 20,
+      );
+    }
+
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: const Icon(Icons.chevron_right),
+      color: colors.onSurfaceVariant,
     );
   }
 }

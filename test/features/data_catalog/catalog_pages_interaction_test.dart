@@ -1,3 +1,4 @@
+import 'package:delfos_web/core/router/routes.dart';
 import 'package:delfos_web/features/data_catalog/application/data_catalog_config_provider.dart';
 import 'package:delfos_web/features/data_catalog/application/data_catalog_providers.dart';
 import 'package:delfos_web/features/data_catalog/domain/dashboard_definition.dart';
@@ -9,6 +10,7 @@ import 'package:delfos_web/features/data_catalog/presentation/query_definitions_
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 void main() {
   testWidgets('datasets search and filters update the visible list',
@@ -84,6 +86,68 @@ void main() {
 
     expect(find.text('Dashboard comercial'), findsNothing);
     expect(find.text('Dashboard financeiro'), findsWidgets);
+  });
+
+  testWidgets('dashboard definitions list has no detail side panel',
+      (tester) async {
+    await tester.pumpWidget(
+      _TestApp(
+        home: const DashboardDefinitionsPage(),
+        overrides: [
+          dataCatalogConfigProvider.overrideWith((ref) => _readyConfig),
+          dashboardDefinitionsProvider.overrideWith((ref) async => _dashboards),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Resumo'), findsNothing);
+    expect(find.text('Preview Demo'), findsNothing);
+    expect(find.text('Dashboard comercial'), findsWidgets);
+    expect(find.text('Dashboard financeiro'), findsWidgets);
+  });
+
+  testWidgets('dashboard card arrow navigates to preview route',
+      (tester) async {
+    final router = GoRouter(
+      initialLocation: AppRoutes.dashboardDefinitions.path,
+      routes: [
+        GoRoute(
+          path: AppRoutes.dashboardDefinitions.path,
+          builder: (context, state) {
+            return const Scaffold(body: DashboardDefinitionsPage());
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.dashboardDefinitionPreview.path,
+          builder: (context, state) {
+            return Scaffold(
+              body: Text(
+                'preview ${state.pathParameters['dashboardDefinitionId']}',
+              ),
+            );
+          },
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          dataCatalogConfigProvider.overrideWith((ref) => _readyConfig),
+          dashboardDefinitionsProvider.overrideWith((ref) async => _dashboards),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final previewAction = find.byTooltip('Abrir preview em tela cheia').first;
+    await tester.ensureVisible(previewAction);
+    await tester.tap(previewAction);
+    await tester.pumpAndSettle();
+
+    expect(find.text('preview dashboard-1'), findsOneWidget);
   });
 }
 
