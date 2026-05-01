@@ -15,6 +15,10 @@ class AppRoutes {
     name: 'credentials',
     path: '/catalog/credentials',
   );
+  static const fieldMappings = AppRoute(
+    name: 'field-mappings',
+    path: '/catalog/field-mappings',
+  );
   static const queryDefinitions = AppRoute(
     name: 'query-definitions',
     path: '/catalog/query-definitions',

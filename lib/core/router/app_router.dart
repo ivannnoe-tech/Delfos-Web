@@ -8,6 +8,7 @@ import '../../features/data_catalog/presentation/dashboard_definition_preview_pa
 import '../../features/data_catalog/presentation/dashboard_definitions_page.dart';
 import '../../features/data_catalog/presentation/datasets_page.dart';
 import '../../features/data_catalog/presentation/query_definitions_page.dart';
+import '../../features/field_mappings/presentation/field_mappings_page.dart';
 import '../../features/home/presentation/home_page.dart';
 import '../../shared/layout/delfos_app_shell.dart';
 import 'guards.dart';
@@ -47,6 +48,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             name: AppRoutes.credentials.name,
             path: AppRoutes.credentials.path,
             builder: (context, state) => const CredentialsPage(),
+          ),
+          GoRoute(
+            name: AppRoutes.fieldMappings.name,
+            path: AppRoutes.fieldMappings.path,
+            builder: (context, state) => const FieldMappingsPage(),
           ),
           GoRoute(
             name: AppRoutes.queryDefinitions.name,

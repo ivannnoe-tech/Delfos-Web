@@ -72,6 +72,16 @@ class ApiClient {
       queryParameters: queryParameters,
     );
   }
+
+  Future<Response<Object?>> delete(
+    String path, {
+    Map<String, Object?>? queryParameters,
+  }) {
+    return _dio.delete<Object?>(
+      path,
+      queryParameters: queryParameters,
+    );
+  }
 }
 
 final apiClientProvider = Provider<ApiClient>((ref) {

@@ -1,0 +1,155 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/tokens.dart';
+import '../../../../shared/widgets/delfos_widgets.dart';
+import '../../domain/field_mapping.dart';
+
+class FieldMappingDetailPanel extends StatelessWidget {
+  const FieldMappingDetailPanel({
+    required this.mapping,
+    required this.canMutate,
+    required this.mutationMessage,
+    required this.onEdit,
+    required this.onDeactivate,
+    super.key,
+  });
+
+  final FieldMapping mapping;
+  final bool canMutate;
+  final String mutationMessage;
+  final VoidCallback onEdit;
+  final VoidCallback onDeactivate;
+
+  @override
+  Widget build(BuildContext context) {
+    return CatalogDetailPanel(
+      title: mapping.safeTargetField,
+      subtitle: 'ID ${mapping.shortId}',
+      badges: [
+        CatalogBadge(
+          label: mapping.status,
+          tone: statusTone(mapping.status),
+        ),
+        CatalogBadge(
+          label: mapping.targetType,
+          tone: typeTone(mapping.targetType),
+        ),
+      ],
+      sections: [
+        CatalogDetailSection(
+          title: 'Resumo seguro',
+          children: [
+            const _MappingNotice(),
+            const SizedBox(height: DelfosSpacing.md),
+            CatalogDetailRow(label: 'Dataset', value: mapping.datasetKey),
+            CatalogDetailRow(
+              label: 'Origem',
+              value: mapping.safeSourcePath,
+              monospace: true,
+            ),
+            CatalogDetailRow(
+              label: 'Destino',
+              value: mapping.safeTargetField,
+              monospace: true,
+            ),
+            CatalogDetailRow(label: 'Tipo destino', value: mapping.targetType),
+            CatalogDetailRow(
+              label: 'Obrigatorio',
+              value: mapping.required ? 'Sim' : 'Nao',
+            ),
+            CatalogDetailRow(label: 'Transform', value: mapping.transform),
+            CatalogDetailRow(label: 'Status', value: mapping.status),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Referencias',
+          children: [
+            CatalogDetailRow(
+              label: 'Connection ID',
+              value: mapping.connectionId,
+              monospace: true,
+            ),
+            CatalogDetailRow(
+              label: 'Tenant',
+              value: mapping.tenantId,
+              monospace: true,
+            ),
+            CatalogDetailRow(
+              label: 'ID completo',
+              value: mapping.id,
+              monospace: true,
+            ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Acoes',
+          children: [
+            Text(
+              mutationMessage,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+            if (canMutate) ...[
+              const SizedBox(height: DelfosSpacing.sm),
+              Wrap(
+                spacing: DelfosSpacing.sm,
+                runSpacing: DelfosSpacing.sm,
+                children: [
+                  DelfosButton(
+                    label: 'Editar',
+                    icon: Icons.edit_outlined,
+                    onPressed: onEdit,
+                    variant: DelfosButtonVariant.secondary,
+                  ),
+                  if (mapping.canDeactivate)
+                    DelfosButton(
+                      label: 'Desativar',
+                      icon: Icons.block_outlined,
+                      onPressed: onDeactivate,
+                      variant: DelfosButtonVariant.destructive,
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Auditoria foundation',
+          children: [
+            CatalogDetailRow(label: 'Criado em', value: mapping.createdAt),
+            CatalogDetailRow(
+              label: 'Atualizado em',
+              value: mapping.updatedAt,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _MappingNotice extends StatelessWidget {
+  const _MappingNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.all(DelfosSpacing.md),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(DelfosRadius.sm),
+      ),
+      child: Text(
+        'Mapeamento declarativo. Discovery real de schema, validacao real de dados '
+        'e execucao por conectores serao fases futuras.',
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+      ),
+    );
+  }
+}

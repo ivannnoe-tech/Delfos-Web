@@ -41,6 +41,7 @@ Wasm permanece futuro/experimental.
 - `/catalog/datasets`.
 - `/catalog/connections`.
 - `/catalog/credentials`.
+- `/catalog/field-mappings`.
 - `/catalog/query-definitions`.
 - `/catalog/dashboard-definitions`.
 - Query Preview Demo dentro do detalhe de query-definition.
@@ -96,6 +97,28 @@ de erro da UI.
 Esta tela nao executa teste real de conexao, discovery, sync, ingestao, conector
 real ou local agent. Uma credencial cadastrada nao significa que uma fonte foi
 testada ou validada contra sistemas de cliente.
+
+### Field Mappings / De-Para UI Foundation
+
+Lista field mappings declarativos do `delfos-api` em
+`/catalog/field-mappings`, com busca local, filtros por dataset, connection e
+status, cards, contadores e painel de detalhe seguro. A tela exibe somente
+campos previstos no contrato atual: `id`, `tenantId`, `connectionId`,
+`datasetKey`, `sourcePath`, `targetField`, `targetType`, `required`,
+`transform`, `status`, `createdAt` e `updatedAt`.
+
+Criacao, edicao e desativacao usam os contratos existentes
+`POST /api/v1/field-mappings`, `PATCH /api/v1/field-mappings/:id?tenantId=...`
+e `DELETE /api/v1/field-mappings/:id?tenantId=...` quando a role temporaria e
+`owner`, `admin` ou `operator`. Nao existe endpoint de detalhe por ID neste
+checkpoint; o painel de detalhe usa o item retornado pela listagem.
+
+Valores com nomes sensiveis em paths/campos sao omitidos na UI. A tela nao
+renderiza metadata sensivel e nao usa erro bruto em mensagens visiveis.
+
+Esta tela nao executa discovery real de schema, validacao real de dados, query
+real, sync, ingestao, conector real ou local agent. Um De-Para cadastrado e
+apenas uma associacao declarativa entre campo de origem e campo logico Delfos.
 
 ### Query Definitions
 
