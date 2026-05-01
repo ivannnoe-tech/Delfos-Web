@@ -106,6 +106,7 @@ class _DashboardPreviewResult extends StatelessWidget {
         _PreviewHeader(
           mode: result.mode,
           dashboardKey: result.dashboardKey,
+          dashboardTitle: _dashboardTitle(result),
           generatedAt: result.generatedAt,
           widgetsCount: widgetsCount,
           readyWidgetsCount: readyWidgetsCount,
@@ -128,6 +129,7 @@ class _PreviewHeader extends StatelessWidget {
   const _PreviewHeader({
     required this.mode,
     required this.dashboardKey,
+    required this.dashboardTitle,
     required this.generatedAt,
     required this.widgetsCount,
     required this.readyWidgetsCount,
@@ -135,14 +137,17 @@ class _PreviewHeader extends StatelessWidget {
 
   final String mode;
   final String dashboardKey;
+  final String dashboardTitle;
   final String generatedAt;
   final int widgetsCount;
   final int readyWidgetsCount;
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return DelfosCard(
-      title: 'Dashboard Preview Demo',
+      title: dashboardTitle,
       trailing: CatalogBadge(
         label: 'mode=$mode',
         tone: CatalogBadgeTone.info,
@@ -152,21 +157,91 @@ class _PreviewHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Dados demonstrativos gerados em memória pela API. '
-            'Não representam dados operacionais reais.',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+            'Preview Demo',
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
                 ),
           ),
           const SizedBox(height: DelfosSpacing.sm),
-          CatalogDetailRow(
-            label: 'Dashboard key',
-            value: dashboardKey,
-            monospace: true,
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(DelfosSpacing.sm),
+            decoration: BoxDecoration(
+              color: colors.tertiaryContainer.withValues(alpha: 0.42),
+              borderRadius: BorderRadius.circular(DelfosRadius.sm),
+              border: Border.all(color: colors.outlineVariant),
+            ),
+            child: Text(
+              'Dados demonstrativos gerados pela API para preview. '
+              'Não representam dados operacionais reais.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+            ),
           ),
-          CatalogDetailRow(label: 'Gerado em', value: generatedAt),
-          CatalogDetailRow(label: 'Widgets', value: '$widgetsCount'),
-          CatalogDetailRow(label: 'Widgets ready', value: '$readyWidgetsCount'),
+          const SizedBox(height: DelfosSpacing.sm),
+          Wrap(
+            spacing: DelfosSpacing.sm,
+            runSpacing: DelfosSpacing.sm,
+            children: [
+              _PreviewStat(label: 'Gerado em', value: generatedAt),
+              _PreviewStat(
+                label: 'Widgets ready',
+                value: '$readyWidgetsCount / $widgetsCount',
+              ),
+              _PreviewStat(label: 'Dashboard key', value: dashboardKey),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PreviewStat extends StatelessWidget {
+  const _PreviewStat({
+    required this.label,
+    required this.value,
+  });
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      constraints: const BoxConstraints(minWidth: 180),
+      padding: const EdgeInsets.symmetric(
+        horizontal: DelfosSpacing.sm,
+        vertical: DelfosSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(DelfosRadius.sm),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+          ),
+          const SizedBox(height: DelfosSpacing.xxs),
+          Text(
+            value,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
         ],
       ),
     );
@@ -182,10 +257,10 @@ class _WidgetGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final useTwoColumns = constraints.maxWidth >= 760;
-        final width = useTwoColumns
-            ? (constraints.maxWidth - DelfosSpacing.md) / 2
-            : constraints.maxWidth;
+        final columns = _columnCount(constraints.maxWidth);
+        final width =
+            (constraints.maxWidth - (DelfosSpacing.md * (columns - 1))) /
+                columns;
 
         return Wrap(
           spacing: DelfosSpacing.md,
@@ -201,6 +276,29 @@ class _WidgetGrid extends StatelessWidget {
       },
     );
   }
+}
+
+int _columnCount(double width) {
+  if (width >= 1120) {
+    return 3;
+  }
+  if (width >= 720) {
+    return 2;
+  }
+  return 1;
+}
+
+String _dashboardTitle(DashboardPreviewResult result) {
+  final metaTitle = result.meta['dashboardTitle'] ?? result.meta['title'];
+  if (metaTitle is String && metaTitle.trim().isNotEmpty) {
+    return metaTitle.trim();
+  }
+
+  return result.dashboardKey
+      .split(RegExp('[_-]+'))
+      .where((part) => part.trim().isNotEmpty)
+      .map((part) => part[0].toUpperCase() + part.substring(1))
+      .join(' ');
 }
 
 int? _readMetaInt(Map<String, Object?> meta, String key) {

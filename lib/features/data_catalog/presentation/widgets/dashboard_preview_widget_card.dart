@@ -13,45 +13,22 @@ class DashboardPreviewWidgetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DelfosCard(
-      title: widget.title.trim().isEmpty ? widget.widgetKey : widget.title,
+      title: _displayTitle(widget),
       trailing: CatalogBadge(
         label: widget.status,
-        tone: widget.isDegraded
-            ? CatalogBadgeTone.warning
-            : CatalogBadgeTone.success,
+        tone: _statusTone(widget.status),
         compact: true,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CatalogDetailRow(
-            label: 'Widget key',
-            value: widget.widgetKey,
-            monospace: true,
-          ),
-          CatalogDetailRow(label: 'Type', value: widget.type),
-          if (widget.queryDefinitionId != null)
-            CatalogDetailRow(
-              label: 'Query',
-              value: widget.queryDefinitionId,
-              monospace: true,
-            ),
-          if (widget.visualization.isNotEmpty) ...[
-            const SizedBox(height: DelfosSpacing.xs),
-            const CatalogDetailLabel(label: 'Visualization'),
-            const SizedBox(height: DelfosSpacing.xxs),
-            CatalogMetadataBlock(values: widget.visualization),
+          if (widget.isDegraded) ...[
+            _DegradedNotice(reason: widget.reason),
+            const SizedBox(height: DelfosSpacing.sm),
           ],
-          if (widget.isDegraded && widget.reason != null) ...[
-            const SizedBox(height: DelfosSpacing.xs),
-            CatalogBadge(
-              label: 'degraded: ${widget.reason}',
-              tone: CatalogBadgeTone.warning,
-              compact: true,
-            ),
-          ],
-          const SizedBox(height: DelfosSpacing.sm),
           _WidgetDataPreview(widget: widget),
+          const SizedBox(height: DelfosSpacing.sm),
+          _TechnicalDetails(widget: widget),
         ],
       ),
     );
@@ -72,11 +49,7 @@ class _WidgetDataPreview extends StatelessWidget {
     }
 
     if (normalizedType == 'chart') {
-      return _TablePreview(
-        title: 'Dados do gráfico demo',
-        data: widget.data,
-        emptyLabel: 'Nenhum ponto demonstrativo retornado.',
-      );
+      return _ChartPreview(data: widget.data);
     }
 
     if (normalizedType == 'table' || normalizedType == 'ranking') {
@@ -87,11 +60,7 @@ class _WidgetDataPreview extends StatelessWidget {
       );
     }
 
-    return _TablePreview(
-      title: 'Dados demo',
-      data: widget.data,
-      emptyLabel: 'Nenhum dado demonstrativo retornado.',
-    );
+    return _UnsupportedPreview(widget: widget);
   }
 }
 
@@ -107,18 +76,146 @@ class _MetricPreview extends StatelessWidget {
       return const DelfosEmptyState(title: 'Nenhum valor demonstrativo.');
     }
 
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(DelfosSpacing.md),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(DelfosRadius.sm),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _metricLabel(data),
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+          const SizedBox(height: DelfosSpacing.xs),
+          SelectableText(
+            formatCatalogValue(value),
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChartPreview extends StatelessWidget {
+  const _ChartPreview({required this.data});
+
+  final PreviewTableData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final columns = _displayColumns(data);
+    final rows = _displayRows(data, columns, limit: 5);
+    final colors = Theme.of(context).colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const CatalogDetailLabel(label: 'Valor demo'),
-        const SizedBox(height: DelfosSpacing.xxs),
-        SelectableText(
-          formatCatalogValue(value),
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
+        Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(minHeight: 156),
+          padding: const EdgeInsets.all(DelfosSpacing.md),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(DelfosRadius.sm),
+            border: Border.all(color: colors.outlineVariant),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.insert_chart_outlined,
+                    color: colors.onSurfaceVariant,
+                    size: 20,
+                  ),
+                  const SizedBox(width: DelfosSpacing.xs),
+                  Text(
+                    'Representação demo',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
+                ],
               ),
+              const SizedBox(height: DelfosSpacing.md),
+              _DemoBars(values: _numericValues(data)),
+              const SizedBox(height: DelfosSpacing.xs),
+              Text(
+                'Placeholder visual; o gráfico final não está implementado.',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: DelfosSpacing.sm),
+        const CatalogDetailLabel(label: 'Dados do gráfico demo'),
+        const SizedBox(height: DelfosSpacing.xs),
+        CatalogDetailTable(
+          columns: columns
+              .map((column) => CatalogTableColumn(column.label))
+              .toList(growable: false),
+          rows: rows,
+          emptyLabel: 'Nenhum ponto demonstrativo retornado.',
         ),
       ],
+    );
+  }
+}
+
+class _DemoBars extends StatelessWidget {
+  const _DemoBars({required this.values});
+
+  final List<num> values;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final displayValues =
+        values.isEmpty ? const [1, 2, 3, 2] : values.take(6).toList();
+    final maxValue = displayValues
+        .fold<num>(0, (max, value) => value > max ? value : max)
+        .clamp(1, double.infinity);
+
+    return SizedBox(
+      height: 40,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (final value in displayValues) ...[
+            Expanded(
+              child: FractionallySizedBox(
+                heightFactor: (value / maxValue).clamp(0.18, 1).toDouble(),
+                alignment: Alignment.bottomCenter,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.primary.withValues(alpha: 0.52),
+                    borderRadius: BorderRadius.circular(DelfosRadius.sm),
+                  ),
+                ),
+              ),
+            ),
+            if (value != displayValues.last)
+              const SizedBox(width: DelfosSpacing.xs),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -156,11 +253,152 @@ class _TablePreview extends StatelessWidget {
   }
 }
 
+class _UnsupportedPreview extends StatelessWidget {
+  const _UnsupportedPreview({required this.widget});
+
+  final DashboardPreviewWidget widget;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(DelfosSpacing.sm),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(DelfosRadius.sm),
+            border: Border.all(color: colors.outlineVariant),
+          ),
+          child: Text(
+            'Tipo de widget ainda não suportado no preview demo.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+          ),
+        ),
+        const SizedBox(height: DelfosSpacing.sm),
+        _TablePreview(
+          title: 'Dados demo',
+          data: widget.data,
+          emptyLabel: 'Nenhum dado demonstrativo retornado.',
+        ),
+      ],
+    );
+  }
+}
+
+class _DegradedNotice extends StatelessWidget {
+  const _DegradedNotice({required this.reason});
+
+  final String? reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final message = reason == null || reason!.trim().isEmpty
+        ? 'Este widget foi retornado com status degraded.'
+        : reason!.trim();
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(DelfosSpacing.sm),
+      decoration: BoxDecoration(
+        color: DelfosColors.warning.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(DelfosRadius.sm),
+        border: Border.all(color: DelfosColors.warning.withValues(alpha: 0.28)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.warning_amber_outlined, size: 18, color: colors.secondary),
+          const SizedBox(width: DelfosSpacing.xs),
+          Expanded(
+            child: Text(
+              'Status degraded: $message',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TechnicalDetails extends StatelessWidget {
+  const _TechnicalDetails({required this.widget});
+
+  final DashboardPreviewWidget widget;
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: EdgeInsets.zero,
+        title: const Text('Detalhes técnicos'),
+        children: [
+          CatalogDetailRow(
+            label: 'Widget key',
+            value: widget.widgetKey,
+            monospace: true,
+          ),
+          CatalogDetailRow(label: 'Type', value: widget.type),
+          if (widget.queryDefinitionId != null)
+            CatalogDetailRow(
+              label: 'Query',
+              value: widget.queryDefinitionId,
+              monospace: true,
+            ),
+          if (widget.visualization.isNotEmpty) ...[
+            const SizedBox(height: DelfosSpacing.xs),
+            const CatalogDetailLabel(label: 'Visualization'),
+            const SizedBox(height: DelfosSpacing.xxs),
+            CatalogMetadataBlock(values: widget.visualization),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+CatalogBadgeTone _statusTone(String status) {
+  final normalized = status.toLowerCase().trim();
+  if (normalized == 'degraded') {
+    return CatalogBadgeTone.warning;
+  }
+  if (normalized == 'ready') {
+    return CatalogBadgeTone.success;
+  }
+  return CatalogBadgeTone.neutral;
+}
+
+String _displayTitle(DashboardPreviewWidget widget) {
+  final title = widget.title.trim();
+  return title.isEmpty ? widget.widgetKey : title;
+}
+
 bool _isMetric(String type) {
   return type == 'metric_card' ||
       type == 'number' ||
       type == 'metric' ||
       type == 'kpi';
+}
+
+String _metricLabel(PreviewTableData data) {
+  if (data.columns.isEmpty) {
+    return 'Valor demo';
+  }
+
+  final label = data.columns.first.label.trim();
+  return label.isEmpty ? 'Valor demo' : label;
 }
 
 Object? _firstValue(PreviewTableData data) {
@@ -185,6 +423,14 @@ Object? _firstValue(PreviewTableData data) {
   return null;
 }
 
+List<num> _numericValues(PreviewTableData data) {
+  return data.rows
+      .expand((row) => row.values)
+      .whereType<num>()
+      .take(6)
+      .toList(growable: false);
+}
+
 List<PreviewColumn> _displayColumns(PreviewTableData data) {
   if (data.columns.isNotEmpty) {
     return data.columns.take(6).toList(growable: false);
@@ -201,13 +447,14 @@ List<PreviewColumn> _displayColumns(PreviewTableData data) {
 
 List<List<String>> _displayRows(
   PreviewTableData data,
-  List<PreviewColumn> columns,
-) {
+  List<PreviewColumn> columns, {
+  int limit = 8,
+}) {
   if (columns.isEmpty) {
     return const [];
   }
 
-  return data.rows.take(8).map((row) {
+  return data.rows.take(limit).map((row) {
     return columns
         .map((column) => formatCatalogValue(row[column.key]))
         .toList(growable: false);

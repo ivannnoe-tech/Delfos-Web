@@ -55,15 +55,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Dialog), findsNothing);
-    expect(find.text('Dashboard Preview Demo'), findsOneWidget);
+    expect(find.text('Dashboard comercial'), findsOneWidget);
+    expect(find.text('Preview Demo'), findsOneWidget);
     expect(find.text('mode=demo'), findsOneWidget);
     expect(find.textContaining('Dados demonstrativos'), findsOneWidget);
     expect(find.text('commercial_dashboard_demo'), findsWidgets);
     expect(find.text('Widgets ready'), findsOneWidget);
-    expect(find.text('2'), findsWidgets);
+    expect(find.text('3 / 3'), findsOneWidget);
   });
 
-  testWidgets('renders metric and table widget data', (tester) async {
+  testWidgets('renders metric, chart and table widget data', (tester) async {
     await tester.pumpWidget(
       _previewApp(
         overrides: [
@@ -77,11 +78,40 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('KPI de vendas'), findsOneWidget);
-    expect(find.text('Valor demo'), findsOneWidget);
+    expect(find.text('Valor'), findsWidgets);
     expect(find.text('1000'), findsWidgets);
+    expect(find.text('Evolução de vendas'), findsOneWidget);
+    expect(find.text('Representação demo'), findsOneWidget);
+    expect(find.text('Dados do gráfico demo'), findsOneWidget);
+    expect(find.text('Jan'), findsOneWidget);
     expect(find.text('Tabela de pedidos'), findsOneWidget);
     expect(find.text('Tabela demo'), findsOneWidget);
+  });
+
+  testWidgets('keeps technical details collapsed by default', (tester) async {
+    await tester.pumpWidget(
+      _previewApp(
+        overrides: [
+          ..._baseOverrides,
+          dashboardPreviewFamilyProvider('dashboard-1').overrideWith(
+            (ref) async => _demoResult,
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Detalhes técnicos'), findsWidgets);
+    expect(find.text('Widget key'), findsNothing);
+    expect(find.text('query-1'), findsNothing);
+    expect(find.text('kind'), findsNothing);
+
+    await tester.tap(find.text('Detalhes técnicos').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Widget key'), findsOneWidget);
     expect(find.text('query-1'), findsOneWidget);
+    expect(find.text('kind'), findsOneWidget);
   });
 
   testWidgets('shows degraded widget without breaking the dashboard',
@@ -99,8 +129,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('degraded'), findsOneWidget);
-    expect(find.text('degraded: query não encontrada'), findsOneWidget);
+    expect(find.text('Status degraded: query não encontrada'), findsOneWidget);
     expect(find.text('Nenhum valor demonstrativo.'), findsOneWidget);
+  });
+
+  testWidgets('renders unknown widget type with safe fallback', (tester) async {
+    await tester.pumpWidget(
+      _previewApp(
+        overrides: [
+          ..._baseOverrides,
+          dashboardPreviewFamilyProvider('dashboard-1').overrideWith(
+            (ref) async => _unknownResult,
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Widget customizado'), findsOneWidget);
+    expect(
+      find.text('Tipo de widget ainda não suportado no preview demo.'),
+      findsOneWidget,
+    );
+    expect(find.text('Dados demo'), findsOneWidget);
   });
 
   testWidgets('shows safe error message and preserves request identifiers',
@@ -173,7 +224,7 @@ const _dashboard = DashboardDefinition(
   status: 'active',
   visibility: 'tenant',
   sectionCount: 1,
-  widgetCount: 2,
+  widgetCount: 3,
   filterCount: 0,
   tags: [],
 );
@@ -238,8 +289,34 @@ DashboardPreviewResult get _demoResult => DashboardPreviewResult(
             ],
           ),
         ),
+        DashboardPreviewWidget(
+          widgetKey: 'sales_chart',
+          title: 'Evolução de vendas',
+          type: 'chart',
+          queryDefinitionId: 'query-2',
+          status: 'ready',
+          visualization: const {
+            'kind': 'bar',
+            'xField': 'month',
+            'yFields': ['value'],
+          },
+          data: PreviewTableData(
+            columns: const [
+              PreviewColumn(key: 'month', label: 'Mês', type: 'string'),
+              _valueColumn,
+            ],
+            rows: const [
+              {'month': 'Jan', 'value': 120},
+              {'month': 'Fev', 'value': 180},
+            ],
+          ),
+        ),
       ],
-      meta: const {'widgetsCount': 2, 'readyWidgetsCount': 2},
+      meta: const {
+        'dashboardTitle': 'Dashboard comercial',
+        'widgetsCount': 3,
+        'readyWidgetsCount': 3,
+      },
     );
 
 DashboardPreviewResult get _degradedResult => DashboardPreviewResult(
@@ -259,6 +336,29 @@ DashboardPreviewResult get _degradedResult => DashboardPreviewResult(
         ),
       ],
       meta: const {'widgetsCount': 1, 'readyWidgetsCount': 0},
+    );
+
+DashboardPreviewResult get _unknownResult => DashboardPreviewResult(
+      mode: 'demo',
+      dashboardDefinitionId: 'dashboard-1',
+      dashboardKey: 'commercial_dashboard_demo',
+      generatedAt: '2026-04-30T00:00:00.000Z',
+      widgets: [
+        DashboardPreviewWidget(
+          widgetKey: 'custom_widget',
+          title: 'Widget customizado',
+          type: 'custom',
+          status: 'ready',
+          visualization: const {'kind': 'custom'},
+          data: PreviewTableData(
+            columns: const [_orderColumn, _valueColumn],
+            rows: const [
+              {'order': 'A-1', 'value': 200},
+            ],
+          ),
+        ),
+      ],
+      meta: const {'widgetsCount': 1, 'readyWidgetsCount': 1},
     );
 
 Widget _detailApp({required List<Override> overrides}) {
