@@ -8,7 +8,7 @@ CatalogBadgeTone statusTone(String status) {
     'active' => CatalogBadgeTone.success,
     'draft' => CatalogBadgeTone.warning,
     'inactive' => CatalogBadgeTone.neutral,
-    'archived' => CatalogBadgeTone.danger,
+    'archived' || 'revoked' => CatalogBadgeTone.danger,
     _ => CatalogBadgeTone.neutral,
   };
 }
