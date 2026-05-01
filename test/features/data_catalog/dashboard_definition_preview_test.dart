@@ -60,8 +60,68 @@ void main() {
     expect(find.text('mode=demo'), findsOneWidget);
     expect(find.textContaining('Dados demonstrativos'), findsOneWidget);
     expect(find.text('commercial_dashboard_demo'), findsWidgets);
+    expect(find.text('Seções'), findsOneWidget);
     expect(find.text('Widgets ready'), findsOneWidget);
     expect(find.text('3 / 3'), findsOneWidget);
+  });
+
+  testWidgets('renders dashboard sections when sections exist', (tester) async {
+    await tester.pumpWidget(
+      _previewApp(
+        overrides: [
+          ..._baseOverrides,
+          dashboardPreviewFamilyProvider('dashboard-1').overrideWith(
+            (ref) async => _demoResult,
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Visão geral demo'), findsOneWidget);
+    expect(
+      find.text('Indicadores principais do preview demo.'),
+      findsOneWidget,
+    );
+    expect(find.text('Operação demo'), findsOneWidget);
+    expect(find.text('Widgets sem seção'), findsNothing);
+  });
+
+  testWidgets('groups widgets in the matching declarative section',
+      (tester) async {
+    await tester.pumpWidget(
+      _previewApp(
+        overrides: [
+          ..._baseOverrides,
+          dashboardPreviewFamilyProvider('dashboard-1').overrideWith(
+            (ref) async => _demoResult,
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final overview =
+        find.byKey(const ValueKey('dashboard-preview-section-overview'));
+    final operations =
+        find.byKey(const ValueKey('dashboard-preview-section-operations'));
+
+    expect(
+      find.descendant(of: overview, matching: find.text('KPI de vendas')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: overview, matching: find.text('Evolução de vendas')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: operations, matching: find.text('Tabela de pedidos')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: overview, matching: find.text('Tabela de pedidos')),
+      findsNothing,
+    );
   });
 
   testWidgets('renders metric, chart and table widget data', (tester) async {
@@ -106,7 +166,9 @@ void main() {
     expect(find.text('query-1'), findsNothing);
     expect(find.text('kind'), findsNothing);
 
-    await tester.tap(find.text('Detalhes técnicos').first);
+    final firstDetails = find.text('Detalhes técnicos').first;
+    await tester.ensureVisible(firstDetails);
+    await tester.tap(firstDetails);
     await tester.pumpAndSettle();
 
     expect(find.text('Widget key'), findsOneWidget);
@@ -131,6 +193,13 @@ void main() {
     expect(find.text('degraded'), findsOneWidget);
     expect(find.text('Status degraded: query não encontrada'), findsOneWidget);
     expect(find.text('Nenhum valor demonstrativo.'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('dashboard-preview-section-overview')),
+        matching: find.text('Widget degradado'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('renders unknown widget type with safe fallback', (tester) async {
@@ -152,6 +221,32 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Dados demo'), findsOneWidget);
+  });
+
+  testWidgets('renders fallback section when widget section does not exist',
+      (tester) async {
+    await tester.pumpWidget(
+      _previewApp(
+        definitions: const [_dashboardWithMissingSection],
+        overrides: [
+          ..._baseOverrides,
+          dashboardPreviewFamilyProvider('dashboard-1').overrideWith(
+            (ref) async => _unknownResult,
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final fallback =
+        find.byKey(const ValueKey('dashboard-preview-section-fallback'));
+
+    expect(find.text('Visão geral demo'), findsOneWidget);
+    expect(find.text('Widgets sem seção'), findsOneWidget);
+    expect(
+      find.descendant(of: fallback, matching: find.text('Widget customizado')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('shows safe error message and preserves request identifiers',
@@ -223,9 +318,49 @@ const _dashboard = DashboardDefinition(
   name: 'Dashboard comercial',
   status: 'active',
   visibility: 'tenant',
-  sectionCount: 1,
+  sectionCount: 2,
   widgetCount: 3,
   filterCount: 0,
+  sections: [
+    {
+      'id': 'overview',
+      'title': 'Visão geral demo',
+      'description': 'Indicadores principais do preview demo.',
+      'metadata': {'density': 'compact'},
+    },
+    {
+      'id': 'operations',
+      'title': 'Operação demo',
+      'description': 'Lista operacional demonstrativa.',
+    },
+  ],
+  widgets: [
+    {'widgetKey': 'kpi_sales', 'sectionId': 'overview'},
+    {'widgetKey': 'sales_chart', 'sectionId': 'overview'},
+    {'widgetKey': 'orders_table', 'sectionId': 'operations'},
+  ],
+  tags: [],
+);
+
+const _dashboardWithMissingSection = DashboardDefinition(
+  id: 'dashboard-1',
+  tenantId: 'tenant-1',
+  dashboardKey: 'commercial_dashboard_demo',
+  name: 'Dashboard comercial',
+  status: 'active',
+  visibility: 'tenant',
+  sectionCount: 1,
+  widgetCount: 1,
+  filterCount: 0,
+  sections: [
+    {
+      'id': 'overview',
+      'title': 'Visão geral demo',
+    },
+  ],
+  widgets: [
+    {'widgetKey': 'custom_widget', 'sectionId': 'missing-section'},
+  ],
   tags: [],
 );
 
@@ -374,9 +509,15 @@ Widget _detailApp({required List<Override> overrides}) {
   );
 }
 
-Widget _previewApp({required List<Override> overrides}) {
+Widget _previewApp({
+  required List<Override> overrides,
+  List<DashboardDefinition> definitions = const [_dashboard],
+}) {
   return ProviderScope(
-    overrides: overrides,
+    overrides: [
+      dashboardDefinitionsProvider.overrideWith((ref) async => definitions),
+      ...overrides,
+    ],
     child: const MaterialApp(
       home: Scaffold(
         body: SingleChildScrollView(
