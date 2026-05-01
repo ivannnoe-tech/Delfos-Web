@@ -48,7 +48,11 @@ class CatalogEntityCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(DelfosRadius.md),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(DelfosSpacing.md),
+          padding: EdgeInsets.all(
+            MediaQuery.sizeOf(context).width < DelfosBreakpoints.mobile
+                ? DelfosSpacing.sm
+                : DelfosSpacing.md,
+          ),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final compact = constraints.maxWidth < 760;
@@ -63,6 +67,7 @@ class CatalogEntityCard extends StatelessWidget {
               final trailingAction = _TrailingAction(
                 tooltip: trailingActionTooltip,
                 onPressed: onTrailingAction,
+                visible: onTrailingAction != null || !compact,
               );
 
               if (compact) {
@@ -79,7 +84,10 @@ class CatalogEntityCard extends StatelessWidget {
                             Expanded(child: metricStrip)
                           else
                             const Spacer(),
-                          trailingAction,
+                          if (onTrailingAction != null) ...[
+                            const SizedBox(width: DelfosSpacing.xs),
+                            trailingAction,
+                          ],
                         ],
                       ),
                     ],
@@ -111,28 +119,42 @@ class _TrailingAction extends StatelessWidget {
   const _TrailingAction({
     required this.tooltip,
     required this.onPressed,
+    required this.visible,
   });
 
   final String tooltip;
   final VoidCallback? onPressed;
+  final bool visible;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
+    if (!visible) {
+      return const SizedBox.shrink();
+    }
+
     if (onPressed == null) {
-      return Icon(
-        Icons.chevron_right,
-        color: colors.onSurfaceVariant,
-        size: 20,
+      return SizedBox(
+        width: 40,
+        height: 40,
+        child: Icon(
+          Icons.chevron_right,
+          color: colors.onSurfaceVariant,
+          size: 20,
+        ),
       );
     }
 
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      icon: const Icon(Icons.chevron_right),
-      color: colors.onSurfaceVariant,
+    return SizedBox(
+      width: 40,
+      height: 40,
+      child: IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        icon: const Icon(Icons.chevron_right),
+        color: colors.onSurfaceVariant,
+      ),
     );
   }
 }
@@ -156,81 +178,95 @@ class _EntitySummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stackBadges = constraints.maxWidth < 560;
+
+        final textBlock = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+            Text(
+              title,
+              maxLines: stackBadges ? 2 : 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
-                  const SizedBox(height: DelfosSpacing.xxs),
-                  SelectableText(
-                    subtitle,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
+            ),
+            const SizedBox(height: DelfosSpacing.xxs),
+            SelectableText(
+              subtitle,
+              maxLines: 2,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
-            if (badges.isNotEmpty) ...[
-              const SizedBox(width: DelfosSpacing.sm),
-              Flexible(
-                child: Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: DelfosSpacing.xs,
-                  runSpacing: DelfosSpacing.xs,
-                  children: badges,
-                ),
+          ],
+        );
+
+        final badgeWrap = Wrap(
+          alignment: stackBadges ? WrapAlignment.start : WrapAlignment.end,
+          spacing: DelfosSpacing.xs,
+          runSpacing: DelfosSpacing.xs,
+          children: badges,
+        );
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (stackBadges) ...[
+              textBlock,
+              if (badges.isNotEmpty) ...[
+                const SizedBox(height: DelfosSpacing.sm),
+                badgeWrap,
+              ],
+            ] else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: textBlock),
+                  if (badges.isNotEmpty) ...[
+                    const SizedBox(width: DelfosSpacing.sm),
+                    Flexible(child: badgeWrap),
+                  ],
+                ],
+              ),
+            if (description != null && description!.trim().isNotEmpty) ...[
+              const SizedBox(height: DelfosSpacing.sm),
+              Text(
+                description!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+              ),
+            ],
+            if (tags.isNotEmpty) ...[
+              const SizedBox(height: DelfosSpacing.sm),
+              Wrap(
+                spacing: DelfosSpacing.xs,
+                runSpacing: DelfosSpacing.xs,
+                children: [
+                  for (final tag in tags.take(6))
+                    CatalogBadge(
+                      label: tag,
+                      tone: CatalogBadgeTone.neutral,
+                      compact: true,
+                    ),
+                  if (tags.length > 6)
+                    CatalogBadge(
+                      label: '+${tags.length - 6}',
+                      tone: CatalogBadgeTone.neutral,
+                      compact: true,
+                    ),
+                ],
               ),
             ],
           ],
-        ),
-        if (description != null && description!.trim().isNotEmpty) ...[
-          const SizedBox(height: DelfosSpacing.sm),
-          Text(
-            description!,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-          ),
-        ],
-        if (tags.isNotEmpty) ...[
-          const SizedBox(height: DelfosSpacing.sm),
-          Wrap(
-            spacing: DelfosSpacing.xs,
-            runSpacing: DelfosSpacing.xs,
-            children: [
-              for (final tag in tags.take(6))
-                CatalogBadge(
-                  label: tag,
-                  tone: CatalogBadgeTone.neutral,
-                  compact: true,
-                ),
-              if (tags.length > 6)
-                CatalogBadge(
-                  label: '+${tags.length - 6}',
-                  tone: CatalogBadgeTone.neutral,
-                  compact: true,
-                ),
-            ],
-          ),
-        ],
-      ],
+        );
+      },
     );
   }
 }
@@ -251,7 +287,10 @@ class _MetricStrip extends StatelessWidget {
       children: [
         for (final metric in metrics)
           Container(
-            width: 88,
+            constraints: const BoxConstraints(
+              minWidth: 84,
+              maxWidth: 116,
+            ),
             padding: const EdgeInsets.symmetric(
               horizontal: DelfosSpacing.sm,
               vertical: DelfosSpacing.xs,

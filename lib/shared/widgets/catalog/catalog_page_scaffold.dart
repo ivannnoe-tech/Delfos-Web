@@ -28,11 +28,15 @@ class CatalogPageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final padding =
+        width < DelfosBreakpoints.mobile ? DelfosSpacing.sm : DelfosSpacing.lg;
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(DelfosSpacing.lg),
+      padding: EdgeInsets.all(padding),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1360),
+          constraints: const BoxConstraints(maxWidth: 1440),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -70,17 +74,19 @@ class CatalogTwoPaneLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        if (detail == null) {
+          return list;
+        }
+
         final useSidePanel = constraints.maxWidth >= DelfosBreakpoints.tablet;
 
         if (!useSidePanel) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (detail != null) ...[
-                detail!,
-                const SizedBox(height: DelfosSpacing.md),
-              ],
               list,
+              const SizedBox(height: DelfosSpacing.md),
+              detail!,
             ],
           );
         }
@@ -93,7 +99,7 @@ class CatalogTwoPaneLayout extends StatelessWidget {
             SizedBox(
               width:
                   constraints.maxWidth >= DelfosBreakpoints.desktop ? 430 : 380,
-              child: detail ?? const SizedBox.shrink(),
+              child: detail!,
             ),
           ],
         );

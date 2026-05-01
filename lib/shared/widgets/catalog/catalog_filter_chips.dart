@@ -38,7 +38,11 @@ class CatalogFilterChips extends StatelessWidget {
           children: [
             for (final option in options)
               FilterChip(
-                label: Text(_optionLabel(option)),
+                label: Text(
+                  _optionLabel(option),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 selected: option.value == selectedValue,
                 onSelected: (_) => onSelected(option.value),
                 showCheckmark: false,

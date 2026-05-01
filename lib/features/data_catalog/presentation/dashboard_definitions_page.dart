@@ -128,6 +128,8 @@ class _DashboardDefinitionsPageState
         ],
       ),
       content: CatalogEntityList(
+        maxColumns: 2,
+        minCardWidth: 560,
         emptyTitle: items.isEmpty
             ? 'Nenhuma definicao encontrada'
             : 'Nenhuma definicao corresponde aos filtros',

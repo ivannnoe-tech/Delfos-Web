@@ -22,6 +22,9 @@ class CatalogDetailPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final padding = MediaQuery.sizeOf(context).width < DelfosBreakpoints.mobile
+        ? DelfosSpacing.sm
+        : DelfosSpacing.lg;
 
     return Container(
       decoration: BoxDecoration(
@@ -33,7 +36,7 @@ class CatalogDetailPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.all(DelfosSpacing.lg),
+            padding: EdgeInsets.all(padding),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -85,7 +88,7 @@ class CatalogDetailPanel extends StatelessWidget {
           ),
           Divider(height: 1, color: colors.outlineVariant),
           for (final section in sections) ...[
-            _DetailSectionView(section: section),
+            _DetailSectionView(section: section, padding: padding),
             if (section != sections.last)
               Divider(height: 1, color: colors.outlineVariant),
           ],
@@ -96,14 +99,18 @@ class CatalogDetailPanel extends StatelessWidget {
 }
 
 class _DetailSectionView extends StatelessWidget {
-  const _DetailSectionView({required this.section});
+  const _DetailSectionView({
+    required this.section,
+    required this.padding,
+  });
 
   final CatalogDetailSection section;
+  final double padding;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(DelfosSpacing.lg),
+      padding: EdgeInsets.all(padding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

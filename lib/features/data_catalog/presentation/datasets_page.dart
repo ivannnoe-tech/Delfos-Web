@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/delfos_widgets.dart';
 import '../application/data_catalog_config_provider.dart';
 import '../application/data_catalog_providers.dart';
@@ -59,7 +60,12 @@ class _DatasetsPageState extends ConsumerState<DatasetsPage> {
 
   Widget _buildContent(List<Dataset> items) {
     final filtered = _filter(items);
-    final selected = _selectedDataset(filtered);
+    final implicitSelection =
+        MediaQuery.sizeOf(context).width >= DelfosBreakpoints.mobile;
+    final selected = _selectedDataset(
+      filtered,
+      implicitSelection: implicitSelection,
+    );
 
     return CatalogPageScaffold(
       title: 'Catalogo de datasets',
@@ -202,7 +208,10 @@ class _DatasetsPageState extends ConsumerState<DatasetsPage> {
     }).toList(growable: false);
   }
 
-  Dataset? _selectedDataset(List<Dataset> items) {
+  Dataset? _selectedDataset(
+    List<Dataset> items, {
+    required bool implicitSelection,
+  }) {
     if (items.isEmpty) {
       return null;
     }
@@ -211,6 +220,10 @@ class _DatasetsPageState extends ConsumerState<DatasetsPage> {
       if (item.id == _selectedId) {
         return item;
       }
+    }
+
+    if (!implicitSelection) {
+      return null;
     }
 
     return items.first;

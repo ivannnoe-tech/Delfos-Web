@@ -13,6 +13,52 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 void main() {
+  testWidgets('catalog pages render in narrow layout without overflow',
+      (tester) async {
+    await _setViewport(tester, const Size(390, 900));
+
+    await tester.pumpWidget(
+      _TestApp(
+        home: const DatasetsPage(),
+        overrides: _catalogOverrides,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Pedidos de venda'), findsWidgets);
+
+    await tester.pumpWidget(
+      _TestApp(
+        home: const QueryDefinitionsPage(),
+        overrides: _catalogOverrides,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Visao geral de vendas'), findsWidgets);
+    final queryCardTitle = find.text('Visao geral de vendas').first;
+    await tester.ensureVisible(queryCardTitle);
+    await tester.tap(queryCardTitle);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Executar Preview Demo'));
+    expect(find.text('Executar Preview Demo'), findsOneWidget);
+
+    await tester.pumpWidget(
+      _TestApp(
+        home: const DashboardDefinitionsPage(),
+        overrides: _catalogOverrides,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Dashboard comercial'), findsWidgets);
+    expect(find.byTooltip('Abrir preview em tela cheia'), findsWidgets);
+  });
+
   testWidgets('datasets search and filters update the visible list',
       (tester) async {
     await tester.pumpWidget(
@@ -151,12 +197,26 @@ void main() {
   });
 }
 
+Future<void> _setViewport(WidgetTester tester, Size size) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
 const _readyConfig = DataCatalogConfig(
   adminKey: 'dev-only-admin-key',
   tenantId: 'tenant-1',
   actorId: 'actor-1',
   actorRole: 'owner',
 );
+
+final _catalogOverrides = <Override>[
+  dataCatalogConfigProvider.overrideWith((ref) => _readyConfig),
+  datasetsProvider.overrideWith((ref) async => _datasets),
+  queryDefinitionsProvider.overrideWith((ref) async => _queries),
+  dashboardDefinitionsProvider.overrideWith((ref) async => _dashboards),
+];
 
 const _datasets = [
   Dataset(

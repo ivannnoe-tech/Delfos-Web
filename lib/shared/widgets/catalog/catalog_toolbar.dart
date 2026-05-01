@@ -22,9 +22,12 @@ class CatalogToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final width = MediaQuery.sizeOf(context).width;
+    final padding =
+        width < DelfosBreakpoints.mobile ? DelfosSpacing.sm : DelfosSpacing.md;
 
     return Container(
-      padding: const EdgeInsets.all(DelfosSpacing.md),
+      padding: EdgeInsets.all(padding),
       decoration: BoxDecoration(
         color: colors.surface,
         border: Border.all(color: colors.outlineVariant),
@@ -38,7 +41,7 @@ class CatalogToolbar extends StatelessWidget {
               final narrow = constraints.maxWidth < DelfosBreakpoints.tablet;
               final search = ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: narrow ? constraints.maxWidth : 420,
+                  maxWidth: narrow ? constraints.maxWidth : 520,
                 ),
                 child: CatalogSearchField(
                   controller: searchController,
@@ -62,20 +65,42 @@ class CatalogToolbar extends StatelessWidget {
 
               return Row(
                 children: [
-                  search,
+                  Flexible(child: search),
                   const Spacer(),
-                  if (resultLabel != null) _ResultLabel(label: resultLabel!),
+                  if (resultLabel != null)
+                    Flexible(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: _ResultLabel(label: resultLabel!),
+                      ),
+                    ),
                 ],
               );
             },
           ),
           if (filters.isNotEmpty) ...[
             const SizedBox(height: DelfosSpacing.md),
-            Wrap(
-              spacing: DelfosSpacing.lg,
-              runSpacing: DelfosSpacing.md,
-              crossAxisAlignment: WrapCrossAlignment.start,
-              children: filters,
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final oneColumn =
+                    constraints.maxWidth < DelfosBreakpoints.mobile;
+                final itemWidth = oneColumn
+                    ? constraints.maxWidth
+                    : (constraints.maxWidth / 2).clamp(260, 360).toDouble();
+
+                return Wrap(
+                  spacing: DelfosSpacing.lg,
+                  runSpacing: DelfosSpacing.md,
+                  crossAxisAlignment: WrapCrossAlignment.start,
+                  children: [
+                    for (final filter in filters)
+                      SizedBox(
+                        width: itemWidth,
+                        child: filter,
+                      ),
+                  ],
+                );
+              },
             ),
           ],
         ],
@@ -93,6 +118,9 @@ class _ResultLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       label,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.end,
       style: Theme.of(context).textTheme.labelLarge?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),

@@ -23,27 +23,41 @@ class CatalogDetailRow extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: DelfosSpacing.xxs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 132,
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-            ),
-          ),
-          Expanded(
-            child: SelectableText(
-              displayValue,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontFamily: monospace ? 'monospace' : null,
-                  ),
-            ),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stacked = constraints.maxWidth < 360;
+          final labelText = Text(
+            label,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+          );
+          final valueText = SelectableText(
+            displayValue,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontFamily: monospace ? 'monospace' : null,
+                ),
+          );
+
+          if (stacked) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                labelText,
+                const SizedBox(height: DelfosSpacing.xxs),
+                valueText,
+              ],
+            );
+          }
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: 132, child: labelText),
+              Expanded(child: valueText),
+            ],
+          );
+        },
       ),
     );
   }

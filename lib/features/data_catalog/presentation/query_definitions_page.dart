@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/delfos_widgets.dart';
 import '../application/data_catalog_config_provider.dart';
 import '../application/data_catalog_providers.dart';
@@ -61,7 +62,12 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
 
   Widget _buildContent(List<QueryDefinition> items) {
     final filtered = _filter(items);
-    final selected = _selectedDefinition(filtered);
+    final implicitSelection =
+        MediaQuery.sizeOf(context).width >= DelfosBreakpoints.mobile;
+    final selected = _selectedDefinition(
+      filtered,
+      implicitSelection: implicitSelection,
+    );
 
     return CatalogPageScaffold(
       title: 'Definicoes de consultas',
@@ -195,7 +201,10 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
     }).toList(growable: false);
   }
 
-  QueryDefinition? _selectedDefinition(List<QueryDefinition> items) {
+  QueryDefinition? _selectedDefinition(
+    List<QueryDefinition> items, {
+    required bool implicitSelection,
+  }) {
     if (items.isEmpty) {
       return null;
     }
@@ -204,6 +213,10 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
       if (item.id == _selectedId) {
         return item;
       }
+    }
+
+    if (!implicitSelection) {
+      return null;
     }
 
     return items.first;
