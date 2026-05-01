@@ -6,10 +6,15 @@ class DelfosColors {
   static const primary = Color(0xFF1D4ED8);
   static const primaryDark = Color(0xFF60A5FA);
   static const secondary = Color(0xFF0F766E);
+  static const secondaryDark = Color(0xFF2DD4BF);
   static const success = Color(0xFF15803D);
+  static const successDark = Color(0xFF4ADE80);
   static const warning = Color(0xFFB45309);
+  static const warningDark = Color(0xFFFBBF24);
   static const danger = Color(0xFFB91C1C);
+  static const dangerDark = Color(0xFFF87171);
   static const info = Color(0xFF0369A1);
+  static const infoDark = Color(0xFF38BDF8);
 
   static const lightBackground = Color(0xFFF8FAFC);
   static const lightSurface = Color(0xFFFFFFFF);
@@ -44,6 +49,36 @@ class DelfosRadius {
   static const sm = 6.0;
   static const md = 8.0;
   static const lg = 12.0;
+}
+
+class DelfosOpacity {
+  const DelfosOpacity._();
+
+  static const hover = 0.08;
+  static const pressed = 0.12;
+  static const selected = 0.14;
+  static const subtle = 0.62;
+  static const disabled = 0.38;
+}
+
+class DelfosShadows {
+  const DelfosShadows._();
+
+  static const subtle = [
+    BoxShadow(
+      color: Color(0x140F172A),
+      blurRadius: 18,
+      offset: Offset(0, 8),
+    ),
+  ];
+}
+
+class DelfosTypography {
+  const DelfosTypography._();
+
+  static const labelWeight = FontWeight.w700;
+  static const titleWeight = FontWeight.w800;
+  static const bodyLetterSpacing = 0.0;
 }
 
 class DelfosBreakpoints {

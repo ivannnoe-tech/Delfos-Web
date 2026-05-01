@@ -28,7 +28,7 @@ class CatalogFilterChips extends StatelessWidget {
           label,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: colors.onSurfaceVariant,
-                fontWeight: FontWeight.w700,
+                fontWeight: DelfosTypography.labelWeight,
               ),
         ),
         const SizedBox(height: DelfosSpacing.xs),
@@ -38,6 +38,9 @@ class CatalogFilterChips extends StatelessWidget {
           children: [
             for (final option in options)
               FilterChip(
+                backgroundColor: colors.surfaceContainerLow,
+                selectedColor:
+                    colors.primary.withValues(alpha: DelfosOpacity.selected),
                 label: Text(
                   _optionLabel(option),
                   maxLines: 1,
@@ -48,6 +51,9 @@ class CatalogFilterChips extends StatelessWidget {
                 showCheckmark: false,
                 visualDensity: VisualDensity.compact,
                 side: BorderSide(color: colors.outlineVariant),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(DelfosRadius.sm),
+                ),
               ),
           ],
         ),

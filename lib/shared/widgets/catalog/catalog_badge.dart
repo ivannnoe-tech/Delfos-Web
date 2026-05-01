@@ -21,7 +21,7 @@ class CatalogBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final foreground = _foreground(colors);
-    final background = foreground.withValues(alpha: 0.1);
+    final background = foreground.withValues(alpha: DelfosOpacity.hover);
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -30,7 +30,9 @@ class CatalogBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: background,
-        border: Border.all(color: foreground.withValues(alpha: 0.2)),
+        border: Border.all(
+          color: foreground.withValues(alpha: DelfosOpacity.selected),
+        ),
         borderRadius: BorderRadius.circular(DelfosRadius.sm),
       ),
       child: Row(
@@ -48,7 +50,7 @@ class CatalogBadge extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: foreground,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: DelfosTypography.labelWeight,
                     ),
               ),
             ),
@@ -58,10 +60,14 @@ class CatalogBadge extends StatelessWidget {
   }
 
   Color _foreground(ColorScheme colors) {
+    final dark = colors.brightness == Brightness.dark;
+
     return switch (tone) {
       CatalogBadgeTone.primary => colors.primary,
-      CatalogBadgeTone.success => DelfosColors.success,
-      CatalogBadgeTone.warning => DelfosColors.warning,
+      CatalogBadgeTone.success =>
+        dark ? DelfosColors.successDark : DelfosColors.success,
+      CatalogBadgeTone.warning =>
+        dark ? DelfosColors.warningDark : DelfosColors.warning,
       CatalogBadgeTone.danger => colors.error,
       CatalogBadgeTone.info => colors.tertiary,
       CatalogBadgeTone.neutral => colors.onSurfaceVariant,

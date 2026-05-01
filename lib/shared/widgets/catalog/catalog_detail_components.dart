@@ -106,7 +106,7 @@ class CatalogDetailLabel extends StatelessWidget {
       label,
       style: Theme.of(context).textTheme.labelMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w800,
+            fontWeight: DelfosTypography.labelWeight,
           ),
     );
   }
@@ -153,7 +153,8 @@ class CatalogDetailTable extends StatelessWidget {
                 label: Text(
                   column.label,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: DelfosTypography.labelWeight,
+                        color: colors.onSurface,
                       ),
                 ),
               ),

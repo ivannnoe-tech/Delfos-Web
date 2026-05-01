@@ -32,6 +32,8 @@ class CatalogToolbar extends StatelessWidget {
         color: colors.surface,
         border: Border.all(color: colors.outlineVariant),
         borderRadius: BorderRadius.circular(DelfosRadius.md),
+        boxShadow:
+            colors.brightness == Brightness.light ? DelfosShadows.subtle : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

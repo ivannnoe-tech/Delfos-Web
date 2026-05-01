@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/tokens.dart';
+
 class DelfosBadge extends StatelessWidget {
   const DelfosBadge({
     required this.label,
@@ -12,11 +14,21 @@ class DelfosBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Chip(
       avatar: icon == null ? null : Icon(icon, size: 16),
-      label: Text(label),
+      label: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       visualDensity: VisualDensity.compact,
-      side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+      backgroundColor: colors.surfaceContainerLow,
+      side: BorderSide(color: colors.outlineVariant),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(DelfosRadius.sm),
+      ),
     );
   }
 }

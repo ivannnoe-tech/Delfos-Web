@@ -33,6 +33,8 @@ class CatalogPageHeader extends StatelessWidget {
         color: colors.surface,
         border: Border.all(color: colors.outlineVariant),
         borderRadius: BorderRadius.circular(DelfosRadius.md),
+        boxShadow:
+            colors.brightness == Brightness.light ? DelfosShadows.subtle : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,13 +125,17 @@ class _HeaderTitle extends StatelessWidget {
       children: [
         Text(
           title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: DelfosTypography.titleWeight,
               ),
         ),
         const SizedBox(height: DelfosSpacing.xs),
         Text(
           description,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
@@ -174,6 +180,8 @@ class _HeaderActions extends StatelessWidget {
             children: [
               Text(
                 totalLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -182,7 +190,7 @@ class _HeaderActions extends StatelessWidget {
               Text(
                 '$totalValue',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: DelfosTypography.titleWeight,
                     ),
               ),
             ],

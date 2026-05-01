@@ -299,6 +299,9 @@ class _DegradedNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final warning = colors.brightness == Brightness.dark
+        ? DelfosColors.warningDark
+        : DelfosColors.warning;
     final message = reason == null || reason!.trim().isEmpty
         ? 'Este widget foi retornado com status degraded.'
         : reason!.trim();
@@ -307,9 +310,11 @@ class _DegradedNotice extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(DelfosSpacing.sm),
       decoration: BoxDecoration(
-        color: DelfosColors.warning.withValues(alpha: 0.10),
+        color: warning.withValues(alpha: DelfosOpacity.hover),
         borderRadius: BorderRadius.circular(DelfosRadius.sm),
-        border: Border.all(color: DelfosColors.warning.withValues(alpha: 0.28)),
+        border: Border.all(
+          color: warning.withValues(alpha: DelfosOpacity.selected),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

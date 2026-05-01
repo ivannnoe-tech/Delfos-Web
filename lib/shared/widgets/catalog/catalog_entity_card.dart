@@ -34,9 +34,13 @@ class CatalogEntityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final borderColor = isSelected ? colors.primary : colors.outlineVariant;
+    final backgroundColor =
+        isSelected ? colors.primary.withValues(alpha: 0.04) : colors.surface;
 
     return Material(
-      color: colors.surface,
+      color: backgroundColor,
+      shadowColor: colors.shadow.withValues(alpha: 0.08),
+      elevation: colors.brightness == Brightness.light ? 1 : 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(DelfosRadius.md),
         side: BorderSide(
@@ -46,6 +50,9 @@ class CatalogEntityCard extends StatelessWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(DelfosRadius.md),
+        hoverColor: colors.primary.withValues(alpha: DelfosOpacity.hover),
+        focusColor: colors.primary.withValues(alpha: DelfosOpacity.selected),
+        splashColor: colors.primary.withValues(alpha: DelfosOpacity.pressed),
         onTap: onTap,
         child: Padding(
           padding: EdgeInsets.all(
@@ -190,7 +197,7 @@ class _EntitySummary extends StatelessWidget {
               maxLines: stackBadges ? 2 : 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: DelfosTypography.titleWeight,
                   ),
             ),
             const SizedBox(height: DelfosSpacing.xxs),
@@ -318,7 +325,7 @@ class _MetricStrip extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: DelfosTypography.titleWeight,
                       ),
                 ),
               ],

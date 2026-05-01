@@ -21,6 +21,8 @@ class CatalogStatCard extends StatelessWidget {
         color: colors.surfaceContainerLow,
         border: Border.all(color: colors.outlineVariant),
         borderRadius: BorderRadius.circular(DelfosRadius.md),
+        boxShadow:
+            colors.brightness == Brightness.light ? DelfosShadows.subtle : null,
       ),
       child: Row(
         children: [
@@ -29,7 +31,8 @@ class CatalogStatCard extends StatelessWidget {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: _toneColor(colors).withValues(alpha: 0.1),
+                color:
+                    _toneColor(colors).withValues(alpha: DelfosOpacity.hover),
                 borderRadius: BorderRadius.circular(DelfosRadius.sm),
               ),
               child: Icon(
@@ -59,7 +62,7 @@ class CatalogStatCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: DelfosTypography.titleWeight,
                       ),
                 ),
                 if (stat.description != null) ...[
@@ -82,10 +85,14 @@ class CatalogStatCard extends StatelessWidget {
   }
 
   Color _toneColor(ColorScheme colors) {
+    final dark = colors.brightness == Brightness.dark;
+
     return switch (stat.tone) {
       CatalogBadgeTone.primary => colors.primary,
-      CatalogBadgeTone.success => DelfosColors.success,
-      CatalogBadgeTone.warning => DelfosColors.warning,
+      CatalogBadgeTone.success =>
+        dark ? DelfosColors.successDark : DelfosColors.success,
+      CatalogBadgeTone.warning =>
+        dark ? DelfosColors.warningDark : DelfosColors.warning,
       CatalogBadgeTone.danger => colors.error,
       CatalogBadgeTone.info => colors.tertiary,
       CatalogBadgeTone.neutral => colors.onSurfaceVariant,

@@ -30,9 +30,14 @@ Tokens obrigatórios:
 - `DelfosRadius`
 - `DelfosShadows`
 - `DelfosTypography`
+- `DelfosOpacity`
 - `DelfosBreakpoints`
 
 Os nomes finais podem variar, mas a separação semântica deve existir.
+No foundation atual, esses tokens cobrem superfícies, estados semânticos,
+contraste claro/escuro, espaçamentos, raios, elevação discreta e pesos
+tipográficos básicos. Refinamentos futuros devem evoluir esses tokens em vez
+de introduzir cores ou estilos locais nas features.
 
 ---
 

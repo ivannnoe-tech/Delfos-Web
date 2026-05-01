@@ -17,6 +17,7 @@ class DelfosCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.all(DelfosSpacing.md),
         child: Column(
@@ -29,10 +30,15 @@ class DelfosCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         title!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),
-                  if (trailing != null) trailing!,
+                  if (trailing != null) ...[
+                    const SizedBox(width: DelfosSpacing.sm),
+                    trailing!,
+                  ],
                 ],
               ),
               const SizedBox(height: DelfosSpacing.md),

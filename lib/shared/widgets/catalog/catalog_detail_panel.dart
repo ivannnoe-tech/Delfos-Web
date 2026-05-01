@@ -31,6 +31,8 @@ class CatalogDetailPanel extends StatelessWidget {
         color: colors.surface,
         border: Border.all(color: colors.outlineVariant),
         borderRadius: BorderRadius.circular(DelfosRadius.md),
+        boxShadow:
+            colors.brightness == Brightness.light ? DelfosShadows.subtle : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,7 +56,9 @@ class CatalogDetailPanel extends StatelessWidget {
                             style: Theme.of(context)
                                 .textTheme
                                 .titleLarge
-                                ?.copyWith(fontWeight: FontWeight.w800),
+                                ?.copyWith(
+                                  fontWeight: DelfosTypography.titleWeight,
+                                ),
                           ),
                           const SizedBox(height: DelfosSpacing.xxs),
                           SelectableText(
@@ -117,7 +121,7 @@ class _DetailSectionView extends StatelessWidget {
           Text(
             section.title,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: DelfosTypography.titleWeight,
                 ),
           ),
           const SizedBox(height: DelfosSpacing.sm),

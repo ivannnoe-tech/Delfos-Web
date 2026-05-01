@@ -142,11 +142,18 @@ class _StateContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520),
-        child: Padding(
+        child: Container(
           padding: const EdgeInsets.all(DelfosSpacing.xl),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            border: Border.all(color: colors.outlineVariant),
+            borderRadius: BorderRadius.circular(DelfosRadius.md),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -163,7 +170,7 @@ class _StateContainer extends StatelessWidget {
                   description!,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        color: colors.onSurfaceVariant,
                       ),
                 ),
               ],
