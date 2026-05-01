@@ -46,6 +46,10 @@ Pre-requisito: o `delfos-api` deve estar rodando localmente.
 
 Para o fluxo local validado no Windows com Flutter local em `.local-tools`, veja [`docs/local-development.md`](./docs/local-development.md).
 
+Para um checkpoint curto do estado atual da foundation web (catalogos, previews
+demo, responsividade e Design System Foundation), veja
+[`docs/web-foundation-checkpoint.md`](./docs/web-foundation-checkpoint.md).
+
 ---
 
 ## Scripts uteis
