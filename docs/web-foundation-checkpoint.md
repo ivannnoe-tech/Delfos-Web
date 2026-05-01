@@ -40,6 +40,7 @@ Wasm permanece futuro/experimental.
 - Status da API.
 - `/catalog/datasets`.
 - `/catalog/connections`.
+- `/catalog/credentials`.
 - `/catalog/query-definitions`.
 - `/catalog/dashboard-definitions`.
 - Query Preview Demo dentro do detalhe de query-definition.
@@ -64,6 +65,24 @@ metadata sanitizada. A criacao usa apenas campos declarativos seguros e
 Esta tela nao executa teste real de conexao, discovery, sync, ingestao, conector
 real ou local agent. Ela tambem nao cria credencial secreta, nao pede token,
 senha ou API key real e nao persiste segredo aberto no frontend.
+
+### Credentials UI Foundation
+
+Lista credentials protegidas do `delfos-api` em `/catalog/credentials`, com
+busca local, filtros por status/tipo/provider, cards e painel de detalhe seguro.
+A tela exibe apenas metadados permitidos pelo contrato: nome, tipo, provider,
+status, `credentialRef`, `maskedPreview` quando disponivel e timestamps de
+auditoria.
+
+Criacao, rotacao e revogacao ficam disponiveis somente quando a role temporaria
+configurada e `owner` ou `admin`, conforme o contrato atual da API. Campos de
+segredo sao write-only: o valor e enviado apenas para `POST` ou `rotate`, nao e
+renderizado depois do envio, nao e salvo localmente e nao aparece em mensagens
+de erro da UI.
+
+Esta tela nao executa teste real de conexao, discovery, sync, ingestao, conector
+real ou local agent. Uma credencial cadastrada nao significa que uma fonte foi
+testada ou validada contra sistemas de cliente.
 
 ### Query Definitions
 
@@ -176,7 +195,8 @@ Limitacoes conhecidas:
 
 Opcoes futuras, sem decisao de implementacao neste checkpoint:
 
-- Connections UI foundation.
+- Credentials UI foundation v2 com vinculos operacionais quando auth final e
+  permissoes completas existirem.
 - Datasets v2.
 - Query Definitions v2.
 - Dashboard Builder minimo.

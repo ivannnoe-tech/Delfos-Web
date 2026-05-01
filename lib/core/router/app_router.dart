@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/api_status/presentation/api_status_page.dart';
 import '../../features/connections/presentation/connections_page.dart';
+import '../../features/credentials/presentation/credentials_page.dart';
 import '../../features/data_catalog/presentation/dashboard_definition_preview_page.dart';
 import '../../features/data_catalog/presentation/dashboard_definitions_page.dart';
 import '../../features/data_catalog/presentation/datasets_page.dart';
@@ -41,6 +42,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             name: AppRoutes.connections.name,
             path: AppRoutes.connections.path,
             builder: (context, state) => const ConnectionsPage(),
+          ),
+          GoRoute(
+            name: AppRoutes.credentials.name,
+            path: AppRoutes.credentials.path,
+            builder: (context, state) => const CredentialsPage(),
           ),
           GoRoute(
             name: AppRoutes.queryDefinitions.name,

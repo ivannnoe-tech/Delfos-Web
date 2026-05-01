@@ -11,6 +11,10 @@ class AppRoutes {
     name: 'connections',
     path: '/catalog/connections',
   );
+  static const credentials = AppRoute(
+    name: 'credentials',
+    path: '/catalog/credentials',
+  );
   static const queryDefinitions = AppRoute(
     name: 'query-definitions',
     path: '/catalog/query-definitions',

@@ -2,7 +2,7 @@
 
 Frontend do **Delfos Analytics** - aplicacao Flutter Web que atualmente consome a foundation administrativa/declarativa do `delfos-api`.
 
-Estado atual: usa `API_URL` e headers temporarios (`DELFOS_ADMIN_KEY`, `DELFOS_TENANT_ID`, `DELFOS_ACTOR_ID`, `DELFOS_ACTOR_ROLE`) via `--dart-define`, lista catalogos foundation, inclui fontes de dados declarativas em `/catalog/connections` e consome `execution-preview` demo. Nao ha login/JWT/OAuth real, dashboard runtime final, execucao real, conector real ou chamada direta para banco/API de cliente.
+Estado atual: usa `API_URL` e headers temporarios (`DELFOS_ADMIN_KEY`, `DELFOS_TENANT_ID`, `DELFOS_ACTOR_ID`, `DELFOS_ACTOR_ROLE`) via `--dart-define`, lista catalogos foundation, inclui fontes de dados declarativas em `/catalog/connections`, credenciais protegidas em `/catalog/credentials` e consome `execution-preview` demo. Nao ha login/JWT/OAuth real, dashboard runtime final, execucao real, conector real ou chamada direta para banco/API de cliente.
 
 ---
 
@@ -105,7 +105,9 @@ lib/
 `-- features/
     |-- home/
     |-- api_status/
-    `-- data_catalog/
+    |-- data_catalog/
+    |-- connections/
+    `-- credentials/
 ```
 
 Features como `auth`, `dashboards`, `reports`, `white_label` e `preferences` sao planejadas/futuras e nao devem ser criadas sem escopo aprovado. Detalhes em [`docs/frontend-architecture.md`](./docs/frontend-architecture.md).

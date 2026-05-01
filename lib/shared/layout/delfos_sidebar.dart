@@ -89,6 +89,12 @@ class DelfosSidebar extends StatelessWidget {
                     collapsed: collapsed,
                   ),
                   _SidebarItem(
+                    icon: Icons.key_outlined,
+                    label: 'Credenciais',
+                    path: AppRoutes.credentials.path,
+                    collapsed: collapsed,
+                  ),
+                  _SidebarItem(
                     icon: Icons.manage_search_outlined,
                     label: 'Consultas',
                     path: AppRoutes.queryDefinitions.path,
