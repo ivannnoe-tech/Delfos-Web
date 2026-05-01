@@ -1,18 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
+import '../../../credentials/domain/credential.dart';
 import '../../domain/connection.dart';
+import 'connection_credential_section.dart';
 
 class ConnectionDetailPanel extends StatelessWidget {
   const ConnectionDetailPanel({
     required this.connection,
     required this.onEdit,
+    required this.credentials,
+    required this.canMutateCredentialAssociation,
+    required this.associationContractSupported,
+    required this.credentialAssociationMessage,
+    required this.onRetryCredentials,
+    required this.onAssociateCredential,
+    required this.onRemoveCredentialAssociation,
     super.key,
   });
 
   final Connection connection;
   final VoidCallback onEdit;
+  final AsyncValue<List<Credential>> credentials;
+  final bool canMutateCredentialAssociation;
+  final bool associationContractSupported;
+  final String credentialAssociationMessage;
+  final VoidCallback onRetryCredentials;
+  final VoidCallback onAssociateCredential;
+  final VoidCallback onRemoveCredentialAssociation;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +97,16 @@ class ConnectionDetailPanel extends StatelessWidget {
             CatalogDetailChips(values: connection.allowedHeaders),
           ],
         ),
+        ConnectionCredentialSection(
+          connection: connection,
+          credentials: credentials,
+          canMutateAssociation: canMutateCredentialAssociation,
+          associationContractSupported: associationContractSupported,
+          permissionMessage: credentialAssociationMessage,
+          onRetryCredentials: onRetryCredentials,
+          onAssociate: onAssociateCredential,
+          onRemoveAssociation: onRemoveCredentialAssociation,
+        ).toSection(),
         CatalogDetailSection(
           title: 'Metadados sanitizados',
           children: [

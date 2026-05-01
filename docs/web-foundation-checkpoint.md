@@ -62,6 +62,19 @@ somente metadados de foundation, `hasCredentialReference`, headers permitidos e
 metadata sanitizada. A criacao usa apenas campos declarativos seguros e
 `credentialRef` opcional; a edicao fica restrita a metadados seguros.
 
+A tela tambem permite associar ou remover uma credencial existente de forma
+declarativa quando o contrato de `PATCH /api/v1/connections/:id` estiver
+habilitado e a role temporaria permitir mutacao de connections (`owner`,
+`admin` ou `operator` no checkpoint atual). O seletor carrega credentials pela
+feature de credenciais e exibe somente nome, tipo, provider, status,
+`maskedPreview` e `credentialRef`.
+
+Limitacao contratual atual: responses de connections nao retornam
+`credentialRef`, apenas `hasCredentialReference`. Por isso o detalhe da fonte
+mostra dados completos da credencial somente quando a listagem de credentials
+traz uma credencial com `connectionId` igual ao ID da connection; caso contrario,
+mostra apenas que existe referencia cadastrada pela API.
+
 Esta tela nao executa teste real de conexao, discovery, sync, ingestao, conector
 real ou local agent. Ela tambem nao cria credencial secreta, nao pede token,
 senha ou API key real e nao persiste segredo aberto no frontend.

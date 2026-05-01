@@ -56,6 +56,39 @@ class ConnectionsRepository {
     }
   }
 
+  Future<Connection> associateCredential({
+    required String tenantId,
+    required String id,
+    required String credentialRef,
+  }) async {
+    try {
+      final dto = await _client.updateConnection(
+        tenantId: tenantId,
+        id: id,
+        body: {'credentialRef': credentialRef.trim()},
+      );
+      return dto.toDomain();
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
+  Future<Connection> removeCredentialAssociation({
+    required String tenantId,
+    required String id,
+  }) async {
+    try {
+      final dto = await _client.updateConnection(
+        tenantId: tenantId,
+        id: id,
+        body: {'credentialRef': ''},
+      );
+      return dto.toDomain();
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
   Map<String, Object?> _createBody(ConnectionDraft draft) {
     return {
       'tenantId': draft.tenantId,

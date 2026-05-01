@@ -4,12 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/error/app_error.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/delfos_widgets.dart';
+import '../application/connection_credentials_provider.dart';
 import '../application/connections_config_provider.dart';
 import '../application/connections_providers.dart';
 import '../data/repositories/connections_repository.dart';
 import '../domain/connection.dart';
 import 'widgets/connection_card.dart';
+import 'widgets/connection_credential_actions.dart';
 import 'widgets/connection_detail_panel.dart';
+import 'widgets/connection_filtering.dart';
 import 'widgets/connection_form_dialog.dart';
 import 'widgets/connection_form_models.dart';
 import 'widgets/connection_stats.dart';
@@ -59,16 +62,26 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
           onRetry: () => ref.invalidate(connectionsProvider),
         ),
       ),
-      data: (items) => _buildContent(items),
+      data: (items) => _buildContent(items, config),
     );
   }
 
-  Widget _buildContent(List<Connection> items) {
-    final filtered = _filter(items);
+  Widget _buildContent(List<Connection> items, ConnectionsConfig config) {
+    final credentials = ref.watch(connectionCredentialsProvider);
+    final associationContractSupported =
+        ref.watch(connectionCredentialAssociationContractProvider);
+    final filtered = filterConnections(
+      items: items,
+      query: _searchController.text,
+      selectedStatus: _selectedStatus,
+      selectedType: _selectedType,
+      selectedAuthType: _selectedAuthType,
+    );
     final implicitSelection =
         MediaQuery.sizeOf(context).width >= DelfosBreakpoints.mobile;
-    final selected = _selectedConnection(
+    final selected = selectedConnection(
       filtered,
+      selectedId: _selectedId,
       implicitSelection: implicitSelection,
     );
 
@@ -152,54 +165,25 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
             ? null
             : ConnectionDetailPanel(
                 connection: selected,
+                credentials: credentials,
+                canMutateCredentialAssociation:
+                    config.canMutateCredentialAssociation &&
+                        associationContractSupported,
+                associationContractSupported: associationContractSupported,
+                credentialAssociationMessage: associationContractSupported
+                    ? config.credentialAssociationMessage
+                    : 'Contrato atual da API nao permite alterar credentialRef.',
+                onRetryCredentials: () {
+                  ref.invalidate(connectionCredentialsProvider);
+                },
                 onEdit: () => _editConnection(selected),
+                onAssociateCredential: () => _associateCredential(selected),
+                onRemoveCredentialAssociation: () {
+                  _confirmRemoveCredentialAssociation(selected);
+                },
               ),
       ),
     );
-  }
-
-  List<Connection> _filter(List<Connection> items) {
-    return items.where((item) {
-      final matchesSearch = matchesCatalogSearch(
-        query: _searchController.text,
-        name: item.name,
-        key: '${item.id} ${item.provider} ${item.type} ${item.authType}',
-        tags: [
-          item.sourceType,
-          if (item.description != null) item.description!,
-          if (item.environment != null) item.environment!,
-        ],
-      );
-      final matchesStatus =
-          _selectedStatus == allFilterValue || item.status == _selectedStatus;
-      final matchesType =
-          _selectedType == allFilterValue || item.type == _selectedType;
-      final matchesAuth = _selectedAuthType == allFilterValue ||
-          item.authType == _selectedAuthType;
-
-      return matchesSearch && matchesStatus && matchesType && matchesAuth;
-    }).toList(growable: false);
-  }
-
-  Connection? _selectedConnection(
-    List<Connection> items, {
-    required bool implicitSelection,
-  }) {
-    if (items.isEmpty) {
-      return null;
-    }
-
-    for (final item in items) {
-      if (item.id == _selectedId) {
-        return item;
-      }
-    }
-
-    if (!implicitSelection) {
-      return null;
-    }
-
-    return items.first;
   }
 
   Future<void> _createConnection() async {
@@ -266,7 +250,31 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
     });
   }
 
-  Future<void> _runMutation(Future<void> Function() mutation) async {
+  Future<void> _associateCredential(Connection connection) async {
+    await ConnectionCredentialActions.associate(
+      context: context,
+      ref: ref,
+      connection: connection,
+      runMutation: _runMutation,
+      showSafeMessage: _showSafeMessage,
+    );
+  }
+
+  Future<void> _confirmRemoveCredentialAssociation(
+    Connection connection,
+  ) async {
+    await ConnectionCredentialActions.confirmRemove(
+      context: context,
+      ref: ref,
+      connection: connection,
+      runMutation: _runMutation,
+    );
+  }
+
+  Future<void> _runMutation(
+    Future<void> Function() mutation, {
+    String fallbackMessage = 'Nao foi possivel salvar a connection.',
+  }) async {
     try {
       await mutation();
     } catch (error) {
@@ -276,15 +284,23 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
 
       final appError = error is AppError ? error : null;
       final message = [
-        appError?.message ?? 'Nao foi possivel salvar a connection.',
+        appError?.message ?? fallbackMessage,
         if (appError?.requestId != null) 'Request ID: ${appError!.requestId}',
         if (appError?.correlationId != null)
           'Correlation ID: ${appError!.correlationId}',
       ].join('\n');
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      _showSafeMessage(message);
     }
+  }
+
+  void _showSafeMessage(String message) {
+    if (!mounted) {
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 }
