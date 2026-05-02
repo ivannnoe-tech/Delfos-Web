@@ -1,0 +1,202 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/error/app_error.dart';
+import '../../../../core/security/sensitive_values.dart';
+import '../../../../core/theme/tokens.dart';
+import '../../../../shared/widgets/delfos_widgets.dart';
+import '../../../data_catalog/domain/dashboard_definition.dart';
+import '../../../data_catalog/domain/query_definition.dart';
+import '../../../report_definitions/domain/report_definition.dart';
+import '../../application/runtime_providers.dart';
+import '../../domain/execution_request.dart';
+import 'execution_request_events_timeline.dart';
+import 'execution_request_foundation_notice.dart';
+import 'execution_request_status_badges.dart';
+
+class ExecutionRequestDetailLoader extends ConsumerWidget {
+  const ExecutionRequestDetailLoader({
+    required this.requestId,
+    required this.fallback,
+    required this.queries,
+    required this.dashboards,
+    required this.reports,
+    required this.mutationMessage,
+    super.key,
+  });
+
+  final String requestId;
+  final ExecutionRequest fallback;
+  final List<QueryDefinition> queries;
+  final List<DashboardDefinition> dashboards;
+  final List<ReportDefinition> reports;
+  final String mutationMessage;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final detail = ref.watch(executionRequestDetailProvider(requestId));
+    return detail.when(
+      loading: () => ExecutionRequestDetailPanel(
+        request: fallback,
+        queries: queries,
+        dashboards: dashboards,
+        reports: reports,
+        mutationMessage: mutationMessage,
+        loadingDetail: true,
+      ),
+      error: (error, stackTrace) => ExecutionRequestDetailPanel(
+        request: fallback,
+        queries: queries,
+        dashboards: dashboards,
+        reports: reports,
+        mutationMessage: _safeErrorMessage(error),
+      ),
+      data: (request) => ExecutionRequestDetailPanel(
+        request: request,
+        queries: queries,
+        dashboards: dashboards,
+        reports: reports,
+        mutationMessage: mutationMessage,
+      ),
+    );
+  }
+}
+
+class ExecutionRequestDetailPanel extends StatelessWidget {
+  const ExecutionRequestDetailPanel({
+    required this.request,
+    required this.queries,
+    required this.dashboards,
+    required this.reports,
+    required this.mutationMessage,
+    this.loadingDetail = false,
+    super.key,
+  });
+
+  final ExecutionRequest request;
+  final List<QueryDefinition> queries;
+  final List<DashboardDefinition> dashboards;
+  final List<ReportDefinition> reports;
+  final String mutationMessage;
+  final bool loadingDetail;
+
+  @override
+  Widget build(BuildContext context) {
+    final query = _findQuery(request.queryDefinitionId);
+    final dashboard = _findDashboard(request.dashboardDefinitionId);
+    final report = _findReport(request.reportDefinitionId);
+
+    return CatalogDetailPanel(
+      title: request.requestKey.isEmpty ? request.id : request.requestKey,
+      subtitle: request.id,
+      badges: executionRequestBadges(request),
+      sections: [
+        CatalogDetailSection(
+          title: 'Resumo',
+          children: [
+            const ExecutionRequestFoundationNotice(),
+            if (loadingDetail) ...[
+              const SizedBox(height: DelfosSpacing.sm),
+              const LinearProgressIndicator(),
+            ],
+            const SizedBox(height: DelfosSpacing.sm),
+            CatalogDetailRow(label: 'Tenant', value: request.tenantId),
+            CatalogDetailRow(label: 'Kind', value: request.kind),
+            CatalogDetailRow(label: 'Status', value: request.status),
+            CatalogDetailRow(label: 'Mode', value: request.mode),
+            CatalogDetailRow(label: 'Reason', value: request.reason),
+            CatalogDetailRow(label: 'Message', value: request.message),
+            CatalogDetailRow(
+              label: 'Actor',
+              value: request.requestedByActorId,
+              monospace: true,
+            ),
+            CatalogDetailRow(label: 'Role', value: request.requestedByRole),
+            CatalogDetailRow(label: 'Criado em', value: request.createdAt),
+            CatalogDetailRow(label: 'Atualizado em', value: request.updatedAt),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Referências',
+          children: [
+            CatalogMetadataBlock(
+              values: sanitizeDeclarativeMetadata({
+                'queryDefinitionId': request.queryDefinitionId,
+                'query': query == null ? 'Não resolvida' : query.name,
+                'dashboardDefinitionId': request.dashboardDefinitionId,
+                'dashboard':
+                    dashboard == null ? 'Não resolvido' : dashboard.name,
+                'reportDefinitionId': request.reportDefinitionId,
+                'report': report == null ? 'Não resolvido' : report.name,
+                'connectionId': request.connectionId,
+                'datasetId': request.datasetId,
+              }),
+            ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Metadata sanitizada',
+          children: [
+            CatalogMetadataBlock(
+              values: sanitizeDeclarativeMetadata(request.metadata),
+            ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Eventos',
+          children: [
+            ExecutionRequestEventsTimeline(request: request),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Ações declarativas',
+          children: [
+            Text(
+              mutationMessage,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  QueryDefinition? _findQuery(String? id) {
+    for (final query in queries) {
+      if (query.id == id) {
+        return query;
+      }
+    }
+    return null;
+  }
+
+  DashboardDefinition? _findDashboard(String? id) {
+    for (final dashboard in dashboards) {
+      if (dashboard.id == id) {
+        return dashboard;
+      }
+    }
+    return null;
+  }
+
+  ReportDefinition? _findReport(String? id) {
+    for (final report in reports) {
+      if (report.id == id) {
+        return report;
+      }
+    }
+    return null;
+  }
+}
+
+String _safeErrorMessage(Object error) {
+  final appError = error is AppError ? error : null;
+  return [
+    appError?.message ?? 'Não foi possível carregar o detalhe da solicitação.',
+    if (appError?.requestId != null) 'Request ID: ${appError!.requestId}',
+    if (appError?.correlationId != null)
+      'Correlation ID: ${appError!.correlationId}',
+  ].join('\n');
+}
