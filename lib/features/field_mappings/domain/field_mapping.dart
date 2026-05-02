@@ -1,3 +1,5 @@
+import '../../../core/security/sensitive_values.dart';
+
 class FieldMapping {
   const FieldMapping({
     required this.id,
@@ -89,26 +91,9 @@ class FieldMappingUpdate {
 }
 
 String sanitizeMappingValue(String value) {
-  final normalized = value.trim();
-  if (normalized.isEmpty) {
-    return '-';
-  }
-  if (looksSensitiveMappingValue(normalized)) {
-    return '[valor omitido]';
-  }
-  return normalized;
+  return sanitizeDeclarativeText(value);
 }
 
 bool looksSensitiveMappingValue(String value) {
-  final normalized = value.toLowerCase();
-  return normalized.contains('secret') ||
-      normalized.contains('token') ||
-      normalized.contains('password') ||
-      normalized.contains('passwd') ||
-      normalized.contains('api_key') ||
-      normalized.contains('apikey') ||
-      normalized.contains('clientsecret') ||
-      normalized.contains('client_secret') ||
-      normalized.contains('private_key') ||
-      normalized.contains('authorization');
+  return looksSensitiveValue(value);
 }

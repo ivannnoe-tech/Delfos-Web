@@ -34,6 +34,21 @@ class DataCatalogRepository {
     }
   }
 
+  Future<Dataset> fetchDatasetById({
+    required String tenantId,
+    required String datasetId,
+  }) async {
+    try {
+      final dto = await _client.fetchDatasetById(
+        tenantId: tenantId,
+        datasetId: datasetId,
+      );
+      return dto.toDomain();
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
   Future<List<QueryDefinition>> fetchQueryDefinitions({
     required String tenantId,
   }) async {

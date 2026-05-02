@@ -14,6 +14,20 @@ void main() {
     expect(apiClient.queryParameters, {'tenantId': 'tenant-1'});
   });
 
+  test('fetchDatasetById calls the foundation dataset detail endpoint',
+      () async {
+    final apiClient = _FakeApiClient(_minimalDatasetResponse());
+    final client = DataCatalogClient(apiClient);
+
+    await client.fetchDatasetById(
+      tenantId: 'tenant-1',
+      datasetId: 'dataset-1',
+    );
+
+    expect(apiClient.path, '/api/v1/datasets/dataset-1');
+    expect(apiClient.queryParameters, {'tenantId': 'tenant-1'});
+  });
+
   test('fetchQueryDefinitions calls the foundation query endpoint', () async {
     final apiClient = _FakeApiClient({'items': <Object?>[]});
     final client = DataCatalogClient(apiClient);
@@ -98,6 +112,22 @@ Map<String, Object?> _minimalQueryPreviewResponse() => {
       'columns': <Object?>[],
       'rows': <Object?>[],
       'meta': <String, Object?>{},
+    };
+
+Map<String, Object?> _minimalDatasetResponse() => {
+      'id': 'dataset-1',
+      'tenantId': 'tenant-1',
+      'datasetKey': 'sales_orders',
+      'name': 'Pedidos de venda',
+      'status': 'active',
+      'sourceType': 'api',
+      'refreshMode': 'manual',
+      'schemaMode': 'declared',
+      'fields': <Object?>[],
+      'primaryKeyFields': <Object?>[],
+      'tags': <Object?>[],
+      'metadata': <String, Object?>{},
+      'settings': <String, Object?>{},
     };
 
 Map<String, Object?> _minimalDashboardPreviewResponse() => {

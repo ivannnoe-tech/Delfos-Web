@@ -22,6 +22,18 @@ class DataCatalogClient {
     return ListResponseDto.fromJson(response.data, DatasetDto.fromJson);
   }
 
+  Future<DatasetDto> fetchDatasetById({
+    required String tenantId,
+    required String datasetId,
+  }) async {
+    final response = await _apiClient.get(
+      '/api/v1/datasets/$datasetId',
+      queryParameters: {'tenantId': tenantId},
+    );
+
+    return DatasetDto.fromJson(response.data as Map<String, Object?>);
+  }
+
   Future<ListResponseDto<QueryDefinitionDto>> fetchQueryDefinitions({
     required String tenantId,
   }) async {
