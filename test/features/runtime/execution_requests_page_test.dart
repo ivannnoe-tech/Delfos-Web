@@ -12,6 +12,7 @@ import 'package:delfos_web/features/runtime/application/runtime_providers.dart';
 import 'package:delfos_web/features/runtime/data/clients/execution_requests_client.dart';
 import 'package:delfos_web/features/runtime/data/repositories/execution_requests_repository.dart';
 import 'package:delfos_web/features/runtime/domain/execution_request.dart';
+import 'package:delfos_web/features/runtime/domain/execution_request_event.dart';
 import 'package:delfos_web/features/runtime/presentation/execution_requests_page.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -102,6 +103,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Solicitação declarativa'), findsWidgets);
+    expect(find.text('Timeline foundation'), findsWidgets);
+    expect(find.text('Evento administrativo'), findsWidgets);
+    expect(find.text('Nao executa runtime real'), findsWidgets);
+    expect(find.textContaining('Nenhum conector sera chamado'), findsWidgets);
+    expect(find.textContaining('Nenhuma query sera executada'), findsWidgets);
+    expect(find.text('accepted'), findsWidgets);
     expect(find.textContaining('Runtime real será fase futura'), findsWidgets);
     expect(find.textContaining('Nenhuma query será executada'), findsWidgets);
     expect(find.textContaining('Nenhum conector será chamado'), findsWidgets);
@@ -181,10 +188,121 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Nova solicitação'), findsNothing);
+    expect(find.text('Registrar evento'), findsNothing);
     expect(
       find.textContaining('exige DELFOS_ACTOR_ROLE=owner, admin ou operator'),
       findsWidgets,
     );
+  });
+
+  testWidgets('shows timeline loading, empty and sanitized error states',
+      (tester) async {
+    final eventsCompleter = Completer<List<ExecutionRequestEvent>>();
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: _overrides(
+          repository: _FakeExecutionRequestsRepository(
+            eventsFuture: eventsCompleter.future,
+          ),
+          requestsBuilder: (ref) async => const [_queryRequest],
+        ),
+      ),
+    );
+
+    await tester.pump();
+    expect(find.text('Carregando timeline foundation'), findsOneWidget);
+    eventsCompleter.complete(const <ExecutionRequestEvent>[]);
+    await tester.pumpAndSettle();
+    expect(find.text('Nenhum evento encontrado'), findsOneWidget);
+
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: _overrides(
+          repository: _FakeExecutionRequestsRepository(
+            eventsError: const AppError(
+              type: AppErrorType.validation,
+              message: 'Erro sanitizado de eventos.',
+              requestId: 'events-req-1',
+              correlationId: 'events-corr-1',
+            ),
+          ),
+          requestsBuilder: (ref) async => const [_queryRequest],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Erro sanitizado de eventos.'), findsOneWidget);
+    expect(find.textContaining('events-req-1'), findsOneWidget);
+    expect(find.textContaining('events-corr-1'), findsOneWidget);
+    expect(find.textContaining('Exception'), findsNothing);
+  });
+
+  testWidgets('creates note_added and refreshes timeline', (tester) async {
+    final repository = _FakeExecutionRequestsRepository();
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: _overrides(
+          repository: repository,
+          requestsBuilder: (ref) async => const [_queryRequest],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Registrar evento'));
+    await tester.tap(find.text('Registrar evento'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Message segura opcional'),
+      'Administrative note.',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Metadata sanitizada JSON opcional'),
+      '{"origin":"admin_console","apiKey":"real-secret-value"}',
+    );
+    await tester.tap(find.text('Registrar evento').last);
+    await tester.pumpAndSettle();
+
+    expect(repository.createdEvents.last.eventType, 'note_added');
+    expect(repository.createdEvents.last.nextStatus, isNull);
+    expect(repository.createdEvents.last.metadata, {'origin': 'admin_console'});
+    expect(find.text('note_added'), findsOneWidget);
+    expect(find.text('Administrative note.'), findsOneWidget);
+    expect(find.text('apiKey'), findsNothing);
+    expect(find.text('real-secret-value'), findsNothing);
+  });
+
+  testWidgets('creates status_changed with nextStatus and status event types',
+      (tester) async {
+    final repository = _FakeExecutionRequestsRepository();
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: _overrides(
+          repository: repository,
+          requestsBuilder: (ref) async => const [_queryRequest],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await _createEvent(
+      tester,
+      eventType: 'status_changed',
+      nextStatus: 'blocked',
+    );
+    expect(repository.createdEvents.last.eventType, 'status_changed');
+    expect(repository.createdEvents.last.nextStatus, 'blocked');
+
+    for (final type in [
+      'blocked',
+      'failed',
+      'completed_demo',
+      'not_supported',
+    ]) {
+      await _createEvent(tester, eventType: type);
+      expect(repository.createdEvents.last.eventType, type);
+    }
   });
 
   testWidgets('shows sanitized mutation error with request identifiers',
@@ -244,6 +362,31 @@ Future<void> _createRequest(
   await tester.pumpAndSettle();
 }
 
+Future<void> _createEvent(
+  WidgetTester tester, {
+  required String eventType,
+  String? nextStatus,
+}) async {
+  await tester.ensureVisible(find.text('Registrar evento'));
+  await tester.tap(find.text('Registrar evento'));
+  await tester.pumpAndSettle();
+
+  await tester.tap(find.text('note_added').last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(eventType).last);
+  await tester.pumpAndSettle();
+
+  if (nextStatus != null) {
+    await tester.tap(find.text('Next status'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(nextStatus).last);
+    await tester.pumpAndSettle();
+  }
+
+  await tester.tap(find.text('Registrar evento').last);
+  await tester.pumpAndSettle();
+}
+
 List<Override> _overrides({
   DataCatalogConfig config = _ownerConfig,
   _FakeExecutionRequestsRepository? repository,
@@ -282,11 +425,18 @@ class _TestApp extends StatelessWidget {
 }
 
 class _FakeExecutionRequestsRepository extends ExecutionRequestsRepository {
-  _FakeExecutionRequestsRepository({this.createError})
-      : super(ExecutionRequestsClient(_NeverApiClient()));
+  _FakeExecutionRequestsRepository({
+    this.createError,
+    this.eventsError,
+    this.eventsFuture,
+  }) : super(ExecutionRequestsClient(_NeverApiClient()));
 
   final Object? createError;
+  final Object? eventsError;
+  final Future<List<ExecutionRequestEvent>>? eventsFuture;
   final createdDrafts = <ExecutionRequestDraft>[];
+  final createdEvents = <ExecutionRequestEventDraft>[];
+  final events = <ExecutionRequestEvent>[_acceptedEvent];
 
   @override
   Future<ExecutionRequest> fetchExecutionRequestById({
@@ -318,6 +468,50 @@ class _FakeExecutionRequestsRepository extends ExecutionRequestsRepository {
       reportDefinitionId: draft.reportDefinitionId,
       metadata: draft.metadata,
     );
+  }
+
+  @override
+  Future<List<ExecutionRequestEvent>> listExecutionRequestEvents({
+    required String tenantId,
+    required String executionRequestId,
+    String? eventType,
+  }) async {
+    final future = eventsFuture;
+    if (future != null) {
+      return future;
+    }
+    final error = eventsError;
+    if (error != null) {
+      throw error;
+    }
+    return events
+        .where((event) => eventType == null || event.eventType == eventType)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<ExecutionRequestEvent> createExecutionRequestEvent({
+    required String executionRequestId,
+    required ExecutionRequestEventDraft draft,
+  }) async {
+    createdEvents.add(draft);
+    final event = ExecutionRequestEvent(
+      id: 'event-created-${createdEvents.length}',
+      tenantId: draft.tenantId,
+      executionRequestId: executionRequestId,
+      requestKey: _queryRequest.requestKey,
+      eventType: draft.eventType,
+      previousStatus: _queryRequest.status,
+      nextStatus: draft.nextStatus ?? _queryRequest.status,
+      message: draft.message,
+      reason: draft.reason,
+      actorId: 'actor-1',
+      actorRole: 'owner',
+      metadata: draft.metadata,
+      createdAt: '2026-05-02T12:10:00.000Z',
+    );
+    events.insert(0, event);
+    return event;
   }
 }
 
@@ -432,6 +626,21 @@ const _queryRequest = ExecutionRequest(
   reason: 'runtime_foundation_only',
   message: 'Runtime foundation request accepted.',
   metadata: {'domain': 'sales'},
+);
+
+const _acceptedEvent = ExecutionRequestEvent(
+  id: 'event-accepted',
+  tenantId: 'tenant-1',
+  executionRequestId: 'exec-query',
+  requestKey: 'exec_req_query',
+  eventType: 'accepted',
+  nextStatus: 'accepted',
+  message: 'Runtime foundation request accepted.',
+  reason: 'runtime_foundation_only',
+  actorId: 'operator-1',
+  actorRole: 'operator',
+  metadata: {'origin': 'admin_console'},
+  createdAt: '2026-05-02T12:00:00.000Z',
 );
 
 const _reportRequest = ExecutionRequest(

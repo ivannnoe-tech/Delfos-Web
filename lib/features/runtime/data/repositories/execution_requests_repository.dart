@@ -4,6 +4,8 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_error.dart';
 import '../../../../core/security/sensitive_values.dart';
 import '../../domain/execution_request.dart';
+import '../../domain/execution_request_event.dart';
+import '../mappers/execution_request_event_mappers.dart';
 import '../clients/execution_requests_client.dart';
 import '../mappers/execution_request_mappers.dart';
 
@@ -64,6 +66,40 @@ class ExecutionRequestsRepository {
       throw mapDioError(error);
     }
   }
+
+  Future<List<ExecutionRequestEvent>> listExecutionRequestEvents({
+    required String tenantId,
+    required String executionRequestId,
+    String? eventType,
+  }) async {
+    try {
+      final response = await _client.listExecutionRequestEvents(
+        tenantId: tenantId,
+        executionRequestId: executionRequestId,
+        eventType: eventType,
+      );
+      return response.items
+          .map((dto) => dto.toDomain())
+          .toList(growable: false);
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
+  Future<ExecutionRequestEvent> createExecutionRequestEvent({
+    required String executionRequestId,
+    required ExecutionRequestEventDraft draft,
+  }) async {
+    try {
+      final dto = await _client.createExecutionRequestEvent(
+        executionRequestId: executionRequestId,
+        data: _executionRequestEventDraftPayload(draft),
+      );
+      return dto.toDomain();
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
 }
 
 Map<String, Object?> _executionRequestDraftPayload(
@@ -109,4 +145,17 @@ String? _safeOptionalText(String? value) {
 
   final sanitized = sanitizeDeclarativeText(normalized);
   return sanitized == sensitiveValuePlaceholder ? null : sanitized;
+}
+
+Map<String, Object?> _executionRequestEventDraftPayload(
+  ExecutionRequestEventDraft draft,
+) {
+  return _withoutEmptyValues({
+    'tenantId': draft.tenantId.trim(),
+    'eventType': draft.eventType.trim(),
+    'nextStatus': _safeOptionalText(draft.nextStatus),
+    'message': _safeOptionalText(draft.message),
+    'reason': _safeOptionalText(draft.reason),
+    'metadata': sanitizeDeclarativeMetadata(draft.metadata),
+  });
 }

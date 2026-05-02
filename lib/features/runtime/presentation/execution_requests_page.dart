@@ -17,6 +17,7 @@ import '../../report_definitions/domain/report_definition.dart';
 import '../application/runtime_providers.dart';
 import '../data/repositories/execution_requests_repository.dart';
 import '../domain/execution_request.dart';
+import 'widgets/execution_request_events_timeline.dart';
 
 class ExecutionRequestsPage extends ConsumerStatefulWidget {
   const ExecutionRequestsPage({super.key});
@@ -500,6 +501,12 @@ class ExecutionRequestDetailPanel extends StatelessWidget {
             CatalogMetadataBlock(
               values: sanitizeDeclarativeMetadata(request.metadata),
             ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Eventos',
+          children: [
+            ExecutionRequestEventsTimeline(request: request),
           ],
         ),
         CatalogDetailSection(

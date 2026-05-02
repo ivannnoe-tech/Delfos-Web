@@ -2,6 +2,7 @@ import 'package:delfos_web/core/network/api_client.dart';
 import 'package:delfos_web/features/runtime/data/clients/execution_requests_client.dart';
 import 'package:delfos_web/features/runtime/data/repositories/execution_requests_repository.dart';
 import 'package:delfos_web/features/runtime/domain/execution_request.dart';
+import 'package:delfos_web/features/runtime/domain/execution_request_event.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -51,6 +52,46 @@ void main() {
     });
   });
 
+  test('listExecutionRequestEvents calls timeline endpoint with eventType',
+      () async {
+    final apiClient = _FakeApiClient({'items': <Object?>[]});
+    final client = ExecutionRequestsClient(apiClient);
+
+    await client.listExecutionRequestEvents(
+      tenantId: 'tenant-1',
+      executionRequestId: 'exec-1',
+      eventType: 'blocked',
+    );
+
+    expect(apiClient.path, '/api/v1/runtime/execution-requests/exec-1/events');
+    expect(apiClient.queryParameters, {
+      'tenantId': 'tenant-1',
+      'eventType': 'blocked',
+    });
+  });
+
+  test('createExecutionRequestEvent posts administrative event payload',
+      () async {
+    final apiClient = _FakeApiClient(_minimalExecutionRequestEventResponse());
+    final client = ExecutionRequestsClient(apiClient);
+
+    await client.createExecutionRequestEvent(
+      executionRequestId: 'exec-1',
+      data: {
+        'tenantId': 'tenant-1',
+        'eventType': 'note_added',
+        'message': 'safe note',
+      },
+    );
+
+    expect(apiClient.path, '/api/v1/runtime/execution-requests/exec-1/events');
+    expect(apiClient.body, {
+      'tenantId': 'tenant-1',
+      'eventType': 'note_added',
+      'message': 'safe note',
+    });
+  });
+
   test('repository sanitizes metadata and omits sensitive fields', () async {
     final apiClient = _FakeApiClient(_minimalExecutionRequestResponse());
     final repository = ExecutionRequestsRepository(
@@ -82,6 +123,37 @@ void main() {
       },
     });
   });
+
+  test('repository sanitizes administrative event before sending', () async {
+    final apiClient = _FakeApiClient(_minimalExecutionRequestEventResponse());
+    final repository = ExecutionRequestsRepository(
+      ExecutionRequestsClient(apiClient),
+    );
+
+    await repository.createExecutionRequestEvent(
+      executionRequestId: 'exec-1',
+      draft: const ExecutionRequestEventDraft(
+        tenantId: 'tenant-1',
+        eventType: 'status_changed',
+        nextStatus: 'blocked',
+        message: 'Blocked by policy.',
+        reason: 'runtime_foundation_only',
+        metadata: {
+          'origin': 'admin_console',
+          'clientSecret': 'real-secret-value',
+        },
+      ),
+    );
+
+    expect(apiClient.body, {
+      'tenantId': 'tenant-1',
+      'eventType': 'status_changed',
+      'nextStatus': 'blocked',
+      'message': 'Blocked by policy.',
+      'reason': 'runtime_foundation_only',
+      'metadata': {'origin': 'admin_console'},
+    });
+  });
 }
 
 Map<String, Object?> _minimalExecutionRequestResponse() => {
@@ -94,6 +166,18 @@ Map<String, Object?> _minimalExecutionRequestResponse() => {
       'queryDefinitionId': 'query-1',
       'reason': 'runtime_foundation_only',
       'metadata': <String, Object?>{},
+    };
+
+Map<String, Object?> _minimalExecutionRequestEventResponse() => {
+      'id': 'event-1',
+      'tenantId': 'tenant-1',
+      'executionRequestId': 'exec-1',
+      'requestKey': 'exec_req_1',
+      'eventType': 'note_added',
+      'nextStatus': 'accepted',
+      'message': 'safe note',
+      'metadata': <String, Object?>{},
+      'createdAt': '2026-05-02T12:00:00.000Z',
     };
 
 class _FakeApiClient implements ApiClient {

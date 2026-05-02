@@ -305,6 +305,8 @@ Connectors Contracts Foundation:
 - `GET /api/v1/runtime/execution-requests?tenantId=...`;
 - `GET /api/v1/runtime/execution-requests/:id?tenantId=...`;
 - `POST /api/v1/runtime/execution-requests`.
+- `GET /api/v1/runtime/execution-requests/:id/events?tenantId=...`;
+- `POST /api/v1/runtime/execution-requests/:id/events`.
 
 A tela mostra `requestKey`, `kind`, `status`, `mode`, `reason`, mensagem
 segura, ator/role, timestamps, referencias (`queryDefinitionId`,
@@ -317,6 +319,18 @@ continua sem acao de criacao. O formulario cria apenas uma solicitacao
 foundation para `query`, `dashboard` ou `report`, exigindo a referencia
 obrigatoria conforme o `kind`, enviando `tenantId`, `kind`, `mode`, a
 referencia selecionada e `metadata` sanitizada.
+
+O detalhe da solicitacao tambem mostra a `Timeline foundation` de eventos
+tenant-scoped. A timeline exibe `eventType`, transicao de status quando
+disponivel, mensagem, reason, ator/role, timestamp e metadata sanitizada. O
+filtro por `eventType` usa o contrato remoto quando selecionado.
+
+Roles `owner`, `admin` e `operator` podem registrar evento administrativo
+seguro pela UI usando o contrato de eventos: `note_added` sem alteracao de
+status, `status_changed` com `nextStatus`, ou os eventos de status
+`accepted`, `blocked`, `failed`, `completed_demo` e `not_supported`. `viewer`
+nao ve a acao de registrar evento. Apos criar evento, a timeline e o detalhe da
+execution request sao recarregados.
 
 Esta tela nao executa runtime real, nao chama conector real, nao executa query
 real, nao cria fila/worker/cache/scheduler, nao faz sync/ingestao, nao chama
