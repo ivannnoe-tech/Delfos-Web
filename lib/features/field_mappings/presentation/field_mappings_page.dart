@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/error/app_error.dart';
 import '../../../core/theme/tokens.dart';
@@ -29,11 +30,34 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
   String _selectedConnection = allFilterValue;
   String _selectedStatus = allFilterValue;
   String? _selectedId;
+  bool _routeFilterApplied = false;
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_routeFilterApplied) {
+      return;
+    }
+
+    final datasetKey = _routeDatasetKey();
+    if (datasetKey != null && datasetKey.trim().isNotEmpty) {
+      _selectedDataset = datasetKey.trim();
+    }
+    _routeFilterApplied = true;
+  }
+
+  String? _routeDatasetKey() {
+    try {
+      return GoRouterState.of(context).uri.queryParameters['datasetKey'];
+    } catch (_) {
+      return null;
+    }
   }
 
   @override

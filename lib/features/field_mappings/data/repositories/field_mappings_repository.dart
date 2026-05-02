@@ -22,9 +22,13 @@ class FieldMappingsRepository {
 
   Future<List<FieldMapping>> fetchFieldMappings({
     required String tenantId,
+    String? datasetKey,
   }) async {
     try {
-      final response = await _client.fetchFieldMappings(tenantId: tenantId);
+      final response = await _client.fetchFieldMappings(
+        tenantId: tenantId,
+        datasetKey: datasetKey,
+      );
       return response.items
           .map((dto) => dto.toDomain())
           .toList(growable: false);

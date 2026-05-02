@@ -15,6 +15,22 @@ void main() {
     expect(apiClient.queryParameters, {'tenantId': 'tenant-1'});
   });
 
+  test('fetchFieldMappings includes datasetKey filter when provided', () async {
+    final apiClient = _FakeApiClient({'items': <Object?>[]});
+    final client = FieldMappingsClient(apiClient);
+
+    await client.fetchFieldMappings(
+      tenantId: 'tenant-1',
+      datasetKey: 'sales_orders',
+    );
+
+    expect(apiClient.path, '/api/v1/field-mappings');
+    expect(apiClient.queryParameters, {
+      'tenantId': 'tenant-1',
+      'datasetKey': 'sales_orders',
+    });
+  });
+
   test('createFieldMapping posts declarative mapping payload', () async {
     final apiClient = _FakeApiClient(_fieldMappingResponse());
     final client = FieldMappingsClient(apiClient);

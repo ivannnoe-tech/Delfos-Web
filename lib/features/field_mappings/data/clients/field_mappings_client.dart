@@ -9,10 +9,15 @@ class FieldMappingsClient {
 
   Future<ListResponseDto<FieldMappingDto>> fetchFieldMappings({
     required String tenantId,
+    String? datasetKey,
   }) async {
     final response = await _apiClient.get(
       '/api/v1/field-mappings',
-      queryParameters: {'tenantId': tenantId},
+      queryParameters: {
+        'tenantId': tenantId,
+        if (datasetKey != null && datasetKey.trim().isNotEmpty)
+          'datasetKey': datasetKey.trim(),
+      },
     );
 
     return ListResponseDto.fromJson(response.data, FieldMappingDto.fromJson);

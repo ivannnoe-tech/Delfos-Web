@@ -1,5 +1,6 @@
 import 'package:delfos_web/core/router/routes.dart';
 import 'package:delfos_web/features/data_catalog/application/data_catalog_config_provider.dart';
+import 'package:delfos_web/features/data_catalog/application/dataset_field_mappings_provider.dart';
 import 'package:delfos_web/features/data_catalog/application/data_catalog_providers.dart';
 import 'package:delfos_web/features/data_catalog/domain/dashboard_definition.dart';
 import 'package:delfos_web/features/data_catalog/domain/dataset.dart';
@@ -67,6 +68,9 @@ void main() {
         overrides: [
           dataCatalogConfigProvider.overrideWith((ref) => _readyConfig),
           datasetsProvider.overrideWith((ref) async => _datasets),
+          datasetFieldMappingsProvider.overrideWith(
+            (ref, dataset) async => const [],
+          ),
         ],
       ),
     );
@@ -214,6 +218,9 @@ const _readyConfig = DataCatalogConfig(
 final _catalogOverrides = <Override>[
   dataCatalogConfigProvider.overrideWith((ref) => _readyConfig),
   datasetsProvider.overrideWith((ref) async => _datasets),
+  datasetFieldMappingsProvider.overrideWith(
+    (ref, dataset) async => const [],
+  ),
   queryDefinitionsProvider.overrideWith((ref) async => _queries),
   dashboardDefinitionsProvider.overrideWith((ref) async => _dashboards),
 ];

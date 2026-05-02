@@ -63,7 +63,9 @@ class DataCatalogClient {
       },
     );
 
-    return QueryPreviewResultDto.fromJson(response.data as Map<String, dynamic>);
+    return QueryPreviewResultDto.fromJson(
+      response.data as Map<String, dynamic>,
+    );
   }
 
   Future<DashboardPreviewResultDto> fetchDashboardPreview({
@@ -79,6 +81,8 @@ class DataCatalogClient {
       },
     );
 
-    return DashboardPreviewResultDto.fromJson(response.data as Map<String, dynamic>);
+    return DashboardPreviewResultDto.fromJson(
+      response.data as Map<String, dynamic>,
+    );
   }
 }

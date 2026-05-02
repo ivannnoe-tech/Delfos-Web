@@ -55,6 +55,23 @@ Lista datasets declarativos do `delfos-api`, com busca, filtros, cards,
 contadores e painel de detalhe conforme o fluxo atual. Em telas estreitas, a
 experiencia prioriza lista em uma coluna e evita overflow horizontal.
 
+O detalhe de Dataset tambem mostra o bloco `Mapeamentos / De-Para`, carregando
+field mappings declarativos por `datasetKey` quando o contrato permite. O bloco
+exibe contagem, status foundation, resumo seguro de origem/destino, tipo,
+transform e `connectionId` quando disponivel, sempre usando a sanitizacao da
+feature de field mappings para omitir nomes com aparencia sensivel.
+
+Limitacao contratual atual: `field-mappings` se relaciona com datasets por
+`datasetKey`, nao por `datasetId`. Por isso o vinculo visual usa
+`GET /api/v1/field-mappings?tenantId=...&datasetKey=...` e nao tenta inferir
+relacoes inexistentes. O CTA `Abrir De-Para` navega para
+`/catalog/field-mappings?datasetKey=...`, aplicando filtro inicial na tela de
+De-Para.
+
+Este bloco nao executa query real, discovery, validacao real de schema, sync,
+ingestao, conector real ou local agent. Ele apenas expõe o estado declarativo
+do dataset dentro do fluxo foundation.
+
 ### Connections UI Foundation
 
 Lista connections declarativas do `delfos-api` em `/catalog/connections`, com

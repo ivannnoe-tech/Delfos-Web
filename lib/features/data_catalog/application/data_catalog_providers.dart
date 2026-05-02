@@ -62,13 +62,15 @@ final queryPreviewFamilyProvider =
     );
   }
 
-  return ref
-      .watch(dataCatalogRepositoryProvider)
-      .previewQuery(tenantId: config.tenantId, queryDefinitionId: queryDefinitionId);
+  return ref.watch(dataCatalogRepositoryProvider).previewQuery(
+        tenantId: config.tenantId,
+        queryDefinitionId: queryDefinitionId,
+      );
 });
 
 final dashboardPreviewFamilyProvider =
-    FutureProvider.family<DashboardPreviewResult, String>((ref, dashboardDefinitionId) {
+    FutureProvider.family<DashboardPreviewResult, String>(
+        (ref, dashboardDefinitionId) {
   final config = ref.watch(dataCatalogConfigProvider);
   if (!config.canReadCatalog) {
     throw AppError(
@@ -77,7 +79,8 @@ final dashboardPreviewFamilyProvider =
     );
   }
 
-  return ref
-      .watch(dataCatalogRepositoryProvider)
-      .previewDashboard(tenantId: config.tenantId, dashboardDefinitionId: dashboardDefinitionId);
+  return ref.watch(dataCatalogRepositoryProvider).previewDashboard(
+        tenantId: config.tenantId,
+        dashboardDefinitionId: dashboardDefinitionId,
+      );
 });

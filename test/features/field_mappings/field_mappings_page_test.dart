@@ -9,6 +9,7 @@ import 'package:delfos_web/features/field_mappings/presentation/field_mappings_p
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 void main() {
   testWidgets('shows configuration incomplete state', (tester) async {
@@ -115,6 +116,34 @@ void main() {
     expect(find.textContaining('Mapeamento declarativo'), findsWidgets);
     expect(find.textContaining('Discovery real de schema'), findsOneWidget);
     expect(find.text('real-secret-value'), findsNothing);
+  });
+
+  testWidgets('applies datasetKey route filter when present', (tester) async {
+    final router = GoRouter(
+      initialLocation: '/catalog/field-mappings?datasetKey=orders',
+      routes: [
+        GoRoute(
+          path: '/catalog/field-mappings',
+          builder: (context, state) => const Scaffold(
+            body: FieldMappingsPage(),
+          ),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          fieldMappingsConfigProvider.overrideWith((ref) => _operatorConfig),
+          fieldMappingsProvider.overrideWith((ref) async => _mappings),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('order.total'), findsWidgets);
+    expect(find.textContaining('legacy.id'), findsNothing);
   });
 
   testWidgets('opens declarative create and edit dialogs when supported',
@@ -335,6 +364,7 @@ class _FakeFieldMappingsRepository implements FieldMappingsRepository {
   @override
   Future<List<FieldMapping>> fetchFieldMappings({
     required String tenantId,
+    String? datasetKey,
   }) async {
     return _mappings;
   }
