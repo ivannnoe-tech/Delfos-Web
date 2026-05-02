@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/security/sensitive_values.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../application/dataset_field_mappings_provider.dart';
 import '../../domain/dataset.dart';
@@ -33,7 +34,7 @@ class QueryDefinitionDatasetSelector extends StatelessWidget {
           DropdownMenuItem(
             value: selectedDatasetId,
             child: Text(
-              'Dataset nao resolvido: $selectedDatasetId',
+              'Dataset nao resolvido: ${sanitizeDeclarativeText(selectedDatasetId!)}',
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -110,8 +111,8 @@ class QueryDefinitionDatasetReadinessSummary extends ConsumerWidget {
           icon: incomplete > 0 ? Icons.warning_amber_outlined : Icons.info,
           tone: incomplete > 0 ? colors.error : colors.primary,
           children: [
-            Text('Dataset: ${dataset.name}'),
-            Text('datasetKey: ${dataset.datasetKey}'),
+            Text('Dataset: ${sanitizeDeclarativeText(dataset.name)}'),
+            Text('datasetKey: ${sanitizeDeclarativeText(dataset.datasetKey)}'),
             Text('Mapeamentos encontrados: ${items.length}'),
             Text('Mapeamentos incompletos: $incomplete'),
             const SizedBox(height: 4),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -134,10 +136,15 @@ class _DashboardDefinitionFormDialogState
 
   @override
   Widget build(BuildContext context) {
+    final dialogWidth = math.min(
+      840.0,
+      math.max(280.0, MediaQuery.sizeOf(context).width - 48),
+    );
+
     return AlertDialog(
       title: Text(widget.title),
       content: SizedBox(
-        width: 840,
+        width: dialogWidth,
         child: SingleChildScrollView(
           child: Form(
             key: _formKey,
@@ -188,29 +195,37 @@ class _DashboardDefinitionFormDialogState
                   controller: _tagsController,
                   decoration: const InputDecoration(
                     labelText: 'Tags',
-                    helperText: 'Chaves estaveis separadas por virgula.',
+                    helperText:
+                        'Chaves estaveis separadas por virgula; tags sensiveis sao omitidas.',
                   ),
                   validator: validDashboardDefinitionTags,
                 ),
                 const SizedBox(height: DelfosSpacing.sm),
-                DashboardDefinitionJsonField(
-                  controller: _filtersController,
-                  label: 'Filtros globais JSON',
-                  helper: 'Array de objetos: key, label, field, operator.',
-                  validator: validDashboardDefinitionJsonArray,
-                ),
-                DashboardDefinitionJsonField(
-                  controller: _metadataController,
-                  label: 'Metadata segura JSON',
-                  helper:
-                      'Objeto declarativo. Chaves sensiveis serao omitidas.',
-                  validator: validDashboardDefinitionJsonObject,
-                ),
-                DashboardDefinitionJsonField(
-                  controller: _settingsController,
-                  label: 'Settings seguros JSON',
-                  helper: 'Objeto declarativo. Nao informe segredo.',
-                  validator: validDashboardDefinitionJsonObject,
+                DashboardDefinitionFormBlock(
+                  title: 'JSON seguro',
+                  description:
+                      'Filtros, metadata e settings sao declarativos e sanitizados antes de persistir.',
+                  children: [
+                    DashboardDefinitionJsonField(
+                      controller: _filtersController,
+                      label: 'Filtros globais JSON',
+                      helper: 'Array de objetos: key, label, field, operator.',
+                      validator: validDashboardDefinitionJsonArray,
+                    ),
+                    DashboardDefinitionJsonField(
+                      controller: _metadataController,
+                      label: 'Metadata segura JSON',
+                      helper:
+                          'Objeto declarativo. Chaves sensiveis serao omitidas.',
+                      validator: validDashboardDefinitionJsonObject,
+                    ),
+                    DashboardDefinitionJsonField(
+                      controller: _settingsController,
+                      label: 'Settings seguros JSON',
+                      helper: 'Objeto declarativo. Nao informe segredo.',
+                      validator: validDashboardDefinitionJsonObject,
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -276,7 +291,9 @@ class _DashboardDefinitionFormDialogState
         sections: _sections.map((section) => section.toPayload()).toList(),
         widgets: _widgets.map((widget) => widget.toPayload()).toList(),
         filters: parseDashboardDefinitionJsonArray(_filtersController.text),
-        tags: dashboardDefinitionCsvValues(_tagsController.text),
+        tags: safeDashboardDefinitionTags(
+          dashboardDefinitionCsvValues(_tagsController.text),
+        ),
         metadata: parseDashboardDefinitionJsonObject(_metadataController.text),
         settings: parseDashboardDefinitionJsonObject(_settingsController.text),
       ),
@@ -315,7 +332,10 @@ class _IdentityFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return DashboardDefinitionFormBlock(
+      title: 'Identidade',
+      description:
+          'Campos estaveis usados para catalogo, permissoes e referencia futura.',
       children: [
         TextFormField(
           controller: dashboardKeyController,
@@ -391,6 +411,8 @@ class _LayoutFields extends StatelessWidget {
   Widget build(BuildContext context) {
     return DashboardDefinitionFormBlock(
       title: 'Layout',
+      description:
+          'Configuracao declarativa de grade. Nao representa runtime real.',
       children: [
         Wrap(
           spacing: DelfosSpacing.md,

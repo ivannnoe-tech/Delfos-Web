@@ -32,6 +32,8 @@ class DashboardWidgetsEditor extends StatelessWidget {
   Widget build(BuildContext context) {
     return DashboardDefinitionFormBlock(
       title: 'Widgets',
+      description:
+          'Widgets declarativos consomem query definitions quando houver queryDefinitionId. Nao executam query real.',
       trailing: DelfosButton(
         label: 'Adicionar widget',
         icon: Icons.add,
@@ -45,7 +47,9 @@ class DashboardWidgetsEditor extends StatelessWidget {
             children: [
               Text('Nenhum widget declarado.'),
               SizedBox(height: 4),
-              Text('Adicione widgets para referenciar query definitions.'),
+              Text(
+                'Adicione widgets KPI, Chart, Table, Ranking ou Text/Info conforme o contrato atual.',
+              ),
             ],
           )
         else
@@ -101,7 +105,10 @@ class DashboardWidgetEditor extends StatelessWidget {
                 width: 190,
                 child: TextFormField(
                   controller: state.keyController,
-                  decoration: const InputDecoration(labelText: 'Key'),
+                  decoration: const InputDecoration(
+                    labelText: 'Key',
+                    helperText: 'Chave estavel do widget.',
+                  ),
                   onChanged: (_) => onChanged(),
                   validator: validDashboardDefinitionStableKey,
                 ),
@@ -129,7 +136,10 @@ class DashboardWidgetEditor extends StatelessWidget {
                 width: 120,
                 child: TextFormField(
                   controller: state.orderController,
-                  decoration: const InputDecoration(labelText: 'Ordem'),
+                  decoration: const InputDecoration(
+                    labelText: 'Ordem',
+                    helperText: 'Ordenacao declarativa.',
+                  ),
                   keyboardType: TextInputType.number,
                   validator: validDashboardDefinitionOrder,
                 ),
@@ -194,9 +204,23 @@ class DashboardWidgetEditor extends StatelessWidget {
             queryDefinitionId: state.queryDefinitionId,
           ),
           const SizedBox(height: DelfosSpacing.sm),
-          _WidgetLayoutFields(state: state, onChanged: onChanged),
+          DashboardDefinitionFormBlock(
+            title: 'Layout e posicao',
+            description:
+                'Campos opcionais do contrato para grid futuro; sem drag-and-drop nesta fase.',
+            children: [
+              _WidgetLayoutFields(state: state, onChanged: onChanged),
+            ],
+          ),
           const SizedBox(height: DelfosSpacing.sm),
-          _WidgetVisualizationFields(state: state, onChanged: onChanged),
+          DashboardDefinitionFormBlock(
+            title: 'Visualizacao declarativa',
+            description:
+                'Configuracao visual segura para preview demo e runtime futuro.',
+            children: [
+              _WidgetVisualizationFields(state: state, onChanged: onChanged),
+            ],
+          ),
           const SizedBox(height: DelfosSpacing.sm),
           DashboardDefinitionJsonField(
             controller: state.optionsController,

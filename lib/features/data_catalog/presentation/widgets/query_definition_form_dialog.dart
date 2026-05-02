@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -126,11 +128,15 @@ class _QueryDefinitionFormDialogState
   @override
   Widget build(BuildContext context) {
     final selectedDataset = _selectedDataset();
+    final dialogWidth = math.min(
+      720.0,
+      math.max(280.0, MediaQuery.sizeOf(context).width - 48),
+    );
 
     return AlertDialog(
       title: Text(widget.title),
       content: SizedBox(
-        width: 720,
+        width: dialogWidth,
         child: SingleChildScrollView(
           child: Form(
             key: _formKey,
@@ -152,145 +158,182 @@ class _QueryDefinitionFormDialogState
                   dataset: selectedDataset,
                 ),
                 const SizedBox(height: DelfosSpacing.md),
-                TextFormField(
-                  controller: _queryKeyController,
-                  decoration: const InputDecoration(
-                    labelText: 'Query key',
-                    helperText: 'Chave estavel, ex: receita_mensal.',
-                  ),
-                  validator: validQueryDefinitionStableKey,
-                ),
-                const SizedBox(height: DelfosSpacing.sm),
-                TextFormField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(labelText: 'Nome'),
-                  validator: requiredQueryDefinitionText,
-                ),
-                const SizedBox(height: DelfosSpacing.sm),
-                TextFormField(
-                  controller: _descriptionController,
-                  decoration: const InputDecoration(labelText: 'Descricao'),
-                  maxLines: 2,
-                  validator: optionalQueryDefinitionSafeText,
-                ),
-                const SizedBox(height: DelfosSpacing.sm),
-                Wrap(
-                  spacing: DelfosSpacing.md,
-                  runSpacing: DelfosSpacing.sm,
+                _QueryDefinitionFormBlock(
+                  title: 'Identidade',
+                  description:
+                      'Campos estaveis usados para catalogo e referencia futura.',
                   children: [
-                    SizedBox(
-                      width: 220,
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _status,
-                        decoration: const InputDecoration(labelText: 'Status'),
-                        items: [
-                          for (final status in queryDefinitionStatuses)
-                            DropdownMenuItem(
-                              value: status,
-                              child: Text(status),
-                            ),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() => _status = value);
-                          }
-                        },
+                    TextFormField(
+                      controller: _queryKeyController,
+                      decoration: const InputDecoration(
+                        labelText: 'Query key',
+                        helperText: 'Chave estavel, ex: receita_mensal.',
                       ),
+                      validator: validQueryDefinitionStableKey,
                     ),
-                    SizedBox(
-                      width: 220,
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _type,
-                        decoration: const InputDecoration(labelText: 'Tipo'),
-                        items: [
-                          for (final type in queryDefinitionTypes)
-                            DropdownMenuItem(value: type, child: Text(type)),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() => _type = value);
-                          }
-                        },
-                      ),
+                    const SizedBox(height: DelfosSpacing.sm),
+                    TextFormField(
+                      controller: _nameController,
+                      decoration: const InputDecoration(labelText: 'Nome'),
+                      validator: requiredQueryDefinitionText,
                     ),
-                    SizedBox(
-                      width: 220,
-                      child: TextFormField(
-                        controller: _defaultLimitController,
-                        decoration: const InputDecoration(
-                          labelText: 'Limite padrao',
-                          helperText: 'Opcional, 1 a 1000.',
-                        ),
-                        keyboardType: TextInputType.number,
-                        validator: validQueryDefinitionDefaultLimit,
-                      ),
+                    const SizedBox(height: DelfosSpacing.sm),
+                    TextFormField(
+                      controller: _descriptionController,
+                      decoration: const InputDecoration(labelText: 'Descricao'),
+                      maxLines: 2,
+                      validator: optionalQueryDefinitionSafeText,
                     ),
                   ],
                 ),
-                const SizedBox(height: DelfosSpacing.sm),
-                TextFormField(
-                  controller: _timeFieldController,
-                  decoration: const InputDecoration(
-                    labelText: 'Campo temporal opcional',
-                  ),
-                  validator: optionalQueryDefinitionSafeText,
-                ),
-                const SizedBox(height: DelfosSpacing.sm),
-                TextFormField(
-                  controller: _granularitiesController,
-                  decoration: const InputDecoration(
-                    labelText: 'Granularidades',
-                    helperText: 'Valores separados por virgula.',
-                  ),
-                  validator: validQueryDefinitionGranularities,
-                ),
-                const SizedBox(height: DelfosSpacing.sm),
-                TextFormField(
-                  controller: _tagsController,
-                  decoration: const InputDecoration(
-                    labelText: 'Tags',
-                    helperText: 'Chaves estaveis separadas por virgula.',
-                  ),
-                  validator: validQueryDefinitionTags,
+                const SizedBox(height: DelfosSpacing.md),
+                _QueryDefinitionFormBlock(
+                  title: 'Contrato declarativo',
+                  description:
+                      'Somente enums e campos previstos pela API foundation.',
+                  children: [
+                    Wrap(
+                      spacing: DelfosSpacing.md,
+                      runSpacing: DelfosSpacing.sm,
+                      children: [
+                        SizedBox(
+                          width: 220,
+                          child: DropdownButtonFormField<String>(
+                            initialValue: _status,
+                            decoration:
+                                const InputDecoration(labelText: 'Status'),
+                            items: [
+                              for (final status in queryDefinitionStatuses)
+                                DropdownMenuItem(
+                                  value: status,
+                                  child: Text(status),
+                                ),
+                            ],
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(() => _status = value);
+                              }
+                            },
+                          ),
+                        ),
+                        SizedBox(
+                          width: 220,
+                          child: DropdownButtonFormField<String>(
+                            initialValue: _type,
+                            decoration:
+                                const InputDecoration(labelText: 'Tipo'),
+                            items: [
+                              for (final type in queryDefinitionTypes)
+                                DropdownMenuItem(
+                                  value: type,
+                                  child: Text(type),
+                                ),
+                            ],
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(() => _type = value);
+                              }
+                            },
+                          ),
+                        ),
+                        SizedBox(
+                          width: 220,
+                          child: TextFormField(
+                            controller: _defaultLimitController,
+                            decoration: const InputDecoration(
+                              labelText: 'Limite padrao',
+                              helperText: 'Opcional, 1 a 1000.',
+                            ),
+                            keyboardType: TextInputType.number,
+                            validator: validQueryDefinitionDefaultLimit,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: DelfosSpacing.sm),
+                    TextFormField(
+                      controller: _timeFieldController,
+                      decoration: const InputDecoration(
+                        labelText: 'Campo temporal opcional',
+                        helperText:
+                            'Nome logico do campo; nao executa consulta real.',
+                      ),
+                      validator: optionalQueryDefinitionSafeText,
+                    ),
+                    const SizedBox(height: DelfosSpacing.sm),
+                    TextFormField(
+                      controller: _granularitiesController,
+                      decoration: const InputDecoration(
+                        labelText: 'Granularidades',
+                        helperText: 'Valores separados por virgula.',
+                      ),
+                      validator: validQueryDefinitionGranularities,
+                    ),
+                    const SizedBox(height: DelfosSpacing.sm),
+                    TextFormField(
+                      controller: _tagsController,
+                      decoration: const InputDecoration(
+                        labelText: 'Tags',
+                        helperText:
+                            'Chaves estaveis separadas por virgula; tags sensiveis sao omitidas.',
+                      ),
+                      validator: validQueryDefinitionTags,
+                    ),
+                  ],
                 ),
                 const SizedBox(height: DelfosSpacing.md),
-                _JsonField(
-                  controller: _metricsController,
-                  label: 'Metricas declarativas JSON',
-                  helper:
-                      'Array de objetos: key, label, field, aggregation, format.',
-                  validator: validQueryDefinitionJsonArray,
+                _QueryDefinitionFormBlock(
+                  title: 'Campos e filtros',
+                  description:
+                      'JSON declarativo para execucao futura. Nao informe dados reais ou segredos.',
+                  children: [
+                    _JsonField(
+                      controller: _metricsController,
+                      label: 'Metricas declarativas JSON',
+                      helper:
+                          'Array de objetos: key, label, field, aggregation, format.',
+                      validator: validQueryDefinitionJsonArray,
+                    ),
+                    _JsonField(
+                      controller: _dimensionsController,
+                      label: 'Dimensoes declarativas JSON',
+                      helper: 'Array de objetos: key, label, field, type.',
+                      validator: validQueryDefinitionJsonArray,
+                    ),
+                    _JsonField(
+                      controller: _filtersController,
+                      label: 'Filtros declarativos JSON',
+                      helper: 'Array de objetos: key, label, field, operator.',
+                      validator: validQueryDefinitionJsonArray,
+                    ),
+                    _JsonField(
+                      controller: _sortsController,
+                      label: 'Ordenacao declarativa JSON',
+                      helper: 'Array de objetos: field, direction.',
+                      validator: validQueryDefinitionJsonArray,
+                    ),
+                  ],
                 ),
-                _JsonField(
-                  controller: _dimensionsController,
-                  label: 'Dimensoes declarativas JSON',
-                  helper: 'Array de objetos: key, label, field, type.',
-                  validator: validQueryDefinitionJsonArray,
-                ),
-                _JsonField(
-                  controller: _filtersController,
-                  label: 'Filtros declarativos JSON',
-                  helper: 'Array de objetos: key, label, field, operator.',
-                  validator: validQueryDefinitionJsonArray,
-                ),
-                _JsonField(
-                  controller: _sortsController,
-                  label: 'Ordenacao declarativa JSON',
-                  helper: 'Array de objetos: field, direction.',
-                  validator: validQueryDefinitionJsonArray,
-                ),
-                _JsonField(
-                  controller: _metadataController,
-                  label: 'Metadata segura JSON',
-                  helper:
-                      'Objeto declarativo. Chaves sensiveis serao omitidas.',
-                  validator: validQueryDefinitionJsonObject,
-                ),
-                _JsonField(
-                  controller: _settingsController,
-                  label: 'Settings seguros JSON',
-                  helper: 'Objeto declarativo. Nao informe segredo.',
-                  validator: validQueryDefinitionJsonObject,
+                const SizedBox(height: DelfosSpacing.md),
+                _QueryDefinitionFormBlock(
+                  title: 'JSON seguro',
+                  description:
+                      'Metadata e settings sao sanitizados antes de persistir.',
+                  children: [
+                    _JsonField(
+                      controller: _metadataController,
+                      label: 'Metadata segura JSON',
+                      helper:
+                          'Objeto declarativo. Chaves sensiveis serao omitidas.',
+                      validator: validQueryDefinitionJsonObject,
+                    ),
+                    _JsonField(
+                      controller: _settingsController,
+                      label: 'Settings seguros JSON',
+                      helper: 'Objeto declarativo. Nao informe segredo.',
+                      validator: validQueryDefinitionJsonObject,
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -352,10 +395,49 @@ class _QueryDefinitionFormDialogState
         timeField: nullIfEmptyQueryDefinitionText(_timeFieldController.text),
         allowedGranularities:
             queryDefinitionCsvValues(_granularitiesController.text),
-        tags: queryDefinitionCsvValues(_tagsController.text),
+        tags: safeQueryDefinitionTags(
+          queryDefinitionCsvValues(_tagsController.text),
+        ),
         metadata: parseQueryDefinitionJsonObject(_metadataController.text),
         settings: parseQueryDefinitionJsonObject(_settingsController.text),
       ),
+    );
+  }
+}
+
+class _QueryDefinitionFormBlock extends StatelessWidget {
+  const _QueryDefinitionFormBlock({
+    required this.title,
+    required this.description,
+    required this.children,
+  });
+
+  final String title;
+  final String description;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight: DelfosTypography.titleWeight,
+              ),
+        ),
+        const SizedBox(height: DelfosSpacing.xs),
+        Text(
+          description,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+        ),
+        const SizedBox(height: DelfosSpacing.sm),
+        ...children,
+      ],
     );
   }
 }

@@ -97,6 +97,7 @@ void main() {
     expect(repository.updatedUpdate!.name, 'Query atualizada');
     expect(repository.updatedUpdate!.metadata, {'domain': 'sales'});
     expect(repository.updatedUpdate!.settings, {'pageSize': 50});
+    expect(repository.updatedUpdate!.tags, ['sales']);
   });
 
   testWidgets('shows neutral state when dataset cannot be resolved in form',

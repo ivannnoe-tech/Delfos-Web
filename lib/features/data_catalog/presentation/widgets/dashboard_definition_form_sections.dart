@@ -79,6 +79,8 @@ class DashboardSectionsEditor extends StatelessWidget {
   Widget build(BuildContext context) {
     return DashboardDefinitionFormBlock(
       title: 'Secoes',
+      description:
+          'Agrupamentos declarativos para organizar widgets no preview demo e no runtime futuro.',
       trailing: DelfosButton(
         label: 'Adicionar secao',
         icon: Icons.add,
@@ -129,7 +131,10 @@ class DashboardSectionEditor extends StatelessWidget {
             width: 190,
             child: TextFormField(
               controller: state.keyController,
-              decoration: const InputDecoration(labelText: 'Key'),
+              decoration: const InputDecoration(
+                labelText: 'Key',
+                helperText: 'Chave estavel da secao.',
+              ),
               validator: validDashboardDefinitionStableKey,
             ),
           ),
@@ -145,7 +150,10 @@ class DashboardSectionEditor extends StatelessWidget {
             width: 120,
             child: TextFormField(
               controller: state.orderController,
-              decoration: const InputDecoration(labelText: 'Ordem'),
+              decoration: const InputDecoration(
+                labelText: 'Ordem',
+                helperText: 'Ordenacao declarativa.',
+              ),
               keyboardType: TextInputType.number,
               validator: validDashboardDefinitionOrder,
             ),

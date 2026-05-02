@@ -1,8 +1,8 @@
 # Web Foundation Checkpoint
 
 > Checkpoint curto do estado atual do `delfos-web` apos as melhorias de
-> catalogos, vinculos declarativos, readiness foundation, previews demo,
-> responsividade e Design System Foundation.
+> catalogos, vinculos declarativos, readiness foundation, builders
+> declarativos, previews demo, responsividade e Design System Foundation.
 
 ## 1. Visao geral
 
@@ -63,6 +63,9 @@ Wasm permanece futuro/experimental.
 - `/catalog/dashboard-definitions`.
 - Query Preview Demo dentro do detalhe de query-definition.
 - Dashboard Preview Demo full-page.
+- Query Definition Builder Foundation.
+- Dashboard Builder Foundation.
+- Widget Builder Foundation dentro de dashboard definitions.
 
 ## 4. Catalogos
 
@@ -185,9 +188,10 @@ contrato de query definitions: `datasetId`, `queryKey`, `name`, `description`,
 `timeField`, `allowedGranularities`, `tags`, `metadata` e `settings`. O `POST`
 inclui `tenantId`; o `PATCH` usa `tenantId` apenas na query string, conforme o
 contrato. O formulario mostra readiness do dataset selecionado por
-`datasetKey`, omite chaves/valores sensiveis e deixa claro que a query segue
-declarativa, sem SQL builder avancado, execucao real, discovery real, sync ou
-ingestao.
+`datasetKey`, agrupa campos por identidade, contrato declarativo, campos/filtros
+e JSON seguro, omite tags/chaves/valores sensiveis e deixa claro que a query
+segue declarativa, sem SQL builder avancado, execucao real, discovery real,
+sync ou ingestao.
 
 ### Dashboard Definitions
 
@@ -211,8 +215,30 @@ Query Definition para exibir dataset e field mappings. A tela mostra:
 
 Se um widget nao trouxer `queryDefinitionId`, a UI mostra estado neutro e nao
 infere relacao por nome, tipo ou metadata. O dashboard continua declarativo:
-runtime real, widget builder, dashboard builder e execucao real ficam para fase
-futura.
+runtime real e execucao real ficam para fase futura.
+
+A tela tambem oferece um Dashboard Builder Foundation para roles `owner`,
+`admin` e `operator`. O formulario usa somente os campos reais do contrato:
+`dashboardKey`, `name`, `description`, `status`, `visibility`, `layout`,
+`sections`, `widgets`, `filters`, `tags`, `metadata` e `settings`. Sections e
+widgets sao editados de forma simples, sem drag-and-drop avancado, e o layout
+continua apenas declarativo.
+
+O Widget Builder Foundation vive dentro do formulario de Dashboard Definition.
+Ele permite presets seguros para KPI, Chart, Table, Ranking e Text/Info, sempre
+serializando para campos reais de widget (`type`, `queryDefinitionId`,
+`sectionKey`, `order`, `size`, `position`, `visualization` e `options`).
+Ranking nao existe como `widgets.type` no contrato atual; por isso e persistido
+como preset seguro sobre `type=chart`, `visualization.chartType=bar` e
+`options.foundationPreset=ranking`. O preview local do widget e apenas visual e
+declarativo: nao executa query real, nao representa dados reais e nao substitui
+o Dashboard Preview Demo.
+
+Os builders de query, dashboard e widget passaram por hardening de UX: dialogs
+com largura responsiva, campos agrupados por contexto, mensagens de escopo
+padronizadas, JSON livre sanitizado e tags sensiveis omitidas no payload final.
+Roles `viewer` continuam sem acoes de mutacao, mas podem visualizar detalhes,
+readiness e previews demo.
 
 ## 5. Preview Demo
 
@@ -289,20 +315,18 @@ Limitacoes conhecidas:
 
 - UI premium final ainda futura.
 - Login/JWT/OAuth nao implementados.
-- Dashboard builder nao implementado.
-- Query builder nao implementado.
-- Criacao de dashboard pela UI nao implementada.
 - Conectores reais nao implementados.
 - Execucao real nao implementada.
-- Query builder nao implementado.
-- Dashboard/widget builder nao implementado.
+- Builders atuais sao foundation/declarativos, nao builders premium.
+- Dashboard runtime final nao implementado.
+- Report Builder nao implementado.
 - Local agent nao implementado.
 - Wasm experimental/futuro.
 - i18n completo futuro.
 
 ## 9. Fora de escopo salvo tarefa explicita
 
-- Nao criar dashboard builder.
+- Nao transformar builders foundation em runtime real ou builder premium sem tarefa explicita.
 - Nao criar query builder real ou editor SQL avancado.
 - Nao criar conector.
 - Nao criar execucao real.
@@ -317,8 +341,8 @@ Opcoes futuras, sem decisao de implementacao neste checkpoint:
 
 - Credentials UI foundation v2 com vinculos operacionais quando auth final e
   permissoes completas existirem.
-- Dashboard Builder minimo.
-- Widget Builder.
+- Dashboard Builder premium ou runtime real.
+- Report Builder.
 - Login/Auth real.
 - UI premium baseada nos mockups.
 - Responsividade mobile avancada.

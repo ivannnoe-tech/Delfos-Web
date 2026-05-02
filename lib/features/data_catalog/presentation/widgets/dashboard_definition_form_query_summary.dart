@@ -41,7 +41,7 @@ class DashboardDefinitionQuerySelector extends StatelessWidget {
           DropdownMenuItem(
             value: selected,
             child: Text(
-              'Query nao resolvida: $selected',
+              'Query nao resolvida: ${sanitizeDeclarativeText(selected)}',
               overflow: TextOverflow.ellipsis,
             ),
           ),

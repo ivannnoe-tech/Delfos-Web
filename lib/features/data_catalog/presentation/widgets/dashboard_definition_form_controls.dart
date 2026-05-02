@@ -6,11 +6,13 @@ class DashboardDefinitionFormBlock extends StatelessWidget {
   const DashboardDefinitionFormBlock({
     required this.title,
     required this.children,
+    this.description,
     this.trailing,
     super.key,
   });
 
   final String title;
+  final String? description;
   final Widget? trailing;
   final List<Widget> children;
 
@@ -32,6 +34,15 @@ class DashboardDefinitionFormBlock extends StatelessWidget {
             if (trailing != null) trailing!,
           ],
         ),
+        if (description != null) ...[
+          const SizedBox(height: DelfosSpacing.xs),
+          Text(
+            description!,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+          ),
+        ],
         const SizedBox(height: DelfosSpacing.sm),
         ...children,
       ],
@@ -77,7 +88,10 @@ class DashboardDefinitionEditorCard extends StatelessWidget {
               IconButton(
                 tooltip: 'Remover',
                 onPressed: onRemove,
-                icon: const Icon(Icons.delete_outline),
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: colors.error,
+                ),
               ),
             ],
           ),
