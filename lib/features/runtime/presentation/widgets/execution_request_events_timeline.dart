@@ -11,6 +11,7 @@ import '../../data/repositories/execution_requests_repository.dart';
 import '../../domain/execution_request.dart';
 import '../../domain/execution_request_event.dart';
 import 'execution_request_event_dialog.dart';
+import 'execution_request_status_badges.dart';
 
 class ExecutionRequestEventsTimeline extends ConsumerStatefulWidget {
   const ExecutionRequestEventsTimeline({
@@ -66,7 +67,7 @@ class _ExecutionRequestEventsTimelineState
         ),
         const SizedBox(height: DelfosSpacing.sm),
         Text(
-          'Nenhum conector sera chamado. Nenhuma query sera executada.',
+          'Nenhum conector será chamado. Nenhuma query será executada. Nenhum PDF/Excel/CSV será gerado.',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -263,16 +264,24 @@ class _TimelineItem extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         CatalogBadge(
-                          label: event.eventType,
+                          label: _safeDisplay(event.eventType),
                           tone: _eventTone(event.eventType),
                           compact: true,
                         ),
+                        if (event.reason == 'dry_run_readiness_checked')
+                          const CatalogBadge(
+                            label: 'dry_run',
+                            tone: CatalogBadgeTone.info,
+                            compact: true,
+                          ),
                         if (event.previousStatus != null ||
                             event.nextStatus != null)
                           CatalogBadge(
                             label:
-                                '${event.previousStatus ?? '-'} -> ${event.nextStatus ?? '-'}',
-                            tone: _statusTone(event.nextStatus),
+                                '${_safeOptionalDisplay(event.previousStatus) ?? '-'} -> ${_safeOptionalDisplay(event.nextStatus) ?? '-'}',
+                            tone: executionRequestStatusTone(
+                              event.nextStatus ?? '',
+                            ),
                             compact: true,
                           ),
                       ],
@@ -284,20 +293,28 @@ class _TimelineItem extends StatelessWidget {
                     ),
                     CatalogDetailRow(
                       label: 'Actor',
-                      value: event.actorId,
+                      value: _safeOptionalDisplay(event.actorId),
                       monospace: true,
                     ),
                     CatalogDetailRow(
                       label: 'Role',
-                      value: event.actorRole,
+                      value: _safeOptionalDisplay(event.actorRole),
+                    ),
+                    CatalogDetailRow(
+                      label: 'Status anterior',
+                      value: _safeOptionalDisplay(event.previousStatus),
+                    ),
+                    CatalogDetailRow(
+                      label: 'Novo status',
+                      value: _safeOptionalDisplay(event.nextStatus),
                     ),
                     CatalogDetailRow(
                       label: 'Message',
-                      value: event.message,
+                      value: _safeOptionalDisplay(event.message),
                     ),
                     CatalogDetailRow(
                       label: 'Reason',
-                      value: event.reason,
+                      value: _safeOptionalDisplay(event.reason),
                     ),
                     const SizedBox(height: DelfosSpacing.xs),
                     CatalogDetailLabel(label: 'Metadata sanitizada'),
@@ -336,16 +353,6 @@ CatalogBadgeTone _eventTone(String eventType) {
   };
 }
 
-CatalogBadgeTone _statusTone(String? status) {
-  return switch (status) {
-    'accepted' || 'completed_demo' => CatalogBadgeTone.success,
-    'queued' => CatalogBadgeTone.info,
-    'blocked' || 'not_supported' => CatalogBadgeTone.warning,
-    'failed' => CatalogBadgeTone.danger,
-    _ => CatalogBadgeTone.neutral,
-  };
-}
-
 Color _eventColor(BuildContext context, String eventType) {
   final colors = Theme.of(context).colorScheme;
   return switch (_eventTone(eventType)) {
@@ -355,4 +362,17 @@ Color _eventColor(BuildContext context, String eventType) {
     CatalogBadgeTone.info => colors.primary,
     _ => colors.outline,
   };
+}
+
+String _safeDisplay(String value) {
+  final sanitized = sanitizeDeclarativeText(value);
+  return sanitized == sensitiveValuePlaceholder ? '-' : sanitized;
+}
+
+String? _safeOptionalDisplay(String? value) {
+  final normalized = value?.trim();
+  if (normalized == null || normalized.isEmpty) {
+    return null;
+  }
+  return _safeDisplay(normalized);
 }

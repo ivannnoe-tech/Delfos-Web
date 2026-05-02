@@ -107,8 +107,8 @@ void main() {
     expect(find.text('Timeline foundation'), findsWidgets);
     expect(find.text('Evento administrativo'), findsWidgets);
     expect(find.text('Nao executa runtime real'), findsWidgets);
-    expect(find.textContaining('Nenhum conector sera chamado'), findsWidgets);
-    expect(find.textContaining('Nenhuma query sera executada'), findsWidgets);
+    expect(find.textContaining('Nenhum conector será chamado'), findsWidgets);
+    expect(find.textContaining('Nenhuma query será executada'), findsWidgets);
     expect(find.text('accepted'), findsWidgets);
     expect(find.textContaining('Runtime real será fase futura'), findsWidgets);
     expect(find.textContaining('Nenhuma query será executada'), findsWidgets);

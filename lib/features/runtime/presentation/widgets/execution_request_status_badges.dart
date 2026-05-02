@@ -13,7 +13,7 @@ List<CatalogBadge> executionRequestBadges(ExecutionRequest request) {
     ),
     CatalogBadge(
       label: request.mode,
-      tone: typeTone(request.mode),
+      tone: executionRequestModeTone(request.mode),
     ),
   ];
 }
@@ -42,5 +42,14 @@ CatalogBadgeTone executionRequestStatusTone(String status) {
     'blocked' || 'not_supported' => CatalogBadgeTone.warning,
     'failed' => CatalogBadgeTone.danger,
     _ => CatalogBadgeTone.neutral,
+  };
+}
+
+CatalogBadgeTone executionRequestModeTone(String mode) {
+  return switch (mode) {
+    'dry_run' => CatalogBadgeTone.info,
+    'future_runtime' => CatalogBadgeTone.primary,
+    'demo' => CatalogBadgeTone.neutral,
+    _ => typeTone(mode),
   };
 }
