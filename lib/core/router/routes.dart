@@ -31,6 +31,10 @@ class AppRoutes {
     name: 'report-definitions',
     path: '/catalog/report-definitions',
   );
+  static const executionRequests = AppRoute(
+    name: 'runtime-execution-requests',
+    path: '/runtime/execution-requests',
+  );
   static const dashboardDefinitionPreview = AppRoute(
     name: 'dashboard-definition-preview',
     path: '/catalog/dashboard-definitions/:dashboardDefinitionId/preview',

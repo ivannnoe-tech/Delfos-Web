@@ -118,6 +118,12 @@ class DelfosSidebar extends StatelessWidget {
                     path: AppRoutes.reportDefinitions.path,
                     collapsed: collapsed,
                   ),
+                  _SidebarItem(
+                    icon: Icons.playlist_add_check_circle_outlined,
+                    label: 'Execuções',
+                    path: AppRoutes.executionRequests.path,
+                    collapsed: collapsed,
+                  ),
                 ],
               ),
             ),

@@ -9,6 +9,10 @@ void main() {
     expect(AppRoutes.reportDefinitions.path, '/catalog/report-definitions');
   });
 
+  test('exposes execution requests route contract', () {
+    expect(AppRoutes.executionRequests.path, '/runtime/execution-requests');
+  });
+
   testWidgets('renders the initial technical shell', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1280, 900);
@@ -24,6 +28,7 @@ void main() {
 
     expect(find.text('Base técnica'), findsOneWidget);
     expect(find.text('Ver status da API'), findsOneWidget);
+    expect(find.text('Execuções'), findsOneWidget);
     expect(find.text('Relatórios'), findsOneWidget);
   });
 }

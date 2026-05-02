@@ -45,6 +45,12 @@ class DataCatalogConfig {
         (role == 'owner' || role == 'admin' || role == 'operator');
   }
 
+  bool get canCreateExecutionRequests {
+    final role = actorRole.trim().toLowerCase();
+    return canReadCatalog &&
+        (role == 'owner' || role == 'admin' || role == 'operator');
+  }
+
   String get queryDefinitionMutationMessage {
     if (canMutateQueryDefinitions) {
       return 'Criação, edição e arquivamento usam contratos administrativos declarativos.';
@@ -67,6 +73,14 @@ class DataCatalogConfig {
     }
 
     return 'Criação, edição e arquivamento exigem DELFOS_ACTOR_ROLE=owner, admin ou operator.';
+  }
+
+  String get executionRequestMutationMessage {
+    if (canCreateExecutionRequests) {
+      return 'Solicitações declarativas registram contratos administrativos para runtime futuro.';
+    }
+
+    return 'Criar solicitação exige DELFOS_ACTOR_ROLE=owner, admin ou operator.';
   }
 
   String get missingMessage {

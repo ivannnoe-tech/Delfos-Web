@@ -1,0 +1,50 @@
+import '../../../../core/network/api_client.dart';
+import '../../../data_catalog/data/dto/list_response_dto.dart';
+import '../dto/execution_request_dto.dart';
+
+class ExecutionRequestsClient {
+  const ExecutionRequestsClient(this._apiClient);
+
+  final ApiClient _apiClient;
+
+  Future<ListResponseDto<ExecutionRequestDto>> fetchExecutionRequests({
+    required String tenantId,
+  }) async {
+    final response = await _apiClient.get(
+      '/api/v1/runtime/execution-requests',
+      queryParameters: {'tenantId': tenantId},
+    );
+
+    return ListResponseDto.fromJson(
+      response.data,
+      ExecutionRequestDto.fromJson,
+    );
+  }
+
+  Future<ExecutionRequestDto> fetchExecutionRequestById({
+    required String tenantId,
+    required String executionRequestId,
+  }) async {
+    final response = await _apiClient.get(
+      '/api/v1/runtime/execution-requests/$executionRequestId',
+      queryParameters: {'tenantId': tenantId},
+    );
+
+    return ExecutionRequestDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<ExecutionRequestDto> createExecutionRequest({
+    required Map<String, Object?> data,
+  }) async {
+    final response = await _apiClient.post(
+      '/api/v1/runtime/execution-requests',
+      data: data,
+    );
+
+    return ExecutionRequestDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+}

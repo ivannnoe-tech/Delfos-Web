@@ -1,0 +1,112 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_error.dart';
+import '../../../../core/security/sensitive_values.dart';
+import '../../domain/execution_request.dart';
+import '../clients/execution_requests_client.dart';
+import '../mappers/execution_request_mappers.dart';
+
+final executionRequestsClientProvider =
+    Provider<ExecutionRequestsClient>((ref) {
+  return ExecutionRequestsClient(ref.watch(apiClientProvider));
+});
+
+final executionRequestsRepositoryProvider =
+    Provider<ExecutionRequestsRepository>((ref) {
+  return ExecutionRequestsRepository(
+    ref.watch(executionRequestsClientProvider),
+  );
+});
+
+class ExecutionRequestsRepository {
+  const ExecutionRequestsRepository(this._client);
+
+  final ExecutionRequestsClient _client;
+
+  Future<List<ExecutionRequest>> fetchExecutionRequests({
+    required String tenantId,
+  }) async {
+    try {
+      final response = await _client.fetchExecutionRequests(tenantId: tenantId);
+      return response.items
+          .map((dto) => dto.toDomain())
+          .toList(growable: false);
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
+  Future<ExecutionRequest> fetchExecutionRequestById({
+    required String tenantId,
+    required String executionRequestId,
+  }) async {
+    try {
+      final dto = await _client.fetchExecutionRequestById(
+        tenantId: tenantId,
+        executionRequestId: executionRequestId,
+      );
+      return dto.toDomain();
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
+  Future<ExecutionRequest> createExecutionRequest(
+    ExecutionRequestDraft draft,
+  ) async {
+    try {
+      final dto = await _client.createExecutionRequest(
+        data: _executionRequestDraftPayload(draft),
+      );
+      return dto.toDomain();
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+}
+
+Map<String, Object?> _executionRequestDraftPayload(
+  ExecutionRequestDraft draft,
+) {
+  return _withoutEmptyValues({
+    'tenantId': draft.tenantId.trim(),
+    'kind': draft.kind.trim(),
+    'mode': draft.mode.trim(),
+    'queryDefinitionId': _safeOptionalText(draft.queryDefinitionId),
+    'dashboardDefinitionId': _safeOptionalText(draft.dashboardDefinitionId),
+    'reportDefinitionId': _safeOptionalText(draft.reportDefinitionId),
+    'metadata': sanitizeDeclarativeMetadata(draft.metadata),
+  });
+}
+
+Map<String, Object?> _withoutEmptyValues(Map<String, Object?> values) {
+  final result = <String, Object?>{};
+  for (final entry in values.entries) {
+    final value = entry.value;
+    if (value == null) {
+      continue;
+    }
+    if (value is String && value.trim().isEmpty) {
+      continue;
+    }
+    if (value is Iterable && value.isEmpty) {
+      continue;
+    }
+    if (value is Map && value.isEmpty) {
+      continue;
+    }
+    result[entry.key] = value;
+  }
+  return result;
+}
+
+String? _safeOptionalText(String? value) {
+  final normalized = value?.trim();
+  if (normalized == null || normalized.isEmpty) {
+    return null;
+  }
+
+  final sanitized = sanitizeDeclarativeText(normalized);
+  return sanitized == sensitiveValuePlaceholder ? null : sanitized;
+}

@@ -18,7 +18,7 @@ O ciclo declarativo revisado neste checkpoint segue a navegação demonstrável 
 MVP:
 
 ```text
-Fontes -> Credenciais -> De-Para -> Datasets -> Queries -> Dashboards -> Relatórios
+Fontes -> Credenciais -> De-Para -> Datasets -> Queries -> Dashboards -> Relatórios -> Execuções
 ```
 
 O vínculo técnico entre entidades continua:
@@ -44,7 +44,7 @@ O shell e as telas principais foram revisados para manter a mesma linguagem de
 foundation administrativa:
 
 - sidebar em ordem de demo: Fontes, Credenciais, De-Para, Datasets, Queries,
-  Dashboards e Relatórios;
+  Dashboards, Relatórios e Execuções;
 - labels visuais principais em PT-BR, com acentos quando aplicável;
 - ações de mutação ocultas para `viewer`;
 - `owner`, `admin` e `operator` mantêm as ações permitidas por cada contrato
@@ -88,6 +88,7 @@ Wasm permanece futuro/experimental.
 - `/catalog/query-definitions`.
 - `/catalog/dashboard-definitions`.
 - `/catalog/report-definitions`.
+- `/runtime/execution-requests`.
 - Query Preview Demo dentro do detalhe de query-definition.
 - Dashboard Preview Demo full-page.
 - Query Definition Builder Foundation.
@@ -295,6 +296,34 @@ runtime real e nao agenda/envia relatorio. Tags, metadata, settings,
 exportOptions, filters, parameters e blocks/options sao sanitizados para omitir
 campos com nomes sensiveis antes de renderizar ou persistir.
 
+### Runtime / Execution Requests
+
+Lista solicitacoes declarativas de execucao futura em
+`/runtime/execution-requests`, consumindo os endpoints reais da Runtime &
+Connectors Contracts Foundation:
+
+- `GET /api/v1/runtime/execution-requests?tenantId=...`;
+- `GET /api/v1/runtime/execution-requests/:id?tenantId=...`;
+- `POST /api/v1/runtime/execution-requests`.
+
+A tela mostra `requestKey`, `kind`, `status`, `mode`, `reason`, mensagem
+segura, ator/role, timestamps, referencias (`queryDefinitionId`,
+`dashboardDefinitionId`, `reportDefinitionId`, `connectionId`, `datasetId`) e
+metadata sanitizada. Filtros locais por `kind`, `status` e `mode` e busca por
+`requestKey`/referencia ficam disponiveis no monitor.
+
+A criacao fica visivel somente para `owner`, `admin` e `operator`. `viewer`
+continua sem acao de criacao. O formulario cria apenas uma solicitacao
+foundation para `query`, `dashboard` ou `report`, exigindo a referencia
+obrigatoria conforme o `kind`, enviando `tenantId`, `kind`, `mode`, a
+referencia selecionada e `metadata` sanitizada.
+
+Esta tela nao executa runtime real, nao chama conector real, nao executa query
+real, nao cria fila/worker/cache/scheduler, nao faz sync/ingestao, nao chama
+local agent, nao testa conexao real, nao descriptografa credenciais, nao gera
+PDF/Excel/CSV e nao envia e-mail. Ela apenas registra e monitora contratos
+administrativos para uma fase futura.
+
 ## 5. Preview Demo
 
 Todo preview atual e demo.
@@ -372,6 +401,7 @@ Limitacoes conhecidas:
 - Login/JWT/OAuth nao implementados.
 - Conectores reais nao implementados.
 - Execucao real nao implementada.
+- Runtime Monitor atual registra apenas execution requests foundation.
 - Builders atuais sao foundation/declarativos, nao builders premium.
 - Dashboard runtime final nao implementado.
 - Report runtime/export real nao implementado.
