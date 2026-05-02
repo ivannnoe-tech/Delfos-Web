@@ -178,7 +178,7 @@ class _DatasetsPageState extends ConsumerState<DatasetsPage> {
                     value: dataset.timeField ?? '-',
                   ),
                 ],
-                tags: dataset.tags,
+                tags: safeCatalogTags(dataset.tags),
               ),
           ],
         ),

@@ -1,7 +1,8 @@
 # Web Foundation Checkpoint
 
 > Checkpoint curto do estado atual do `delfos-web` apos as melhorias de
-> catalogos, previews demo, responsividade e Design System Foundation.
+> catalogos, vinculos declarativos, readiness foundation, previews demo,
+> responsividade e Design System Foundation.
 
 ## 1. Visao geral
 
@@ -12,6 +13,22 @@ uma foundation administrativa/funcional para consumir catalogos declarativos do
 O estado atual e intencionalmente foundation: util, navegavel e validado, mas
 ainda nao e a UI premium final do produto. Referencias HTML/mockups devem ser
 tratadas como direcao visual futura, nao como fonte para copia literal.
+
+O ciclo declarativo revisado neste checkpoint e:
+
+```text
+connection
+  -> credentialRef / hasCredentialReference
+  -> dataset
+      -> field-mappings por datasetKey
+      -> query-definition por datasetId
+          -> dashboard-definition/widgets por queryDefinitionId
+              -> preview demo
+```
+
+Esse ciclo e apenas foundation/declarativo. Ele nao executa query real, nao
+testa conexao real, nao faz discovery real, nao faz sync/ingestao e nao usa
+conector real ou local agent.
 
 ## 2. Configuracao atual
 
@@ -140,14 +157,51 @@ apenas uma associacao declarativa entre campo de origem e campo logico Delfos.
 ### Query Definitions
 
 Lista query definitions declarativas, com busca, filtros, cards, contadores,
-detalhe e acesso ao Query Preview Demo. Datasets e query definitions ainda
-podem usar detalhe lateral/inline conforme o layout atual.
+detalhe e acesso ao Query Preview Demo.
+
+O detalhe mostra o bloco `Dataset`, resolvendo o dataset relacionado por
+`datasetId` quando o contrato permite. A partir do dataset resolvido, o web
+carrega os field mappings por `datasetKey`, reaproveitando o mesmo provider do
+detalhe de Dataset. A tela mostra:
+
+- dataset relacionado;
+- status/type/timestamps/IDs seguros do dataset;
+- mapeamentos encontrados;
+- mapeamentos incompletos quando inferivel por status diferente de `active`;
+- avisos de `Query declarativa`, `Preview demonstrativo`, `Execucao real futura`
+  e ausencia de validacao contra fonte real.
+
+Se a query definition nao trouxer relacao clara com dataset, a UI mostra estado
+neutro e nao infere relacao por nome, tag ou metadata.
+
+O CTA `Abrir De-Para` navega para
+`/catalog/field-mappings?datasetKey=...` quando o `datasetKey` esta disponivel.
+O preview continua demonstrativo e nao executa query real.
 
 ### Dashboard Definitions
 
-Lista dashboard definitions declarativas. A tela nao usa painel lateral de
-detalhe; a lista aproveita melhor a largura em desktop com grid responsivo.
-A seta do card abre o Dashboard Preview Demo em tela cheia.
+Lista dashboard definitions declarativas, com busca, filtros, cards,
+contadores, painel de detalhe responsivo e acesso ao Dashboard Preview Demo.
+A seta do card continua abrindo o preview demo em tela cheia.
+
+O detalhe mostra o bloco `Queries / Prontidao`, usando apenas
+`widgets[].queryDefinitionId` como relacao entre widget/dashboard e
+query-definition. Para cada query resolvida, o web reaproveita a prontidao de
+Query Definition para exibir dataset e field mappings. A tela mostra:
+
+- widgets/secoes declarados;
+- widgets com `queryDefinitionId`;
+- queries resolvidas;
+- queries com dataset resolvido;
+- datasets com mapeamentos;
+- mapeamentos incompletos quando inferivel;
+- CTAs para preview demo, Query Definitions, Datasets e De-Para filtrado por
+  `datasetKey` quando disponivel.
+
+Se um widget nao trouxer `queryDefinitionId`, a UI mostra estado neutro e nao
+infere relacao por nome, tipo ou metadata. O dashboard continua declarativo:
+runtime real, widget builder, dashboard builder e execucao real ficam para fase
+futura.
 
 ## 5. Preview Demo
 
@@ -229,6 +283,8 @@ Limitacoes conhecidas:
 - Criacao de dashboard pela UI nao implementada.
 - Conectores reais nao implementados.
 - Execucao real nao implementada.
+- Query builder nao implementado.
+- Dashboard/widget builder nao implementado.
 - Local agent nao implementado.
 - Wasm experimental/futuro.
 - i18n completo futuro.
@@ -250,8 +306,7 @@ Opcoes futuras, sem decisao de implementacao neste checkpoint:
 
 - Credentials UI foundation v2 com vinculos operacionais quando auth final e
   permissoes completas existirem.
-- Datasets v2.
-- Query Definitions v2.
+- Catalogos v2 com edicao guiada ampliada.
 - Dashboard Builder minimo.
 - Widget Builder.
 - Login/Auth real.

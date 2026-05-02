@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/error/app_error.dart';
 import '../../../../core/router/routes.dart';
+import '../../../../core/security/sensitive_values.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../application/data_catalog_providers.dart';
@@ -271,14 +272,18 @@ class _PreviewSection extends StatelessWidget {
           if (group.metadata.isNotEmpty) ...[
             const SizedBox(height: DelfosSpacing.xs),
             Theme(
-              data:
-                  Theme.of(context).copyWith(dividerColor: Colors.transparent),
+              data: Theme.of(context).copyWith(
+                dividerColor:
+                    Theme.of(context).dividerColor.withValues(alpha: 0),
+              ),
               child: ExpansionTile(
                 tilePadding: EdgeInsets.zero,
                 childrenPadding: EdgeInsets.zero,
                 title: const Text('Detalhes da seção'),
                 children: [
-                  CatalogMetadataBlock(values: group.metadata),
+                  CatalogMetadataBlock(
+                    values: sanitizeDeclarativeMetadata(group.metadata),
+                  ),
                 ],
               ),
             ),

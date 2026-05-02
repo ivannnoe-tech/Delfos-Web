@@ -171,7 +171,7 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
                     value: '${definition.filterCount}',
                   ),
                 ],
-                tags: definition.tags,
+                tags: safeCatalogTags(definition.tags),
               ),
           ],
         ),

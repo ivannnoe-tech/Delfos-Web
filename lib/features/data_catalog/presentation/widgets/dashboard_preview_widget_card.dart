@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/security/sensitive_values.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../domain/dashboard_preview_result.dart';
@@ -344,7 +345,9 @@ class _TechnicalDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      data: Theme.of(context).copyWith(
+        dividerColor: Theme.of(context).dividerColor.withValues(alpha: 0),
+      ),
       child: ExpansionTile(
         tilePadding: EdgeInsets.zero,
         childrenPadding: EdgeInsets.zero,
@@ -366,7 +369,9 @@ class _TechnicalDetails extends StatelessWidget {
             const SizedBox(height: DelfosSpacing.xs),
             const CatalogDetailLabel(label: 'Visualization'),
             const SizedBox(height: DelfosSpacing.xxs),
-            CatalogMetadataBlock(values: widget.visualization),
+            CatalogMetadataBlock(
+              values: sanitizeDeclarativeMetadata(widget.visualization),
+            ),
           ],
         ],
       ),

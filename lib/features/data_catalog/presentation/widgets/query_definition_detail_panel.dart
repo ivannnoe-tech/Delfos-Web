@@ -68,7 +68,7 @@ class _QueryDefinitionDetailPanelState
             const SizedBox(height: 8),
             const CatalogDetailLabel(label: 'Tags'),
             const SizedBox(height: 4),
-            CatalogDetailChips(values: widget.definition.tags),
+            CatalogDetailChips(values: safeCatalogTags(widget.definition.tags)),
             CatalogDetailRow(
               label: 'Criado em',
               value: widget.definition.createdAt,

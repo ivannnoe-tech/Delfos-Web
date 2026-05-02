@@ -1,3 +1,4 @@
+import '../../../core/security/sensitive_values.dart';
 import 'catalog_detail_components.dart';
 import 'catalog_models.dart';
 
@@ -47,6 +48,13 @@ bool matchesCatalogSearch({
   ].join(' ').toLowerCase();
 
   return haystack.contains(normalized);
+}
+
+List<String> safeCatalogTags(List<String> values) {
+  return values
+      .map(sanitizeDeclarativeText)
+      .where((value) => value != '-' && value != sensitiveValuePlaceholder)
+      .toList(growable: false);
 }
 
 List<CatalogFilterOption> buildFilterOptions(

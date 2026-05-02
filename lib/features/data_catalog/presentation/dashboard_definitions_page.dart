@@ -176,7 +176,7 @@ class _DashboardDefinitionsPageState
                     value: '${definition.filterCount}',
                   ),
                 ],
-                tags: definition.tags,
+                tags: safeCatalogTags(definition.tags),
               ),
           ],
         ),

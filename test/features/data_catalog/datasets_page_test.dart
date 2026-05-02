@@ -142,6 +142,73 @@ void main() {
     expect(find.text('real-secret-value'), findsNothing);
   });
 
+  testWidgets('omits sensitive dataset fields metadata and settings',
+      (tester) async {
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: [
+          dataCatalogConfigProvider.overrideWith((ref) => _readyConfig),
+          datasetsProvider.overrideWith(
+            (ref) async => const [
+              Dataset(
+                id: 'dataset-sensitive',
+                tenantId: 'tenant-1',
+                datasetKey: 'secure_dataset',
+                name: 'Dataset seguro',
+                status: 'active',
+                sourceType: 'api',
+                refreshMode: 'manual',
+                schemaMode: 'declared',
+                fieldCount: 2,
+                fields: [
+                  {
+                    'key': 'customer.password',
+                    'label': 'apiKey',
+                    'type': 'string',
+                    'required': false,
+                  },
+                  {
+                    'key': 'order.total',
+                    'label': 'Total',
+                    'type': 'number',
+                    'required': true,
+                  },
+                ],
+                primaryKeyFields: ['customer.token', 'order_id'],
+                metadata: {
+                  'apiKey': 'real-secret-value',
+                  'domain': 'sales',
+                },
+                settings: {
+                  'clientSecret': 'real-secret-value',
+                  'defaultPageSize': 50,
+                },
+                tags: ['sales', 'clientSecret'],
+              ),
+            ],
+          ),
+          datasetFieldMappingsProvider.overrideWith(
+            (ref, dataset) async => const <FieldMapping>[],
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dataset seguro'), findsWidgets);
+    expect(find.text('order.total'), findsOneWidget);
+    expect(find.text('Total'), findsOneWidget);
+    expect(find.text('order_id'), findsOneWidget);
+    expect(find.text('sales'), findsWidgets);
+    expect(find.text('domain'), findsOneWidget);
+    expect(find.text('defaultPageSize'), findsOneWidget);
+    expect(find.text('customer.password'), findsNothing);
+    expect(find.text('apiKey'), findsNothing);
+    expect(find.text('customer.token'), findsNothing);
+    expect(find.text('clientSecret'), findsNothing);
+    expect(find.text('real-secret-value'), findsNothing);
+  });
+
   testWidgets('shows sanitized mappings error with request identifiers',
       (tester) async {
     await tester.pumpWidget(

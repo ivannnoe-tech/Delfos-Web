@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/security/sensitive_values.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../domain/dataset.dart';
 import 'dataset_field_mappings_section.dart';
@@ -53,11 +54,13 @@ class DatasetDetailPanel extends StatelessWidget {
             CatalogDetailRow(label: 'Dataset key', value: dataset.datasetKey),
             const CatalogDetailLabel(label: 'Primary keys'),
             const SizedBox(height: 4),
-            CatalogDetailChips(values: dataset.primaryKeyFields),
+            CatalogDetailChips(
+              values: safeCatalogTags(dataset.primaryKeyFields),
+            ),
             const SizedBox(height: 8),
             const CatalogDetailLabel(label: 'Tags'),
             const SizedBox(height: 4),
-            CatalogDetailChips(values: dataset.tags),
+            CatalogDetailChips(values: safeCatalogTags(dataset.tags)),
           ],
         ),
         CatalogDetailSection(
@@ -70,7 +73,7 @@ class DatasetDetailPanel extends StatelessWidget {
                 CatalogTableColumn('Type'),
                 CatalogTableColumn('Required'),
               ],
-              rows: rowsFromMaps(
+              rows: _safeRowsFromMaps(
                 dataset.fields,
                 const ['key', 'label', 'type', 'required'],
               ),
@@ -88,14 +91,31 @@ class DatasetDetailPanel extends StatelessWidget {
           children: [
             const CatalogDetailLabel(label: 'Metadata'),
             const SizedBox(height: 4),
-            CatalogMetadataBlock(values: dataset.metadata),
+            CatalogMetadataBlock(
+              values: sanitizeDeclarativeMetadata(dataset.metadata),
+            ),
             const SizedBox(height: 8),
             const CatalogDetailLabel(label: 'Settings'),
             const SizedBox(height: 4),
-            CatalogMetadataBlock(values: dataset.settings),
+            CatalogMetadataBlock(
+              values: sanitizeDeclarativeMetadata(dataset.settings),
+            ),
           ],
         ),
       ],
     );
   }
+}
+
+List<List<String>> _safeRowsFromMaps(
+  List<Map<String, Object?>> items,
+  List<String> keys,
+) {
+  return [
+    for (final item in items)
+      [
+        for (final key in keys)
+          displayValue(sanitizeDeclarativeValue(item[key])),
+      ],
+  ];
 }

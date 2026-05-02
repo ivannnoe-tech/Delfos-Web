@@ -62,7 +62,7 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
             ),
             const CatalogDetailLabel(label: 'Tags'),
             const SizedBox(height: 4),
-            CatalogDetailChips(values: definition.tags),
+            CatalogDetailChips(values: safeCatalogTags(definition.tags)),
           ],
         ),
         CatalogDetailSection(
