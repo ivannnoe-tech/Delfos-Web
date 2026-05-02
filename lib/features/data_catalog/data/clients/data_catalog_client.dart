@@ -109,6 +109,45 @@ class DataCatalogClient {
     );
   }
 
+  Future<DashboardDefinitionDto> createDashboardDefinition({
+    required Map<String, Object?> data,
+  }) async {
+    final response = await _apiClient.post(
+      '/api/v1/dashboard-definitions',
+      data: data,
+    );
+
+    return DashboardDefinitionDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<DashboardDefinitionDto> updateDashboardDefinition({
+    required String tenantId,
+    required String dashboardDefinitionId,
+    required Map<String, Object?> data,
+  }) async {
+    final response = await _apiClient.patch(
+      '/api/v1/dashboard-definitions/$dashboardDefinitionId',
+      queryParameters: {'tenantId': tenantId},
+      data: data,
+    );
+
+    return DashboardDefinitionDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<void> archiveDashboardDefinition({
+    required String tenantId,
+    required String dashboardDefinitionId,
+  }) async {
+    await _apiClient.delete(
+      '/api/v1/dashboard-definitions/$dashboardDefinitionId',
+      queryParameters: {'tenantId': tenantId},
+    );
+  }
+
   Future<QueryPreviewResultDto> fetchQueryPreview({
     required String tenantId,
     required String queryDefinitionId,

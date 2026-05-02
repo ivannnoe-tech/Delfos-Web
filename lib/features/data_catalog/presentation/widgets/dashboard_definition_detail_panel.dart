@@ -1,14 +1,26 @@
 import 'package:flutter/material.dart';
 import '../../../../core/security/sensitive_values.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../domain/dashboard_definition.dart';
 import 'dashboard_definition_readiness_sections.dart';
 import 'dashboard_preview_demo_panel.dart';
 
 class DashboardDefinitionDetailPanel extends StatelessWidget {
-  const DashboardDefinitionDetailPanel({required this.definition, super.key});
+  const DashboardDefinitionDetailPanel({
+    required this.definition,
+    this.canMutate = false,
+    this.mutationMessage,
+    this.onEdit,
+    this.onArchive,
+    super.key,
+  });
 
   final DashboardDefinition definition;
+  final bool canMutate;
+  final String? mutationMessage;
+  final VoidCallback? onEdit;
+  final VoidCallback? onArchive;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +44,39 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
             DashboardPreviewDemoPanel(
               definition: definition,
             ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Acoes declarativas',
+          children: [
+            Text(
+              mutationMessage ??
+                  'Dashboard declarativo. Edicao e runtime final pertencem a fases futuras.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+            if (canMutate) ...[
+              const SizedBox(height: DelfosSpacing.sm),
+              Wrap(
+                spacing: DelfosSpacing.sm,
+                runSpacing: DelfosSpacing.xs,
+                children: [
+                  DelfosButton(
+                    label: 'Editar dashboard',
+                    icon: Icons.edit_outlined,
+                    onPressed: onEdit,
+                    variant: DelfosButtonVariant.secondary,
+                  ),
+                  DelfosButton(
+                    label: 'Arquivar dashboard',
+                    icon: Icons.archive_outlined,
+                    onPressed: onArchive,
+                    variant: DelfosButtonVariant.destructive,
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
         CatalogDetailSection(

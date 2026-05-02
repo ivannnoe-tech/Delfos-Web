@@ -2,13 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/error/app_error.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/delfos_widgets.dart';
 import '../application/data_catalog_config_provider.dart';
 import '../application/data_catalog_providers.dart';
+import '../data/repositories/data_catalog_repository.dart';
 import '../domain/dashboard_definition.dart';
+import '../domain/query_definition.dart';
 import 'widgets/dashboard_definition_detail_panel.dart';
+import 'widgets/dashboard_definition_form_dialog.dart';
+import 'widgets/dashboard_definition_form_models.dart';
 
 class DashboardDefinitionsPage extends ConsumerStatefulWidget {
   const DashboardDefinitionsPage({super.key});
@@ -57,11 +62,14 @@ class _DashboardDefinitionsPageState
           onRetry: () => ref.invalidate(dashboardDefinitionsProvider),
         ),
       ),
-      data: (items) => _buildContent(items),
+      data: (items) => _buildContent(items, config),
     );
   }
 
-  Widget _buildContent(List<DashboardDefinition> items) {
+  Widget _buildContent(
+    List<DashboardDefinition> items,
+    DataCatalogConfig config,
+  ) {
     final filtered = _filter(items);
     final implicitSelection =
         MediaQuery.sizeOf(context).width >= DelfosBreakpoints.mobile;
@@ -108,29 +116,46 @@ class _DashboardDefinitionsPageState
           tone: CatalogBadgeTone.neutral,
         ),
       ],
-      toolbar: CatalogToolbar(
-        searchController: _searchController,
-        searchHint: 'Buscar por nome, chave ou tag',
-        onSearchChanged: (_) => setState(() {}),
-        resultLabel: '${filtered.length} de ${items.length} resultados',
-        filters: [
-          CatalogFilterChips(
-            label: 'Status',
-            selectedValue: _selectedStatus,
-            options: buildFilterOptions(
-              items.map((item) => item.status),
-              allLabel: 'Todos',
+      toolbar: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (config.canMutateDashboardDefinitions) ...[
+            Align(
+              alignment: Alignment.centerRight,
+              child: DelfosButton(
+                label: 'Novo dashboard',
+                icon: Icons.add,
+                onPressed: () => _createDefinition(config),
+              ),
             ),
-            onSelected: (value) => setState(() => _selectedStatus = value),
-          ),
-          CatalogFilterChips(
-            label: 'Visibilidade',
-            selectedValue: _selectedVisibility,
-            options: buildFilterOptions(
-              items.map((item) => item.visibility),
-              allLabel: 'Todas',
-            ),
-            onSelected: (value) => setState(() => _selectedVisibility = value),
+            const SizedBox(height: DelfosSpacing.sm),
+          ],
+          CatalogToolbar(
+            searchController: _searchController,
+            searchHint: 'Buscar por nome, chave ou tag',
+            onSearchChanged: (_) => setState(() {}),
+            resultLabel: '${filtered.length} de ${items.length} resultados',
+            filters: [
+              CatalogFilterChips(
+                label: 'Status',
+                selectedValue: _selectedStatus,
+                options: buildFilterOptions(
+                  items.map((item) => item.status),
+                  allLabel: 'Todos',
+                ),
+                onSelected: (value) => setState(() => _selectedStatus = value),
+              ),
+              CatalogFilterChips(
+                label: 'Visibilidade',
+                selectedValue: _selectedVisibility,
+                options: buildFilterOptions(
+                  items.map((item) => item.visibility),
+                  allLabel: 'Todas',
+                ),
+                onSelected: (value) =>
+                    setState(() => _selectedVisibility = value),
+              ),
+            ],
           ),
         ],
       ),
@@ -182,7 +207,13 @@ class _DashboardDefinitionsPageState
         ),
         detail: selected == null
             ? null
-            : DashboardDefinitionDetailPanel(definition: selected),
+            : DashboardDefinitionDetailPanel(
+                definition: selected,
+                canMutate: config.canMutateDashboardDefinitions,
+                mutationMessage: config.dashboardDefinitionMutationMessage,
+                onEdit: () => _editDefinition(selected),
+                onArchive: () => _confirmArchive(selected),
+              ),
       ),
     );
   }
@@ -228,6 +259,178 @@ class _DashboardDefinitionsPageState
   void _openPreview(String dashboardDefinitionId) {
     context.go(
       AppRoutes.dashboardDefinitionPreviewPath(dashboardDefinitionId),
+    );
+  }
+
+  Future<void> _createDefinition(DataCatalogConfig config) async {
+    final queries = await _loadQueries();
+    if (queries == null) {
+      return;
+    }
+
+    final result = await _showForm(
+      title: 'Novo dashboard declarativo',
+      submitLabel: 'Criar dashboard',
+      queries: queries,
+    );
+    if (result == null) {
+      return;
+    }
+
+    await _runMutation(
+      () async {
+        final created = await ref
+            .read(dataCatalogRepositoryProvider)
+            .createDashboardDefinition(result.toDraft(config.tenantId));
+        if (mounted) {
+          setState(() => _selectedId = created.id);
+        }
+        _refresh();
+      },
+      fallbackMessage: 'Nao foi possivel criar a dashboard definition.',
+    );
+  }
+
+  Future<void> _editDefinition(DashboardDefinition definition) async {
+    final queries = await _loadQueries();
+    if (queries == null) {
+      return;
+    }
+
+    final result = await _showForm(
+      title: 'Editar dashboard declarativo',
+      submitLabel: 'Salvar dashboard',
+      queries: queries,
+      initialDefinition: definition,
+    );
+    if (result == null) {
+      return;
+    }
+
+    await _runMutation(
+      () async {
+        final updated = await ref
+            .read(dataCatalogRepositoryProvider)
+            .updateDashboardDefinition(
+              tenantId: definition.tenantId,
+              dashboardDefinitionId: definition.id,
+              update: result.toUpdate(),
+            );
+        if (mounted) {
+          setState(() => _selectedId = updated.id);
+        }
+        _refresh();
+      },
+      fallbackMessage: 'Nao foi possivel atualizar a dashboard definition.',
+    );
+  }
+
+  Future<void> _confirmArchive(DashboardDefinition definition) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Arquivar dashboard definition'),
+        content: const Text(
+          'A dashboard definition sera arquivada de forma declarativa. '
+          'Nenhum dashboard real sera executado e nenhum dado externo sera validado.',
+        ),
+        actions: [
+          DelfosButton(
+            label: 'Cancelar',
+            onPressed: () => Navigator.of(context).pop(false),
+            variant: DelfosButtonVariant.ghost,
+          ),
+          DelfosButton(
+            label: 'Arquivar',
+            icon: Icons.archive_outlined,
+            onPressed: () => Navigator.of(context).pop(true),
+            variant: DelfosButtonVariant.destructive,
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) {
+      return;
+    }
+
+    await _runMutation(
+      () async {
+        await ref
+            .read(dataCatalogRepositoryProvider)
+            .archiveDashboardDefinition(
+              tenantId: definition.tenantId,
+              dashboardDefinitionId: definition.id,
+            );
+        if (mounted) {
+          setState(() => _selectedId = null);
+        }
+        _refresh();
+      },
+      fallbackMessage: 'Nao foi possivel arquivar a dashboard definition.',
+    );
+  }
+
+  Future<List<QueryDefinition>?> _loadQueries() async {
+    try {
+      return await ref.read(queryDefinitionsProvider.future);
+    } catch (error) {
+      final appError = error is AppError ? error : null;
+      final message = [
+        appError?.message ?? 'Nao foi possivel carregar query definitions.',
+        if (appError?.requestId != null) 'Request ID: ${appError!.requestId}',
+        if (appError?.correlationId != null)
+          'Correlation ID: ${appError!.correlationId}',
+      ].join('\n');
+      _showSafeMessage(message);
+      return null;
+    }
+  }
+
+  Future<DashboardDefinitionFormResult?> _showForm({
+    required String title,
+    required String submitLabel,
+    required List<QueryDefinition> queries,
+    DashboardDefinition? initialDefinition,
+  }) {
+    return showDialog<DashboardDefinitionFormResult>(
+      context: context,
+      builder: (context) => DashboardDefinitionFormDialog(
+        title: title,
+        submitLabel: submitLabel,
+        queries: queries,
+        initialDefinition: initialDefinition,
+      ),
+    );
+  }
+
+  Future<void> _runMutation(
+    Future<void> Function() mutation, {
+    required String fallbackMessage,
+  }) async {
+    try {
+      await mutation();
+    } catch (error) {
+      final appError = error is AppError ? error : null;
+      final message = [
+        appError?.message ?? fallbackMessage,
+        if (appError?.requestId != null) 'Request ID: ${appError!.requestId}',
+        if (appError?.correlationId != null)
+          'Correlation ID: ${appError!.correlationId}',
+      ].join('\n');
+      _showSafeMessage(message);
+    }
+  }
+
+  void _refresh() => ref.invalidate(dashboardDefinitionsProvider);
+
+  void _showSafeMessage(String message) {
+    if (!mounted) {
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
     );
   }
 }

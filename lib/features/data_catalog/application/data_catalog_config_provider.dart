@@ -33,9 +33,23 @@ class DataCatalogConfig {
         (role == 'owner' || role == 'admin' || role == 'operator');
   }
 
+  bool get canMutateDashboardDefinitions {
+    final role = actorRole.trim().toLowerCase();
+    return canReadCatalog &&
+        (role == 'owner' || role == 'admin' || role == 'operator');
+  }
+
   String get queryDefinitionMutationMessage {
     if (canMutateQueryDefinitions) {
       return 'Criacao, edicao e arquivamento usam contratos administrativos declarativos.';
+    }
+
+    return 'Criacao, edicao e arquivamento exigem DELFOS_ACTOR_ROLE=owner, admin ou operator.';
+  }
+
+  String get dashboardDefinitionMutationMessage {
+    if (canMutateDashboardDefinitions) {
+      return 'Criacao, edicao e arquivamento usam contratos administrativos declarativos de dashboard definitions.';
     }
 
     return 'Criacao, edicao e arquivamento exigem DELFOS_ACTOR_ROLE=owner, admin ou operator.';

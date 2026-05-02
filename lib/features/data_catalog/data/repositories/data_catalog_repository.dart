@@ -137,6 +137,50 @@ class DataCatalogRepository {
     }
   }
 
+  Future<DashboardDefinition> createDashboardDefinition(
+    DashboardDefinitionDraft draft,
+  ) async {
+    try {
+      final dto = await _client.createDashboardDefinition(
+        data: _dashboardDefinitionDraftPayload(draft),
+      );
+      return dto.toDomain();
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
+  Future<DashboardDefinition> updateDashboardDefinition({
+    required String tenantId,
+    required String dashboardDefinitionId,
+    required DashboardDefinitionUpdate update,
+  }) async {
+    try {
+      final dto = await _client.updateDashboardDefinition(
+        tenantId: tenantId,
+        dashboardDefinitionId: dashboardDefinitionId,
+        data: _dashboardDefinitionUpdatePayload(update),
+      );
+      return dto.toDomain();
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
+  Future<void> archiveDashboardDefinition({
+    required String tenantId,
+    required String dashboardDefinitionId,
+  }) async {
+    try {
+      await _client.archiveDashboardDefinition(
+        tenantId: tenantId,
+        dashboardDefinitionId: dashboardDefinitionId,
+      );
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
   Future<QueryPreviewResult> previewQuery({
     required String tenantId,
     required String queryDefinitionId,
@@ -217,6 +261,54 @@ Map<String, Object?> _queryDefinitionUpdatePayload(
     'allowedGranularities': update.allowedGranularities == null
         ? null
         : _safeStrings(update.allowedGranularities!),
+    'tags': update.tags == null ? null : _safeTags(update.tags!),
+    'metadata': update.metadata == null
+        ? null
+        : sanitizeDeclarativeMetadata(update.metadata!),
+    'settings': update.settings == null
+        ? null
+        : sanitizeDeclarativeMetadata(update.settings!),
+  });
+}
+
+Map<String, Object?> _dashboardDefinitionDraftPayload(
+  DashboardDefinitionDraft draft,
+) {
+  return _withoutEmptyValues({
+    'tenantId': draft.tenantId.trim(),
+    'dashboardKey': _safeText(draft.dashboardKey),
+    'name': _safeText(draft.name),
+    'description': _safeOptionalText(draft.description),
+    'status': draft.status.trim(),
+    'visibility': draft.visibility.trim(),
+    'layout': sanitizeDeclarativeMetadata(draft.layout),
+    'sections': _safeDeclarativeList(draft.sections),
+    'widgets': _safeDeclarativeList(draft.widgets),
+    'filters': _safeDeclarativeList(draft.filters),
+    'tags': _safeTags(draft.tags),
+    'metadata': sanitizeDeclarativeMetadata(draft.metadata),
+    'settings': sanitizeDeclarativeMetadata(draft.settings),
+  });
+}
+
+Map<String, Object?> _dashboardDefinitionUpdatePayload(
+  DashboardDefinitionUpdate update,
+) {
+  return _withoutEmptyValues({
+    'dashboardKey': _safeOptionalText(update.dashboardKey),
+    'name': _safeOptionalText(update.name),
+    'description': _safeOptionalText(update.description),
+    'status': update.status?.trim(),
+    'visibility': update.visibility?.trim(),
+    'layout': update.layout == null
+        ? null
+        : sanitizeDeclarativeMetadata(update.layout!),
+    'sections':
+        update.sections == null ? null : _safeDeclarativeList(update.sections!),
+    'widgets':
+        update.widgets == null ? null : _safeDeclarativeList(update.widgets!),
+    'filters':
+        update.filters == null ? null : _safeDeclarativeList(update.filters!),
     'tags': update.tags == null ? null : _safeTags(update.tags!),
     'metadata': update.metadata == null
         ? null

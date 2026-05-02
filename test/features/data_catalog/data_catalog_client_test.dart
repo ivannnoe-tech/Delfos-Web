@@ -113,6 +113,57 @@ void main() {
     expect(apiClient.queryParameters, {'tenantId': 'tenant-1'});
   });
 
+  test('createDashboardDefinition posts to foundation dashboard endpoint',
+      () async {
+    final apiClient = _FakeApiClient(_minimalDashboardDefinitionResponse());
+    final client = DataCatalogClient(apiClient);
+
+    await client.createDashboardDefinition(
+      data: {
+        'tenantId': 'tenant-1',
+        'dashboardKey': 'sales_dashboard',
+        'name': 'Dashboard de vendas',
+      },
+    );
+
+    expect(apiClient.path, '/api/v1/dashboard-definitions');
+    expect(apiClient.body, {
+      'tenantId': 'tenant-1',
+      'dashboardKey': 'sales_dashboard',
+      'name': 'Dashboard de vendas',
+    });
+  });
+
+  test('updateDashboardDefinition patches foundation dashboard endpoint',
+      () async {
+    final apiClient = _FakeApiClient(_minimalDashboardDefinitionResponse());
+    final client = DataCatalogClient(apiClient);
+
+    await client.updateDashboardDefinition(
+      tenantId: 'tenant-1',
+      dashboardDefinitionId: 'dashboard-1',
+      data: {'name': 'Dashboard atualizado'},
+    );
+
+    expect(apiClient.path, '/api/v1/dashboard-definitions/dashboard-1');
+    expect(apiClient.queryParameters, {'tenantId': 'tenant-1'});
+    expect(apiClient.body, {'name': 'Dashboard atualizado'});
+  });
+
+  test('archiveDashboardDefinition deletes foundation dashboard endpoint',
+      () async {
+    final apiClient = _FakeApiClient(_minimalDashboardDefinitionResponse());
+    final client = DataCatalogClient(apiClient);
+
+    await client.archiveDashboardDefinition(
+      tenantId: 'tenant-1',
+      dashboardDefinitionId: 'dashboard-1',
+    );
+
+    expect(apiClient.path, '/api/v1/dashboard-definitions/dashboard-1');
+    expect(apiClient.queryParameters, {'tenantId': 'tenant-1'});
+  });
+
   test('fetchQueryPreview posts to preview endpoint with tenantId', () async {
     final apiClient = _FakeApiClient(_minimalQueryPreviewResponse());
     final client = DataCatalogClient(apiClient);
@@ -207,6 +258,22 @@ Map<String, Object?> _minimalQueryDefinitionResponse() => {
       'filters': <Object?>[],
       'sorts': <Object?>[],
       'allowedGranularities': <Object?>[],
+      'tags': <Object?>[],
+      'metadata': <String, Object?>{},
+      'settings': <String, Object?>{},
+    };
+
+Map<String, Object?> _minimalDashboardDefinitionResponse() => {
+      'id': 'dashboard-1',
+      'tenantId': 'tenant-1',
+      'dashboardKey': 'sales_dashboard',
+      'name': 'Dashboard de vendas',
+      'status': 'active',
+      'visibility': 'tenant',
+      'layout': <String, Object?>{'type': 'grid'},
+      'sections': <Object?>[],
+      'widgets': <Object?>[],
+      'filters': <Object?>[],
       'tags': <Object?>[],
       'metadata': <String, Object?>{},
       'settings': <String, Object?>{},
