@@ -8,6 +8,7 @@ import 'dashboard_definition_form_models.dart';
 import 'dashboard_definition_form_query_summary.dart';
 import 'dashboard_definition_form_sections.dart';
 import 'dashboard_definition_form_widget_state.dart';
+import 'dashboard_definition_widget_preview.dart';
 
 class DashboardWidgetsEditor extends StatelessWidget {
   const DashboardWidgetsEditor({
@@ -90,6 +91,8 @@ class DashboardWidgetEditor extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          DashboardDefinitionWidgetPreview(state: state),
+          const SizedBox(height: DelfosSpacing.sm),
           Wrap(
             spacing: DelfosSpacing.md,
             runSpacing: DelfosSpacing.sm,
@@ -99,6 +102,7 @@ class DashboardWidgetEditor extends StatelessWidget {
                 child: TextFormField(
                   controller: state.keyController,
                   decoration: const InputDecoration(labelText: 'Key'),
+                  onChanged: (_) => onChanged(),
                   validator: validDashboardDefinitionStableKey,
                 ),
               ),
@@ -107,17 +111,16 @@ class DashboardWidgetEditor extends StatelessWidget {
                 child: TextFormField(
                   controller: state.titleController,
                   decoration: const InputDecoration(labelText: 'Titulo'),
+                  onChanged: (_) => onChanged(),
                   validator: requiredDashboardDefinitionText,
                 ),
               ),
               SizedBox(
-                width: 180,
-                child: DashboardDefinitionSelectField(
-                  label: 'Tipo',
-                  value: state.type,
-                  values: dashboardDefinitionWidgetTypes,
+                width: 190,
+                child: _WidgetPresetSelectField(
+                  value: state.preset,
                   onChanged: (value) {
-                    state.type = value;
+                    state.applyPreset(value);
                     onChanged();
                   },
                 ),
@@ -146,9 +149,32 @@ class DashboardWidgetEditor extends StatelessWidget {
             ],
           ),
           const SizedBox(height: DelfosSpacing.sm),
+          Wrap(
+            spacing: DelfosSpacing.xs,
+            runSpacing: DelfosSpacing.xs,
+            children: [
+              CatalogBadge(
+                label: 'Contrato: ${state.type}',
+                tone: typeTone(state.type),
+                compact: true,
+              ),
+              const CatalogBadge(
+                label: 'Nao executa query real',
+                tone: CatalogBadgeTone.warning,
+                compact: true,
+              ),
+              const CatalogBadge(
+                label: 'Runtime futuro',
+                tone: CatalogBadgeTone.neutral,
+                compact: true,
+              ),
+            ],
+          ),
+          const SizedBox(height: DelfosSpacing.sm),
           TextFormField(
             controller: state.descriptionController,
             decoration: const InputDecoration(labelText: 'Descricao'),
+            onChanged: (_) => onChanged(),
             validator: optionalDashboardDefinitionSafeText,
           ),
           const SizedBox(height: DelfosSpacing.sm),
@@ -170,7 +196,7 @@ class DashboardWidgetEditor extends StatelessWidget {
           const SizedBox(height: DelfosSpacing.sm),
           _WidgetLayoutFields(state: state, onChanged: onChanged),
           const SizedBox(height: DelfosSpacing.sm),
-          _WidgetVisualizationFields(state: state),
+          _WidgetVisualizationFields(state: state, onChanged: onChanged),
           const SizedBox(height: DelfosSpacing.sm),
           DashboardDefinitionJsonField(
             controller: state.optionsController,
@@ -180,6 +206,40 @@ class DashboardWidgetEditor extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _WidgetPresetSelectField extends StatelessWidget {
+  const _WidgetPresetSelectField({
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<String>(
+      initialValue: value,
+      isExpanded: true,
+      decoration: const InputDecoration(
+        labelText: 'Tipo foundation',
+        helperText: 'Serializa para o contrato atual.',
+      ),
+      items: [
+        for (final item in dashboardDefinitionWidgetPresets)
+          DropdownMenuItem(
+            value: item,
+            child: Text(dashboardDefinitionWidgetPresetLabel(item)),
+          ),
+      ],
+      onChanged: (value) {
+        if (value != null) {
+          onChanged(value);
+        }
+      },
     );
   }
 }
@@ -237,9 +297,13 @@ class _WidgetLayoutFields extends StatelessWidget {
 }
 
 class _WidgetVisualizationFields extends StatelessWidget {
-  const _WidgetVisualizationFields({required this.state});
+  const _WidgetVisualizationFields({
+    required this.state,
+    required this.onChanged,
+  });
 
   final DashboardWidgetFormState state;
+  final VoidCallback onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -250,22 +314,26 @@ class _WidgetVisualizationFields extends StatelessWidget {
         _SafeTextField(
           controller: state.xFieldController,
           label: 'X field',
+          onChanged: onChanged,
           width: 190,
         ),
         _SafeTextField(
           controller: state.yFieldsController,
           label: 'Y fields',
           helperText: 'Separados por virgula.',
+          onChanged: onChanged,
           width: 220,
         ),
         _SafeTextField(
           controller: state.groupByController,
           label: 'Group by',
+          onChanged: onChanged,
           width: 190,
         ),
         _SafeTextField(
           controller: state.formatController,
           label: 'Format',
+          onChanged: onChanged,
           width: 160,
         ),
       ],
@@ -303,6 +371,7 @@ class _SafeTextField extends StatelessWidget {
     required this.controller,
     required this.label,
     required this.width,
+    required this.onChanged,
     this.helperText,
   });
 
@@ -310,6 +379,7 @@ class _SafeTextField extends StatelessWidget {
   final String label;
   final String? helperText;
   final double width;
+  final VoidCallback onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -318,6 +388,7 @@ class _SafeTextField extends StatelessWidget {
       child: TextFormField(
         controller: controller,
         decoration: InputDecoration(labelText: label, helperText: helperText),
+        onChanged: (_) => onChanged(),
         validator: optionalDashboardDefinitionSafeText,
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/security/sensitive_values.dart';
 import 'dashboard_definition_form_models.dart';
 
 class DashboardWidgetFormState {
@@ -18,6 +19,7 @@ class DashboardWidgetFormState {
     required this.groupByController,
     required this.formatController,
     required this.optionsController,
+    required this.preset,
     required this.type,
     required this.sectionKey,
     required this.queryDefinitionId,
@@ -40,6 +42,7 @@ class DashboardWidgetFormState {
       groupByController: TextEditingController(),
       formatController: TextEditingController(),
       optionsController: TextEditingController(text: '{}'),
+      preset: 'kpi',
       type: dashboardDefinitionWidgetTypes.first,
       sectionKey: null,
       queryDefinitionId: null,
@@ -51,6 +54,16 @@ class DashboardWidgetFormState {
     final size = _readMap(value, 'size');
     final position = _readMap(value, 'position');
     final visualization = _readMap(value, 'visualization');
+    final options = _readMap(value, 'options');
+    final type = pickDashboardDefinitionValue(
+      dashboardDefinitionWidgetTypes,
+      _readOptionalString(value, 'type'),
+      dashboardDefinitionWidgetTypes.first,
+    );
+    final chartType = pickNullableDashboardDefinitionValue(
+      dashboardDefinitionChartTypes,
+      _readOptionalString(visualization, 'chartType'),
+    );
     return DashboardWidgetFormState(
       id: _readString(value, const ['key', 'widgetKey', 'id']),
       keyController: TextEditingController(
@@ -91,20 +104,14 @@ class DashboardWidgetFormState {
       ),
       optionsController: TextEditingController(
         text: prettyDashboardDefinitionJson(
-          safeDashboardDefinitionJsonMap(_readMap(value, 'options')),
+          safeDashboardDefinitionJsonMap(options),
         ),
       ),
-      type: pickDashboardDefinitionValue(
-        dashboardDefinitionWidgetTypes,
-        _readOptionalString(value, 'type'),
-        dashboardDefinitionWidgetTypes.first,
-      ),
+      preset: _inferPreset(type: type, chartType: chartType, options: options),
+      type: type,
       sectionKey: _readOptionalString(value, 'sectionKey'),
       queryDefinitionId: _readOptionalString(value, 'queryDefinitionId'),
-      chartType: pickNullableDashboardDefinitionValue(
-        dashboardDefinitionChartTypes,
-        _readOptionalString(visualization, 'chartType'),
-      ),
+      chartType: chartType,
     );
   }
 
@@ -122,6 +129,7 @@ class DashboardWidgetFormState {
   final TextEditingController groupByController;
   final TextEditingController formatController;
   final TextEditingController optionsController;
+  String preset;
   String type;
   String? sectionKey;
   String? queryDefinitionId;
@@ -140,17 +148,20 @@ class DashboardWidgetFormState {
       if (yController.text.trim().isNotEmpty)
         'y': int.parse(yController.text.trim()),
     };
-    final visualization = <String, Object?>{
+    final safeYFields = dashboardDefinitionCsvValues(yFieldsController.text)
+        .map(sanitizeDeclarativeText)
+        .where((value) => value != '-' && value != sensitiveValuePlaceholder)
+        .toList(growable: false);
+    final visualization = sanitizeDeclarativeMetadata({
       if (chartType != null) 'chartType': chartType,
       if (xFieldController.text.trim().isNotEmpty)
         'xField': xFieldController.text.trim(),
-      if (dashboardDefinitionCsvValues(yFieldsController.text).isNotEmpty)
-        'yFields': dashboardDefinitionCsvValues(yFieldsController.text),
+      if (safeYFields.isNotEmpty) 'yFields': safeYFields,
       if (groupByController.text.trim().isNotEmpty)
         'groupBy': groupByController.text.trim(),
       if (formatController.text.trim().isNotEmpty)
         'format': formatController.text.trim(),
-    };
+    });
 
     return {
       'key': keyController.text.trim(),
@@ -168,6 +179,77 @@ class DashboardWidgetFormState {
     };
   }
 
+  void applyPreset(String value) {
+    preset = value;
+    type = dashboardDefinitionWidgetTypeForPreset(value);
+    switch (value) {
+      case 'kpi':
+        _removeFoundationPreset();
+        chartType = 'number';
+        if (colsController.text.trim().isEmpty) {
+          colsController.text = '3';
+        }
+        if (rowsController.text.trim().isEmpty) {
+          rowsController.text = '1';
+        }
+      case 'chart':
+        _removeFoundationPreset();
+        chartType = chartType == 'number' || chartType == 'table'
+            ? 'bar'
+            : chartType ?? 'bar';
+        if (colsController.text.trim().isEmpty) {
+          colsController.text = '6';
+        }
+        if (rowsController.text.trim().isEmpty) {
+          rowsController.text = '3';
+        }
+      case 'table':
+        _removeFoundationPreset();
+        chartType = 'table';
+        if (colsController.text.trim().isEmpty) {
+          colsController.text = '6';
+        }
+        if (rowsController.text.trim().isEmpty) {
+          rowsController.text = '3';
+        }
+      case 'ranking':
+        chartType = 'bar';
+        if (colsController.text.trim().isEmpty) {
+          colsController.text = '4';
+        }
+        if (rowsController.text.trim().isEmpty) {
+          rowsController.text = '3';
+        }
+        _mergeSafeOptions({'foundationPreset': 'ranking'});
+      case 'text_info':
+        _removeFoundationPreset();
+        chartType = null;
+        if (colsController.text.trim().isEmpty) {
+          colsController.text = '4';
+        }
+        if (rowsController.text.trim().isEmpty) {
+          rowsController.text = '2';
+        }
+      default:
+        _removeFoundationPreset();
+        chartType = null;
+    }
+  }
+
+  void _mergeSafeOptions(Map<String, Object?> values) {
+    final current = parseDashboardDefinitionJsonObject(optionsController.text);
+    optionsController.text = prettyDashboardDefinitionJson({
+      ...current,
+      ...sanitizeDeclarativeMetadata(values),
+    });
+  }
+
+  void _removeFoundationPreset() {
+    final current = parseDashboardDefinitionJsonObject(optionsController.text)
+      ..remove('foundationPreset');
+    optionsController.text = prettyDashboardDefinitionJson(current);
+  }
+
   void dispose() {
     keyController.dispose();
     titleController.dispose();
@@ -183,6 +265,24 @@ class DashboardWidgetFormState {
     formatController.dispose();
     optionsController.dispose();
   }
+}
+
+String _inferPreset({
+  required String type,
+  required String? chartType,
+  required Map<String, Object?> options,
+}) {
+  final preset = options['foundationPreset'];
+  if (preset == 'ranking') {
+    return 'ranking';
+  }
+  return switch (type) {
+    'metric_card' => 'kpi',
+    'table' => 'table',
+    'text' => 'text_info',
+    'chart' => chartType == 'table' ? 'table' : 'chart',
+    _ => 'chart',
+  };
 }
 
 String pickDashboardDefinitionValue(

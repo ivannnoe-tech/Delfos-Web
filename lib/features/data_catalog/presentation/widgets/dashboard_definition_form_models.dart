@@ -20,6 +20,13 @@ const dashboardDefinitionWidgetTypes = [
   'filter',
   'custom',
 ];
+const dashboardDefinitionWidgetPresets = [
+  'kpi',
+  'chart',
+  'table',
+  'ranking',
+  'text_info',
+];
 const dashboardDefinitionChartTypes = [
   'line',
   'bar',
@@ -45,6 +52,28 @@ const dashboardDefinitionFilterOperators = [
   'between',
   'date_range',
 ];
+
+String dashboardDefinitionWidgetPresetLabel(String preset) {
+  return switch (preset) {
+    'kpi' => 'KPI',
+    'chart' => 'Chart',
+    'table' => 'Table',
+    'ranking' => 'Ranking',
+    'text_info' => 'Text/Info',
+    _ => preset,
+  };
+}
+
+String dashboardDefinitionWidgetTypeForPreset(String preset) {
+  return switch (preset) {
+    'kpi' => 'metric_card',
+    'table' => 'table',
+    'text_info' => 'text',
+    'ranking' => 'chart',
+    'chart' => 'chart',
+    _ => 'custom',
+  };
+}
 
 class DashboardDefinitionFormResult {
   const DashboardDefinitionFormResult({
