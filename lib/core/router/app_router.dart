@@ -10,6 +10,7 @@ import '../../features/data_catalog/presentation/datasets_page.dart';
 import '../../features/data_catalog/presentation/query_definitions_page.dart';
 import '../../features/field_mappings/presentation/field_mappings_page.dart';
 import '../../features/home/presentation/home_page.dart';
+import '../../features/report_definitions/presentation/report_definitions_page.dart';
 import '../../shared/layout/delfos_app_shell.dart';
 import 'guards.dart';
 import 'routes.dart';
@@ -63,6 +64,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             name: AppRoutes.dashboardDefinitions.name,
             path: AppRoutes.dashboardDefinitions.path,
             builder: (context, state) => const DashboardDefinitionsPage(),
+          ),
+          GoRoute(
+            name: AppRoutes.reportDefinitions.name,
+            path: AppRoutes.reportDefinitions.path,
+            builder: (context, state) => const ReportDefinitionsPage(),
           ),
           GoRoute(
             name: AppRoutes.dashboardDefinitionPreview.name,

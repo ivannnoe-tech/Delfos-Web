@@ -2,7 +2,7 @@
 
 Frontend do **Delfos Analytics** - aplicacao Flutter Web que atualmente consome a foundation administrativa/declarativa do `delfos-api`.
 
-Estado atual: usa `API_URL` e headers temporarios (`DELFOS_ADMIN_KEY`, `DELFOS_TENANT_ID`, `DELFOS_ACTOR_ID`, `DELFOS_ACTOR_ROLE`) via `--dart-define`, lista catalogos foundation, inclui fontes de dados declarativas em `/catalog/connections`, credenciais protegidas em `/catalog/credentials`, De-Para declarativo em `/catalog/field-mappings` e consome `execution-preview` demo. Nao ha login/JWT/OAuth real, dashboard runtime final, execucao real, conector real ou chamada direta para banco/API de cliente.
+Estado atual: usa `API_URL` e headers temporarios (`DELFOS_ADMIN_KEY`, `DELFOS_TENANT_ID`, `DELFOS_ACTOR_ID`, `DELFOS_ACTOR_ROLE`) via `--dart-define`, lista catalogos foundation, inclui fontes de dados declarativas em `/catalog/connections`, credenciais protegidas em `/catalog/credentials`, De-Para declarativo em `/catalog/field-mappings`, builders declarativos de query/dashboard/report e consome previews demo. Nao ha login/JWT/OAuth real, dashboard/report runtime final, exportacao real, execucao real, conector real ou chamada direta para banco/API de cliente.
 
 ---
 
@@ -106,12 +106,13 @@ lib/
     |-- home/
     |-- api_status/
     |-- data_catalog/
+    |-- report_definitions/
     |-- connections/
     |-- credentials/
     `-- field_mappings/
 ```
 
-Features como `auth`, `dashboards`, `reports`, `white_label` e `preferences` sao planejadas/futuras e nao devem ser criadas sem escopo aprovado. Detalhes em [`docs/frontend-architecture.md`](./docs/frontend-architecture.md).
+Features como `auth`, report runtime/export real, `white_label` e `preferences` sao planejadas/futuras e nao devem ser criadas sem escopo aprovado. Detalhes em [`docs/frontend-architecture.md`](./docs/frontend-architecture.md).
 
 ---
 

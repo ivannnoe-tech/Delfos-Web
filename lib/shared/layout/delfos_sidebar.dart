@@ -112,6 +112,12 @@ class DelfosSidebar extends StatelessWidget {
                     path: AppRoutes.dashboardDefinitions.path,
                     collapsed: collapsed,
                   ),
+                  _SidebarItem(
+                    icon: Icons.description_outlined,
+                    label: 'Relatorios',
+                    path: AppRoutes.reportDefinitions.path,
+                    collapsed: collapsed,
+                  ),
                 ],
               ),
             ),

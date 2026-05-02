@@ -27,6 +27,10 @@ class AppRoutes {
     name: 'dashboard-definitions',
     path: '/catalog/dashboard-definitions',
   );
+  static const reportDefinitions = AppRoute(
+    name: 'report-definitions',
+    path: '/catalog/report-definitions',
+  );
   static const dashboardDefinitionPreview = AppRoute(
     name: 'dashboard-definition-preview',
     path: '/catalog/dashboard-definitions/:dashboardDefinitionId/preview',

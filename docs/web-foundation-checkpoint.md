@@ -23,6 +23,7 @@ connection
       -> field-mappings por datasetKey
       -> query-definition por datasetId
           -> dashboard-definition/widgets por queryDefinitionId
+              -> report-definition por queryDefinitionId/dashboardDefinitionId
               -> preview demo
 ```
 
@@ -61,11 +62,13 @@ Wasm permanece futuro/experimental.
 - `/catalog/field-mappings`.
 - `/catalog/query-definitions`.
 - `/catalog/dashboard-definitions`.
+- `/catalog/report-definitions`.
 - Query Preview Demo dentro do detalhe de query-definition.
 - Dashboard Preview Demo full-page.
 - Query Definition Builder Foundation.
 - Dashboard Builder Foundation.
 - Widget Builder Foundation dentro de dashboard definitions.
+- Report Builder Foundation.
 
 ## 4. Catalogos
 
@@ -240,6 +243,33 @@ padronizadas, JSON livre sanitizado e tags sensiveis omitidas no payload final.
 Roles `viewer` continuam sem acoes de mutacao, mas podem visualizar detalhes,
 readiness e previews demo.
 
+### Report Definitions
+
+Lista report definitions declarativas em `/catalog/report-definitions`, com
+busca, filtros, cards, contadores e painel de detalhe seguro. A tela consome os
+endpoints reais de `report-definitions` da API foundation e usa somente o
+contrato administrativo: `reportKey`, `name`, `description`, `status`,
+`visibility`, `queryDefinitionId`, `dashboardDefinitionId`, `layout`,
+`sections`, `blocks`, `filters`, `parameters`, `exportOptions`, `tags`,
+`metadata` e `settings`.
+
+O formulario de Report Builder Foundation agrupa identidade, origem
+declarativa, estrutura do relatorio, parametros/filtros/exportacao declarativa
+e JSON seguro. `queryDefinitionId` e `dashboardDefinitionId` sao referencias
+opcionais; quando resolvidas pela listagem existente, a UI mostra resumo
+declarativo da query, dataset e dashboard. Quando nao resolvidas, mostra estado
+neutro e nao infere relacao por nome, tag ou metadata.
+
+Criacao, edicao e arquivamento usam `POST`, `PATCH` e `DELETE` do contrato de
+report definitions para roles `owner`, `admin` e `operator`. Roles `viewer`
+continuam sem acoes de mutacao. O `DELETE` e tratado pela API como archive
+declarativo.
+
+A tela nunca gera PDF, Excel ou CSV real, nunca executa query real, nao abre
+runtime real e nao agenda/envia relatorio. Tags, metadata, settings,
+exportOptions, filters, parameters e blocks/options sao sanitizados para omitir
+campos com nomes sensiveis antes de renderizar ou persistir.
+
 ## 5. Preview Demo
 
 Todo preview atual e demo.
@@ -319,7 +349,7 @@ Limitacoes conhecidas:
 - Execucao real nao implementada.
 - Builders atuais sao foundation/declarativos, nao builders premium.
 - Dashboard runtime final nao implementado.
-- Report Builder nao implementado.
+- Report runtime/export real nao implementado.
 - Local agent nao implementado.
 - Wasm experimental/futuro.
 - i18n completo futuro.
@@ -342,7 +372,7 @@ Opcoes futuras, sem decisao de implementacao neste checkpoint:
 - Credentials UI foundation v2 com vinculos operacionais quando auth final e
   permissoes completas existirem.
 - Dashboard Builder premium ou runtime real.
-- Report Builder.
+- Report runtime/export real.
 - Login/Auth real.
 - UI premium baseada nos mockups.
 - Responsividade mobile avancada.
