@@ -12,6 +12,7 @@ import 'package:delfos_web/features/runtime/application/runtime_providers.dart';
 import 'package:delfos_web/features/runtime/data/clients/execution_requests_client.dart';
 import 'package:delfos_web/features/runtime/data/repositories/execution_requests_repository.dart';
 import 'package:delfos_web/features/runtime/domain/execution_request.dart';
+import 'package:delfos_web/features/runtime/domain/execution_request_demo_execute.dart';
 import 'package:delfos_web/features/runtime/domain/execution_request_dry_run.dart';
 import 'package:delfos_web/features/runtime/domain/execution_request_event.dart';
 import 'package:delfos_web/features/runtime/presentation/execution_requests_page.dart';
@@ -225,6 +226,35 @@ void main() {
     expect(find.text('Verificar prontidão'), findsNothing);
   });
 
+  testWidgets('shows demo execute action for owner, admin and operator only',
+      (tester) async {
+    for (final config in [_ownerConfig, _adminConfig, _operatorConfig]) {
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: _overrides(
+            config: config,
+            requestsBuilder: (ref) async => const [_queryRequest],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Executar demo controlado'), findsOneWidget);
+    }
+
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: _overrides(
+          config: _viewerConfig,
+          requestsBuilder: (ref) async => const [_queryRequest],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Executar demo controlado'), findsNothing);
+  });
+
   testWidgets('shows local loading and ready dry-run result', (tester) async {
     final completer = Completer<ExecutionRequestDryRunResult>();
     final repository = _FakeExecutionRequestsRepository(
@@ -338,6 +368,163 @@ void main() {
 
     await tester.ensureVisible(find.text('Verificar prontidão'));
     await tester.tap(find.text('Verificar prontidão'));
+    await tester.pumpAndSettle();
+
+    expect(listLoads, greaterThan(initialListLoads));
+    expect(repository.fetchDetailCalls, greaterThan(initialDetailLoads));
+    expect(repository.listEventsCalls, greaterThan(initialEventLoads));
+  });
+
+  testWidgets('shows local loading and completed demo result', (tester) async {
+    final completer = Completer<ExecutionRequestDemoExecuteResult>();
+    final repository = _FakeExecutionRequestsRepository(
+      demoExecuteFuture: completer.future,
+    );
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: _overrides(
+          repository: repository,
+          requestsBuilder: (ref) async => const [_queryRequest],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Executar demo controlado'));
+    await tester.tap(find.text('Executar demo controlado'));
+    await tester.pump();
+
+    expect(repository.demoExecuteCalls, 1);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    completer.complete(_completedDemoResult);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Resultado da execução demo controlada'), findsOneWidget);
+    expect(find.text('completed_demo'), findsWidgets);
+    expect(find.text('mode=demo'), findsOneWidget);
+    expect(find.text('ready=true'), findsWidgets);
+    expect(find.text('demoResult.query'), findsOneWidget);
+    expect(find.text('Jan demo'), findsOneWidget);
+    expect(find.textContaining('demo_total_value'), findsOneWidget);
+  });
+
+  testWidgets('shows blocked demo result without demoResult', (tester) async {
+    final repository = _FakeExecutionRequestsRepository(
+      demoExecuteResult: _blockedDemoResult,
+    );
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: _overrides(
+          repository: repository,
+          requestsBuilder: (ref) async => const [_queryRequest],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Executar demo controlado'));
+    await tester.tap(find.text('Executar demo controlado'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('blocked'), findsWidgets);
+    expect(find.text('ready=false'), findsOneWidget);
+    expect(find.text('blockersCount=1'), findsOneWidget);
+    expect(find.text('Nenhum demoResult informado pela API.'), findsOneWidget);
+  });
+
+  testWidgets('renders sanitized demoResult and safe foundation messages',
+      (tester) async {
+    final repository = _FakeExecutionRequestsRepository(
+      demoExecuteResult: _sensitiveDemoResult,
+    );
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: _overrides(
+          repository: repository,
+          requestsBuilder: (ref) async => const [_queryRequest],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Execução demo controlada'), findsOneWidget);
+    expect(find.textContaining('Resultado fictício'), findsOneWidget);
+    expect(find.textContaining('Não executa query real'), findsOneWidget);
+    expect(find.textContaining('Nenhum conector será chamado'), findsWidgets);
+    expect(
+      find.textContaining('Nenhuma fonte de cliente será acessada'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Nenhum PDF/Excel/CSV real será gerado'),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(find.text('Executar demo controlado'));
+    await tester.tap(find.text('Executar demo controlado'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jan demo'), findsOneWidget);
+    expect(find.text('apiKey'), findsNothing);
+    expect(find.text('real-secret-value'), findsNothing);
+    expect(find.text('token_metric'), findsNothing);
+  });
+
+  testWidgets('shows sanitized demo execute error with request identifiers',
+      (tester) async {
+    final repository = _FakeExecutionRequestsRepository(
+      demoExecuteError: const AppError(
+        type: AppErrorType.validation,
+        message: 'Demo recusada com mensagem segura.',
+        requestId: 'demo-req-1',
+        correlationId: 'demo-corr-1',
+      ),
+    );
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: _overrides(
+          repository: repository,
+          requestsBuilder: (ref) async => const [_queryRequest],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Executar demo controlado'));
+    await tester.tap(find.text('Executar demo controlado'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Demo recusada'), findsOneWidget);
+    expect(find.textContaining('demo-req-1'), findsOneWidget);
+    expect(find.textContaining('demo-corr-1'), findsOneWidget);
+    expect(find.textContaining('Exception'), findsNothing);
+  });
+
+  testWidgets('invalidates list detail and timeline after demo execute',
+      (tester) async {
+    var listLoads = 0;
+    final repository = _FakeExecutionRequestsRepository(
+      demoExecuteResult: _completedDemoResult,
+    );
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: _overrides(
+          repository: repository,
+          requestsBuilder: (ref) async {
+            listLoads += 1;
+            return const [_queryRequest];
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final initialListLoads = listLoads;
+    final initialDetailLoads = repository.fetchDetailCalls;
+    final initialEventLoads = repository.listEventsCalls;
+
+    await tester.ensureVisible(find.text('Executar demo controlado'));
+    await tester.tap(find.text('Executar demo controlado'));
     await tester.pumpAndSettle();
 
     expect(listLoads, greaterThan(initialListLoads));
@@ -582,6 +769,9 @@ class _FakeExecutionRequestsRepository extends ExecutionRequestsRepository {
     this.dryRunError,
     this.dryRunFuture,
     this.dryRunResult = _readyDryRunResult,
+    this.demoExecuteError,
+    this.demoExecuteFuture,
+    this.demoExecuteResult = _completedDemoResult,
   }) : super(ExecutionRequestsClient(_NeverApiClient()));
 
   final Object? createError;
@@ -590,12 +780,16 @@ class _FakeExecutionRequestsRepository extends ExecutionRequestsRepository {
   final Object? dryRunError;
   final Future<ExecutionRequestDryRunResult>? dryRunFuture;
   final ExecutionRequestDryRunResult dryRunResult;
+  final Object? demoExecuteError;
+  final Future<ExecutionRequestDemoExecuteResult>? demoExecuteFuture;
+  final ExecutionRequestDemoExecuteResult demoExecuteResult;
   final createdDrafts = <ExecutionRequestDraft>[];
   final createdEvents = <ExecutionRequestEventDraft>[];
   final events = <ExecutionRequestEvent>[_acceptedEvent];
   int fetchDetailCalls = 0;
   int listEventsCalls = 0;
   int dryRunCalls = 0;
+  int demoExecuteCalls = 0;
 
   @override
   Future<ExecutionRequest> fetchExecutionRequestById({
@@ -701,6 +895,35 @@ class _FakeExecutionRequestsRepository extends ExecutionRequestsRepository {
       ),
     );
     return dryRunResult;
+  }
+
+  @override
+  Future<ExecutionRequestDemoExecuteResult> demoExecuteExecutionRequest({
+    required String tenantId,
+    required String executionRequestId,
+  }) async {
+    demoExecuteCalls += 1;
+    final future = demoExecuteFuture;
+    if (future != null) {
+      return future;
+    }
+    final error = demoExecuteError;
+    if (error != null) {
+      throw error;
+    }
+    events.insert(
+      0,
+      _acceptedEvent.copyWith(
+        id: 'event-demo-$demoExecuteCalls',
+        eventType:
+            demoExecuteResult.ready == false ? 'blocked' : 'completed_demo',
+        previousStatus: _queryRequest.status,
+        nextStatus: demoExecuteResult.status,
+        message: demoExecuteResult.message,
+        reason: demoExecuteResult.reason,
+      ),
+    );
+    return demoExecuteResult;
   }
 }
 
@@ -898,6 +1121,87 @@ const _blockedDryRunResult = ExecutionRequestDryRunResult(
   message:
       'Dry-run readiness checked declarative contracts only. No real runtime execution was started.',
   reason: 'dry_run_readiness_checked',
+);
+
+const _completedDemoResult = ExecutionRequestDemoExecuteResult(
+  executionRequestId: 'exec-query',
+  requestKey: 'exec_req_query',
+  kind: 'query',
+  status: 'completed_demo',
+  mode: 'demo',
+  generatedAt: '2026-05-02T12:00:00.000Z',
+  ready: true,
+  summary: 'Demo execution completed with fictitious data only.',
+  checksCount: 6,
+  warningsCount: 0,
+  blockersCount: 0,
+  demoResult: ExecutionRequestDemoResult(
+    query: ExecutionRequestDemoQueryResult(
+      sampleRows: [
+        {'period': 'Jan demo', 'total_demo_value': 125000},
+      ],
+      sampleMetrics: [
+        ExecutionRequestDemoMetric(
+          key: 'demo_total_value',
+          label: 'Demo total value',
+          value: 125000,
+          unit: 'demo_currency',
+        ),
+      ],
+    ),
+  ),
+  message: 'Demo runtime executor foundation generated a safe demo result.',
+  reason: 'demo_runtime_executor_foundation',
+);
+
+const _blockedDemoResult = ExecutionRequestDemoExecuteResult(
+  executionRequestId: 'exec-query',
+  requestKey: 'exec_req_query',
+  kind: 'query',
+  status: 'blocked',
+  mode: 'demo',
+  generatedAt: '2026-05-02T12:00:00.000Z',
+  ready: false,
+  summary: 'Demo execution blocked by declarative readiness.',
+  checksCount: 2,
+  warningsCount: 1,
+  blockersCount: 1,
+  message: 'Demo runtime executor foundation found readiness blockers.',
+  reason: 'demo_runtime_executor_foundation',
+);
+
+const _sensitiveDemoResult = ExecutionRequestDemoExecuteResult(
+  executionRequestId: 'exec-query',
+  requestKey: 'exec_req_query',
+  kind: 'query',
+  status: 'completed_demo',
+  mode: 'demo',
+  generatedAt: '2026-05-02T12:00:00.000Z',
+  ready: true,
+  summary: 'Demo execution completed with fictitious data only.',
+  checksCount: 6,
+  warningsCount: 0,
+  blockersCount: 0,
+  demoResult: ExecutionRequestDemoResult(
+    query: ExecutionRequestDemoQueryResult(
+      sampleRows: [
+        {
+          'period': 'Jan demo',
+          'total_demo_value': 125000,
+          'apiKey': 'real-secret-value',
+        },
+      ],
+      sampleMetrics: [
+        ExecutionRequestDemoMetric(
+          key: 'token_metric',
+          label: 'real-secret-value',
+          value: 1,
+        ),
+      ],
+    ),
+  ),
+  message: 'Demo runtime executor foundation generated a safe demo result.',
+  reason: 'demo_runtime_executor_foundation',
 );
 
 const _reportRequest = ExecutionRequest(

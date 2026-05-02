@@ -4,9 +4,11 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_error.dart';
 import '../../../../core/security/sensitive_values.dart';
 import '../../domain/execution_request.dart';
+import '../../domain/execution_request_demo_execute.dart';
 import '../../domain/execution_request_dry_run.dart';
 import '../../domain/execution_request_event.dart';
 import '../clients/execution_requests_client.dart';
+import '../mappers/execution_request_demo_execute_mappers.dart';
 import '../mappers/execution_request_dry_run_mappers.dart';
 import '../mappers/execution_request_event_mappers.dart';
 import '../mappers/execution_request_mappers.dart';
@@ -109,6 +111,21 @@ class ExecutionRequestsRepository {
   }) async {
     try {
       final dto = await _client.dryRunExecutionRequest(
+        tenantId: tenantId,
+        executionRequestId: executionRequestId,
+      );
+      return dto.toDomain();
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
+  Future<ExecutionRequestDemoExecuteResult> demoExecuteExecutionRequest({
+    required String tenantId,
+    required String executionRequestId,
+  }) async {
+    try {
+      final dto = await _client.demoExecuteExecutionRequest(
         tenantId: tenantId,
         executionRequestId: executionRequestId,
       );

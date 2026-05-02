@@ -4,6 +4,7 @@ import '../../../core/error/app_error.dart';
 import '../../data_catalog/application/data_catalog_config_provider.dart';
 import '../data/repositories/execution_requests_repository.dart';
 import '../domain/execution_request.dart';
+import '../domain/execution_request_demo_execute.dart';
 import '../domain/execution_request_dry_run.dart';
 import '../domain/execution_request_event.dart';
 
@@ -84,6 +85,38 @@ class ExecutionRequestDryRunAction {
     }
 
     return repository.dryRunExecutionRequest(
+      tenantId: config.tenantId,
+      executionRequestId: executionRequestId,
+    );
+  }
+}
+
+final executionRequestDemoExecuteActionProvider =
+    Provider<ExecutionRequestDemoExecuteAction>((ref) {
+  return ExecutionRequestDemoExecuteAction(
+    config: ref.watch(dataCatalogConfigProvider),
+    repository: ref.watch(executionRequestsRepositoryProvider),
+  );
+});
+
+class ExecutionRequestDemoExecuteAction {
+  const ExecutionRequestDemoExecuteAction({
+    required this.config,
+    required this.repository,
+  });
+
+  final DataCatalogConfig config;
+  final ExecutionRequestsRepository repository;
+
+  Future<ExecutionRequestDemoExecuteResult> run(String executionRequestId) {
+    if (!config.canCreateExecutionRequests) {
+      throw AppError(
+        type: AppErrorType.forbidden,
+        message: config.executionRequestMutationMessage,
+      );
+    }
+
+    return repository.demoExecuteExecutionRequest(
       tenantId: config.tenantId,
       executionRequestId: executionRequestId,
     );

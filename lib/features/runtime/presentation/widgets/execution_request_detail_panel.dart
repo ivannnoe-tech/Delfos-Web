@@ -10,6 +10,7 @@ import '../../../data_catalog/domain/query_definition.dart';
 import '../../../report_definitions/domain/report_definition.dart';
 import '../../application/runtime_providers.dart';
 import '../../domain/execution_request.dart';
+import 'execution_request_demo_execute_result.dart';
 import 'execution_request_dry_run_result.dart';
 import 'execution_request_events_timeline.dart';
 import 'execution_request_foundation_notice.dart';
@@ -153,6 +154,15 @@ class ExecutionRequestDetailPanel extends StatelessWidget {
           title: 'Dry-run',
           children: [
             ExecutionRequestDryRunSection(
+              request: request,
+              mutationMessage: mutationMessage,
+            ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Execução demo',
+          children: [
+            ExecutionRequestDemoExecuteSection(
               request: request,
               mutationMessage: mutationMessage,
             ),

@@ -2,6 +2,7 @@ import 'package:delfos_web/core/network/api_client.dart';
 import 'package:delfos_web/features/runtime/data/clients/execution_requests_client.dart';
 import 'package:delfos_web/features/runtime/data/repositories/execution_requests_repository.dart';
 import 'package:delfos_web/features/runtime/domain/execution_request.dart';
+import 'package:delfos_web/features/runtime/domain/execution_request_demo_execute.dart';
 import 'package:delfos_web/features/runtime/domain/execution_request_event.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -110,6 +111,24 @@ void main() {
     expect(apiClient.body, isNull);
   });
 
+  test('demoExecuteExecutionRequest posts to demo endpoint without body',
+      () async {
+    final apiClient = _FakeApiClient(_minimalDemoExecuteResponse());
+    final client = ExecutionRequestsClient(apiClient);
+
+    await client.demoExecuteExecutionRequest(
+      tenantId: 'tenant-1',
+      executionRequestId: 'exec-1',
+    );
+
+    expect(
+      apiClient.path,
+      '/api/v1/runtime/execution-requests/exec-1/demo-execute',
+    );
+    expect(apiClient.queryParameters, {'tenantId': 'tenant-1'});
+    expect(apiClient.body, isNull);
+  });
+
   test('repository maps dry-run response', () async {
     final apiClient = _FakeApiClient(_minimalDryRunResponse());
     final repository = ExecutionRequestsRepository(
@@ -125,6 +144,24 @@ void main() {
     expect(result.ready, isTrue);
     expect(result.mode, 'dry_run');
     expect(result.checks.single.code, 'query_definition_found');
+  });
+
+  test('repository maps demo execute response', () async {
+    final apiClient = _FakeApiClient(_minimalDemoExecuteResponse());
+    final repository = ExecutionRequestsRepository(
+      ExecutionRequestsClient(apiClient),
+    );
+
+    final result = await repository.demoExecuteExecutionRequest(
+      tenantId: 'tenant-1',
+      executionRequestId: 'exec-1',
+    );
+
+    expect(result, isA<ExecutionRequestDemoExecuteResult>());
+    expect(result.executionRequestId, 'exec-1');
+    expect(result.status, 'completed_demo');
+    expect(result.mode, 'demo');
+    expect(result.demoResult?.query?.sampleMetrics.single.key, 'demo_total');
   });
 
   test('repository sanitizes metadata and omits sensitive fields', () async {
@@ -234,6 +271,32 @@ Map<String, Object?> _minimalDryRunResponse() => {
       'message':
           'Dry-run readiness checked declarative contracts only. No real runtime execution was started.',
       'reason': 'dry_run_readiness_checked',
+    };
+
+Map<String, Object?> _minimalDemoExecuteResponse() => {
+      'executionRequestId': 'exec-1',
+      'requestKey': 'exec_req_1',
+      'kind': 'query',
+      'status': 'completed_demo',
+      'mode': 'demo',
+      'generatedAt': '2026-05-02T12:00:00.000Z',
+      'ready': true,
+      'summary': 'Demo execution completed with fictitious data only.',
+      'checksCount': 1,
+      'warningsCount': 0,
+      'blockersCount': 0,
+      'demoResult': {
+        'query': {
+          'sampleRows': [
+            {'period': 'Jan demo', 'total_demo_value': 125000},
+          ],
+          'sampleMetrics': [
+            {'key': 'demo_total', 'label': 'Demo total', 'value': 125000},
+          ],
+        },
+      },
+      'message': 'Demo result generated.',
+      'reason': 'demo_runtime_executor_foundation',
     };
 
 class _FakeApiClient implements ApiClient {

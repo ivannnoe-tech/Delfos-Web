@@ -308,6 +308,7 @@ Connectors Contracts Foundation:
 - `GET /api/v1/runtime/execution-requests/:id/events?tenantId=...`;
 - `POST /api/v1/runtime/execution-requests/:id/events`.
 - `POST /api/v1/runtime/execution-requests/:id/dry-run?tenantId=...`.
+- `POST /api/v1/runtime/execution-requests/:id/demo-execute?tenantId=...`.
 
 A tela mostra `requestKey`, `kind`, `status`, `mode`, `reason`, mensagem
 segura, ator/role, timestamps, referencias (`queryDefinitionId`,
@@ -339,6 +340,15 @@ O resultado mostra `ready`, `recommendedStatus`, `mode=dry_run`, checks,
 warnings, blockers, message e reason sanitizados. Apos o dry-run, lista,
 detalhe e timeline sao recarregados para refletir o evento seguro criado pela
 API e a possivel atualizacao administrativa de status. `viewer` nao ve a acao.
+
+Roles `owner`, `admin` e `operator` tambem podem acionar a execucao demo
+controlada. A UI chama `demo-execute` sem body, mostra loading local e exibe
+apenas o resultado ficticio seguro por `kind`: status, `mode=demo`,
+`generatedAt`, `ready`, summary, contadores, `demoResult`, message e reason
+sanitizados. O bloco deixa explicito que nao executa query real, nao chama
+conector, nao acessa fonte de cliente e nao gera PDF/Excel/CSV real. Apos a
+acao, lista, detalhe e timeline sao recarregados para mostrar o evento
+foundation criado pela API. `viewer` nao ve a acao.
 
 Esta tela nao executa runtime real, nao chama conector real, nao executa query
 real, nao cria fila/worker/cache/scheduler, nao faz sync/ingestao, nao chama
