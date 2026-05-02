@@ -62,6 +62,21 @@ class DataCatalogRepository {
     }
   }
 
+  Future<QueryDefinition> fetchQueryDefinitionById({
+    required String tenantId,
+    required String queryDefinitionId,
+  }) async {
+    try {
+      final dto = await _client.fetchQueryDefinitionById(
+        tenantId: tenantId,
+        queryDefinitionId: queryDefinitionId,
+      );
+      return dto.toDomain();
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
   Future<List<DashboardDefinition>> fetchDashboardDefinitions({
     required String tenantId,
   }) async {

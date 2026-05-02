@@ -1,25 +1,274 @@
 import 'dart:async';
 
 import 'package:delfos_web/core/error/app_error.dart';
+import 'package:delfos_web/core/router/routes.dart';
 import 'package:delfos_web/features/data_catalog/application/data_catalog_config_provider.dart';
 import 'package:delfos_web/features/data_catalog/application/data_catalog_providers.dart';
+import 'package:delfos_web/features/data_catalog/application/dashboard_definition_readiness_provider.dart';
+import 'package:delfos_web/features/data_catalog/application/query_definition_readiness_provider.dart';
 import 'package:delfos_web/features/data_catalog/domain/dashboard_definition.dart';
 import 'package:delfos_web/features/data_catalog/domain/dashboard_preview_result.dart';
+import 'package:delfos_web/features/data_catalog/domain/dataset.dart';
 import 'package:delfos_web/features/data_catalog/domain/preview_table.dart';
+import 'package:delfos_web/features/data_catalog/domain/query_definition.dart';
+import 'package:delfos_web/features/field_mappings/domain/field_mapping.dart';
 import 'package:delfos_web/features/data_catalog/presentation/widgets/dashboard_definition_detail_panel.dart';
 import 'package:delfos_web/features/data_catalog/presentation/widgets/dashboard_preview_demo_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 void main() {
   testWidgets('shows full screen preview action in the detail panel',
       (tester) async {
-    await tester.pumpWidget(_detailApp(overrides: _baseOverrides));
+    await tester.pumpWidget(_detailApp(overrides: _detailOverrides()));
     await tester.pumpAndSettle();
 
     expect(find.text('Abrir preview em tela cheia'), findsOneWidget);
     expect(find.text('mode=demo'), findsNothing);
+  });
+
+  testWidgets('shows dashboard readiness with related query and dataset',
+      (tester) async {
+    await tester.pumpWidget(_detailApp(overrides: _detailOverrides()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Queries / Prontidao'), findsOneWidget);
+    expect(find.text('Dashboard declarativo'), findsOneWidget);
+    expect(find.text('Preview demonstrativo'), findsOneWidget);
+    expect(find.text('Visao geral de vendas'), findsOneWidget);
+    expect(find.text('sales_orders'), findsWidgets);
+    expect(find.text('1 active de 2'), findsOneWidget);
+    expect(find.text('1 incompletos'), findsOneWidget);
+    expect(
+      find.textContaining('Runtime real sera fase futura'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('ainda nao foram validados contra fonte real'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows neutral state when widget has no queryDefinitionId',
+      (tester) async {
+    await tester.pumpWidget(
+      _detailApp(
+        definition: _dashboardWithoutQuery,
+        overrides: [
+          ..._baseOverrides,
+          dashboardDefinitionReadinessProvider(_dashboardWithoutQuery)
+              .overrideWith((ref) async => _readinessWithoutQuery),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sem queryDefinitionId'), findsOneWidget);
+    expect(find.text('Widget sem query relacionada'), findsOneWidget);
+    expect(find.textContaining('nao infere relacao por nome'), findsOneWidget);
+  });
+
+  testWidgets('shows query without dataset as neutral readiness',
+      (tester) async {
+    await tester.pumpWidget(
+      _detailApp(
+        overrides: [
+          ..._baseOverrides,
+          dashboardDefinitionReadinessProvider(_dashboard).overrideWith(
+            (ref) async => _readinessQueryWithoutDataset,
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Query sem dataset'), findsOneWidget);
+    expect(find.text('Dataset ID'), findsOneWidget);
+    expect(find.text('Nao resolvido'), findsOneWidget);
+    expect(find.text('0 active de 0'), findsOneWidget);
+  });
+
+  testWidgets('shows dataset without mappings', (tester) async {
+    await tester.pumpWidget(
+      _detailApp(
+        overrides: [
+          ..._baseOverrides,
+          dashboardDefinitionReadinessProvider(_dashboard).overrideWith(
+            (ref) async => _readinessWithoutMappings,
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 mappings'), findsOneWidget);
+    expect(find.text('0 active de 0'), findsOneWidget);
+    expect(
+      find.text('Nao inferivel sem mapeamentos retornados.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('dashboard readiness exposes safe CTAs', (tester) async {
+    await tester.pumpWidget(_detailApp(overrides: _detailOverrides()));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Abrir Query Definitions').first);
+    await tester.tap(find.text('Abrir Query Definitions').first);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('route ${AppRoutes.queryDefinitions.path}'),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(_detailApp(overrides: _detailOverrides()));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Abrir Datasets').first);
+    await tester.tap(find.text('Abrir Datasets').first);
+    await tester.pumpAndSettle();
+    expect(find.text('route ${AppRoutes.datasets.path}'), findsOneWidget);
+
+    await tester.pumpWidget(_detailApp(overrides: _detailOverrides()));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Abrir De-Para').first);
+    await tester.tap(find.text('Abrir De-Para').first);
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'route ${AppRoutes.fieldMappings.path}?datasetKey=sales_orders',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(_detailApp(overrides: _detailOverrides()));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Abrir preview demo'));
+    await tester.tap(find.text('Abrir preview demo'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('route /catalog/dashboard-definitions/dashboard-1/preview'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows loading state while dashboard readiness loads',
+      (tester) async {
+    final completer = Completer<DashboardDefinitionReadiness>();
+
+    await tester.pumpWidget(
+      _detailApp(
+        overrides: [
+          ..._baseOverrides,
+          dashboardDefinitionReadinessProvider(_dashboard).overrideWith(
+            (ref) => completer.future,
+          ),
+        ],
+      ),
+    );
+    await tester.pump();
+
+    expect(
+      find.text('Verificando queries e prontidao declarativa'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows sanitized readiness error with request identifiers',
+      (tester) async {
+    await tester.pumpWidget(
+      _detailApp(
+        overrides: [
+          ..._baseOverrides,
+          dashboardDefinitionReadinessProvider(_dashboard).overrideWith(
+            (ref) => throw const AppError(
+              type: AppErrorType.unavailable,
+              message: 'Falha ao carregar prontidao.',
+              requestId: 'req-ready',
+              correlationId: 'corr-ready',
+            ),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Nao foi possivel verificar a prontidao do dashboard'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('req-ready'), findsOneWidget);
+    expect(find.textContaining('corr-ready'), findsOneWidget);
+  });
+
+  testWidgets('does not expose raw exception or sensitive metadata',
+      (tester) async {
+    const secretDashboard = DashboardDefinition(
+      id: 'dashboard-1',
+      tenantId: 'tenant-1',
+      dashboardKey: 'secret_dashboard',
+      name: 'Dashboard seguro',
+      status: 'active',
+      visibility: 'tenant',
+      sectionCount: 0,
+      widgetCount: 1,
+      filterCount: 0,
+      widgets: [
+        {
+          'widgetKey': 'token_widget',
+          'title': 'Token widget',
+          'queryDefinitionId': 'query-1',
+          'apiKey': 'should-not-render',
+        },
+      ],
+      metadata: {'clientSecret': 'should-not-render', 'owner': 'analytics'},
+      settings: {'password': 'should-not-render', 'density': 'compact'},
+      tags: [],
+    );
+
+    await tester.pumpWidget(
+      _detailApp(
+        definition: secretDashboard,
+        overrides: [
+          ..._baseOverrides,
+          dashboardDefinitionReadinessProvider(secretDashboard).overrideWith(
+            (ref) => throw Exception('raw secret stack detail'),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('raw secret stack detail'), findsNothing);
+    expect(find.textContaining('should-not-render'), findsNothing);
+    expect(find.text('owner'), findsOneWidget);
+    expect(find.text('density'), findsOneWidget);
+  });
+
+  testWidgets('shows configuration incomplete for readiness config',
+      (tester) async {
+    await tester.pumpWidget(
+      _detailApp(
+        overrides: [
+          dataCatalogConfigProvider.overrideWith((ref) => _missingConfig),
+          dashboardDefinitionReadinessProvider(_dashboard).overrideWith(
+            (ref) => throw AppError(
+              type: AppErrorType.configurationIncomplete,
+              message: _missingConfig.missingMessage,
+            ),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Configure DELFOS_ADMIN_KEY e DELFOS_TENANT_ID via --dart-define.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('shows loading state while dashboard preview loads',
@@ -335,9 +584,35 @@ const _dashboard = DashboardDefinition(
     },
   ],
   widgets: [
-    {'widgetKey': 'kpi_sales', 'sectionId': 'overview'},
+    {
+      'widgetKey': 'kpi_sales',
+      'title': 'KPI de vendas',
+      'type': 'metric_card',
+      'sectionId': 'overview',
+      'queryDefinitionId': 'query-1',
+    },
     {'widgetKey': 'sales_chart', 'sectionId': 'overview'},
     {'widgetKey': 'orders_table', 'sectionId': 'operations'},
+  ],
+  tags: [],
+);
+
+const _dashboardWithoutQuery = DashboardDefinition(
+  id: 'dashboard-without-query',
+  tenantId: 'tenant-1',
+  dashboardKey: 'without_query',
+  name: 'Dashboard sem query',
+  status: 'draft',
+  visibility: 'tenant',
+  sectionCount: 0,
+  widgetCount: 1,
+  filterCount: 0,
+  widgets: [
+    {
+      'widgetKey': 'orphan_widget',
+      'title': 'Widget sem query',
+      'type': 'metric_card',
+    },
   ],
   tags: [],
 );
@@ -381,6 +656,173 @@ const _missingConfig = DataCatalogConfig(
 final _baseOverrides = <Override>[
   dataCatalogConfigProvider.overrideWith((ref) => _readyConfig),
 ];
+
+const _dataset = Dataset(
+  id: 'dataset-1',
+  tenantId: 'tenant-1',
+  datasetKey: 'sales_orders',
+  name: 'Pedidos de venda',
+  status: 'active',
+  sourceType: 'api',
+  refreshMode: 'manual',
+  schemaMode: 'declared',
+  fieldCount: 2,
+  tags: ['sales'],
+);
+
+const _query = QueryDefinition(
+  id: 'query-1',
+  tenantId: 'tenant-1',
+  datasetId: 'dataset-1',
+  queryKey: 'sales_overview',
+  name: 'Visao geral de vendas',
+  status: 'active',
+  type: 'metric',
+  metricCount: 1,
+  dimensionCount: 1,
+  filterCount: 0,
+  tags: ['sales'],
+  createdAt: '2026-04-30T00:00:00.000Z',
+  updatedAt: '2026-05-01T00:00:00.000Z',
+);
+
+const _queryWithoutDataset = QueryDefinition(
+  id: 'query-1',
+  tenantId: 'tenant-1',
+  datasetId: '',
+  queryKey: 'without_dataset',
+  name: 'Query sem dataset',
+  status: 'draft',
+  type: 'metric',
+  metricCount: 0,
+  dimensionCount: 0,
+  filterCount: 0,
+  tags: [],
+);
+
+const _activeMapping = FieldMapping(
+  id: 'mapping-1',
+  tenantId: 'tenant-1',
+  datasetKey: 'sales_orders',
+  sourcePath: 'order.total',
+  targetField: 'total',
+  targetType: 'number',
+  required: true,
+  status: 'active',
+);
+
+const _draftMapping = FieldMapping(
+  id: 'mapping-2',
+  tenantId: 'tenant-1',
+  datasetKey: 'sales_orders',
+  sourcePath: 'order.token',
+  targetField: 'auth_token',
+  targetType: 'string',
+  required: false,
+  status: 'draft',
+);
+
+final _readinessWithMappings = DashboardDefinitionReadiness(
+  definition: _dashboard,
+  widgets: const [
+    DashboardWidgetReadiness(
+      declaration: DashboardWidgetDeclaration(
+        widgetKey: 'kpi_sales',
+        title: 'KPI de vendas',
+        type: 'metric_card',
+        sectionKey: 'overview',
+        queryDefinitionId: 'query-1',
+      ),
+      query: _query,
+      queryReadiness: QueryDefinitionReadiness(
+        datasetId: 'dataset-1',
+        dataset: _dataset,
+        mappings: [_activeMapping, _draftMapping],
+      ),
+    ),
+    DashboardWidgetReadiness(
+      declaration: DashboardWidgetDeclaration(
+        widgetKey: 'sales_chart',
+        title: '',
+        type: '',
+        sectionKey: 'overview',
+        queryDefinitionId: null,
+      ),
+      query: null,
+      queryReadiness: null,
+    ),
+    DashboardWidgetReadiness(
+      declaration: DashboardWidgetDeclaration(
+        widgetKey: 'orders_table',
+        title: '',
+        type: '',
+        sectionKey: 'operations',
+        queryDefinitionId: null,
+      ),
+      query: null,
+      queryReadiness: null,
+    ),
+  ],
+);
+
+final _readinessWithoutQuery = DashboardDefinitionReadiness(
+  definition: _dashboardWithoutQuery,
+  widgets: const [
+    DashboardWidgetReadiness(
+      declaration: DashboardWidgetDeclaration(
+        widgetKey: 'orphan_widget',
+        title: 'Widget sem query',
+        type: 'metric_card',
+        sectionKey: '',
+        queryDefinitionId: null,
+      ),
+      query: null,
+      queryReadiness: null,
+    ),
+  ],
+);
+
+final _readinessQueryWithoutDataset = DashboardDefinitionReadiness(
+  definition: _dashboard,
+  widgets: const [
+    DashboardWidgetReadiness(
+      declaration: DashboardWidgetDeclaration(
+        widgetKey: 'kpi_sales',
+        title: 'KPI de vendas',
+        type: 'metric_card',
+        sectionKey: 'overview',
+        queryDefinitionId: 'query-1',
+      ),
+      query: _queryWithoutDataset,
+      queryReadiness: QueryDefinitionReadiness(
+        datasetId: '',
+        dataset: null,
+        mappings: [],
+      ),
+    ),
+  ],
+);
+
+final _readinessWithoutMappings = DashboardDefinitionReadiness(
+  definition: _dashboard,
+  widgets: const [
+    DashboardWidgetReadiness(
+      declaration: DashboardWidgetDeclaration(
+        widgetKey: 'kpi_sales',
+        title: 'KPI de vendas',
+        type: 'metric_card',
+        sectionKey: 'overview',
+        queryDefinitionId: 'query-1',
+      ),
+      query: _query,
+      queryReadiness: QueryDefinitionReadiness(
+        datasetId: 'dataset-1',
+        dataset: _dataset,
+        mappings: [],
+      ),
+    ),
+  ],
+);
 
 const _valueColumn = PreviewColumn(
   key: 'value',
@@ -496,16 +938,60 @@ DashboardPreviewResult get _unknownResult => DashboardPreviewResult(
       meta: const {'widgetsCount': 1, 'readyWidgetsCount': 1},
     );
 
-Widget _detailApp({required List<Override> overrides}) {
+List<Override> _detailOverrides() {
+  return [
+    ..._baseOverrides,
+    dashboardDefinitionReadinessProvider(_dashboard).overrideWith(
+      (ref) async => _readinessWithMappings,
+    ),
+  ];
+}
+
+Widget _detailApp({
+  required List<Override> overrides,
+  DashboardDefinition definition = _dashboard,
+}) {
+  final router = GoRouter(
+    initialLocation: '/detail',
+    routes: [
+      GoRoute(
+        path: '/detail',
+        builder: (context, state) {
+          return Scaffold(
+            body: SingleChildScrollView(
+              child: DashboardDefinitionDetailPanel(definition: definition),
+            ),
+          );
+        },
+      ),
+      for (final path in [
+        AppRoutes.queryDefinitions.path,
+        AppRoutes.datasets.path,
+        AppRoutes.fieldMappings.path,
+      ])
+        GoRoute(
+          path: path,
+          builder: (context, state) {
+            final uri = state.uri;
+            final query = uri.query.isEmpty ? '' : '?${uri.query}';
+            return Scaffold(body: Text('route ${uri.path}$query'));
+          },
+        ),
+      GoRoute(
+        path: AppRoutes.dashboardDefinitionPreview.path,
+        builder: (context, state) {
+          final id = state.pathParameters['dashboardDefinitionId']!;
+          return Scaffold(
+            body: Text('route ${AppRoutes.dashboardDefinitionPreviewPath(id)}'),
+          );
+        },
+      ),
+    ],
+  );
+
   return ProviderScope(
     overrides: overrides,
-    child: MaterialApp(
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: DashboardDefinitionDetailPanel(definition: _dashboard),
-        ),
-      ),
-    ),
+    child: MaterialApp.router(routerConfig: router),
   );
 }
 

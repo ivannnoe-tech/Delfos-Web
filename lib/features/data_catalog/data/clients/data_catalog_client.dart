@@ -48,6 +48,18 @@ class DataCatalogClient {
     );
   }
 
+  Future<QueryDefinitionDto> fetchQueryDefinitionById({
+    required String tenantId,
+    required String queryDefinitionId,
+  }) async {
+    final response = await _apiClient.get(
+      '/api/v1/query-definitions/$queryDefinitionId',
+      queryParameters: {'tenantId': tenantId},
+    );
+
+    return QueryDefinitionDto.fromJson(response.data as Map<String, Object?>);
+  }
+
   Future<ListResponseDto<DashboardDefinitionDto>> fetchDashboardDefinitions({
     required String tenantId,
   }) async {

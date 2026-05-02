@@ -2,6 +2,7 @@ import 'package:delfos_web/core/router/routes.dart';
 import 'package:delfos_web/features/data_catalog/application/data_catalog_config_provider.dart';
 import 'package:delfos_web/features/data_catalog/application/dataset_field_mappings_provider.dart';
 import 'package:delfos_web/features/data_catalog/application/data_catalog_providers.dart';
+import 'package:delfos_web/features/data_catalog/application/dashboard_definition_readiness_provider.dart';
 import 'package:delfos_web/features/data_catalog/domain/dashboard_definition.dart';
 import 'package:delfos_web/features/data_catalog/domain/dataset.dart';
 import 'package:delfos_web/features/data_catalog/domain/query_definition.dart';
@@ -124,6 +125,7 @@ void main() {
         overrides: [
           dataCatalogConfigProvider.overrideWith((ref) => _readyConfig),
           dashboardDefinitionsProvider.overrideWith((ref) async => _dashboards),
+          _dashboardReadinessOverride,
         ],
       ),
     );
@@ -138,7 +140,7 @@ void main() {
     expect(find.text('Dashboard financeiro'), findsWidgets);
   });
 
-  testWidgets('dashboard definitions list has no detail side panel',
+  testWidgets('dashboard definitions show declarative detail panel',
       (tester) async {
     await tester.pumpWidget(
       _TestApp(
@@ -146,13 +148,15 @@ void main() {
         overrides: [
           dataCatalogConfigProvider.overrideWith((ref) => _readyConfig),
           dashboardDefinitionsProvider.overrideWith((ref) async => _dashboards),
+          _dashboardReadinessOverride,
         ],
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Resumo'), findsNothing);
-    expect(find.text('Preview Demo'), findsNothing);
+    expect(find.text('Resumo'), findsOneWidget);
+    expect(find.text('Preview Demo'), findsOneWidget);
+    expect(find.text('Queries / Prontidao'), findsOneWidget);
     expect(find.text('Dashboard comercial'), findsWidgets);
     expect(find.text('Dashboard financeiro'), findsWidgets);
   });
@@ -186,6 +190,7 @@ void main() {
         overrides: [
           dataCatalogConfigProvider.overrideWith((ref) => _readyConfig),
           dashboardDefinitionsProvider.overrideWith((ref) async => _dashboards),
+          _dashboardReadinessOverride,
         ],
         child: MaterialApp.router(routerConfig: router),
       ),
@@ -223,7 +228,25 @@ final _catalogOverrides = <Override>[
   ),
   queryDefinitionsProvider.overrideWith((ref) async => _queries),
   dashboardDefinitionsProvider.overrideWith((ref) async => _dashboards),
+  _dashboardReadinessOverride,
 ];
+
+final _dashboardReadinessOverride =
+    dashboardDefinitionReadinessProvider.overrideWith(
+  (ref, definition) async {
+    return DashboardDefinitionReadiness(
+      definition: definition,
+      widgets: [
+        for (final widget in definition.widgets)
+          DashboardWidgetReadiness(
+            declaration: DashboardWidgetDeclaration.fromMap(widget),
+            query: null,
+            queryReadiness: null,
+          ),
+      ],
+    );
+  },
+);
 
 const _datasets = [
   Dataset(
@@ -293,6 +316,14 @@ const _dashboards = [
     sectionCount: 1,
     widgetCount: 3,
     filterCount: 1,
+    widgets: [
+      {
+        'widgetKey': 'kpi_sales',
+        'title': 'KPI de vendas',
+        'type': 'metric_card',
+        'queryDefinitionId': 'query-1',
+      },
+    ],
     tags: ['sales'],
   ),
   DashboardDefinition(

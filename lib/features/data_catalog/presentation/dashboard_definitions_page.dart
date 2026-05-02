@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/routes.dart';
+import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/delfos_widgets.dart';
 import '../application/data_catalog_config_provider.dart';
 import '../application/data_catalog_providers.dart';
 import '../domain/dashboard_definition.dart';
+import 'widgets/dashboard_definition_detail_panel.dart';
 
 class DashboardDefinitionsPage extends ConsumerStatefulWidget {
   const DashboardDefinitionsPage({super.key});
@@ -21,6 +23,7 @@ class _DashboardDefinitionsPageState
   final _searchController = TextEditingController();
   String _selectedStatus = allFilterValue;
   String _selectedVisibility = allFilterValue;
+  String? _selectedId;
 
   @override
   void dispose() {
@@ -60,6 +63,12 @@ class _DashboardDefinitionsPageState
 
   Widget _buildContent(List<DashboardDefinition> items) {
     final filtered = _filter(items);
+    final implicitSelection =
+        MediaQuery.sizeOf(context).width >= DelfosBreakpoints.mobile;
+    final selected = _selectedDefinition(
+      filtered,
+      implicitSelection: implicitSelection,
+    );
 
     return CatalogPageScaffold(
       title: 'Definicoes de dashboards',
@@ -125,51 +134,55 @@ class _DashboardDefinitionsPageState
           ),
         ],
       ),
-      content: CatalogEntityList(
-        maxColumns: 2,
-        minCardWidth: 560,
-        emptyTitle: items.isEmpty
-            ? 'Nenhuma definicao encontrada'
-            : 'Nenhuma definicao corresponde aos filtros',
-        emptyDescription: items.isEmpty
-            ? 'Crie dashboard definitions na API para este tenant.'
-            : 'Ajuste a busca ou remova filtros para ampliar os resultados.',
-        children: [
-          for (final definition in filtered)
-            CatalogEntityCard(
-              title: definition.name,
-              subtitle: definition.dashboardKey,
-              description: definition.description,
-              onTap: () => _openPreview(definition.id),
-              onTrailingAction: () => _openPreview(definition.id),
-              trailingActionTooltip: 'Abrir preview em tela cheia',
-              badges: [
-                CatalogBadge(
-                  label: definition.status,
-                  tone: statusTone(definition.status),
-                ),
-                CatalogBadge(
-                  label: definition.visibility,
-                  tone: typeTone(definition.visibility),
-                ),
-              ],
-              metrics: [
-                CatalogMetric(
-                  label: 'Secoes',
-                  value: '${definition.sectionCount}',
-                ),
-                CatalogMetric(
-                  label: 'Widgets',
-                  value: '${definition.widgetCount}',
-                ),
-                CatalogMetric(
-                  label: 'Filtros',
-                  value: '${definition.filterCount}',
-                ),
-              ],
-              tags: definition.tags,
-            ),
-        ],
+      content: CatalogTwoPaneLayout(
+        list: CatalogEntityList(
+          emptyTitle: items.isEmpty
+              ? 'Nenhuma definicao encontrada'
+              : 'Nenhuma definicao corresponde aos filtros',
+          emptyDescription: items.isEmpty
+              ? 'Crie dashboard definitions na API para este tenant.'
+              : 'Ajuste a busca ou remova filtros para ampliar os resultados.',
+          children: [
+            for (final definition in filtered)
+              CatalogEntityCard(
+                title: definition.name,
+                subtitle: definition.dashboardKey,
+                description: definition.description,
+                isSelected: selected?.id == definition.id,
+                onTap: () => setState(() => _selectedId = definition.id),
+                onTrailingAction: () => _openPreview(definition.id),
+                trailingActionTooltip: 'Abrir preview em tela cheia',
+                badges: [
+                  CatalogBadge(
+                    label: definition.status,
+                    tone: statusTone(definition.status),
+                  ),
+                  CatalogBadge(
+                    label: definition.visibility,
+                    tone: typeTone(definition.visibility),
+                  ),
+                ],
+                metrics: [
+                  CatalogMetric(
+                    label: 'Secoes',
+                    value: '${definition.sectionCount}',
+                  ),
+                  CatalogMetric(
+                    label: 'Widgets',
+                    value: '${definition.widgetCount}',
+                  ),
+                  CatalogMetric(
+                    label: 'Filtros',
+                    value: '${definition.filterCount}',
+                  ),
+                ],
+                tags: definition.tags,
+              ),
+          ],
+        ),
+        detail: selected == null
+            ? null
+            : DashboardDefinitionDetailPanel(definition: selected),
       ),
     );
   }
@@ -189,6 +202,27 @@ class _DashboardDefinitionsPageState
 
       return matchesSearch && matchesStatus && matchesVisibility;
     }).toList(growable: false);
+  }
+
+  DashboardDefinition? _selectedDefinition(
+    List<DashboardDefinition> items, {
+    required bool implicitSelection,
+  }) {
+    if (items.isEmpty) {
+      return null;
+    }
+
+    for (final item in items) {
+      if (item.id == _selectedId) {
+        return item;
+      }
+    }
+
+    if (!implicitSelection) {
+      return null;
+    }
+
+    return items.first;
   }
 
   void _openPreview(String dashboardDefinitionId) {

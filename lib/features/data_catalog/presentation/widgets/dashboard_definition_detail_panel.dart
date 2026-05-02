@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../../../core/security/sensitive_values.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../domain/dashboard_definition.dart';
+import 'dashboard_definition_readiness_sections.dart';
 import 'dashboard_preview_demo_panel.dart';
 
 class DashboardDefinitionDetailPanel extends StatelessWidget {
@@ -33,6 +35,12 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
           ],
         ),
         CatalogDetailSection(
+          title: 'Queries / Prontidao',
+          children: [
+            DashboardDefinitionReadinessBlock(definition: definition),
+          ],
+        ),
+        CatalogDetailSection(
           title: 'Resumo',
           children: [
             CatalogDetailRow(
@@ -60,7 +68,9 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
         CatalogDetailSection(
           title: 'Layout',
           children: [
-            CatalogMetadataBlock(values: definition.layout),
+            CatalogMetadataBlock(
+              values: sanitizeDeclarativeMetadata(definition.layout),
+            ),
           ],
         ),
         CatalogDetailSection(
@@ -73,9 +83,14 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
                 CatalogTableColumn('Order'),
                 CatalogTableColumn('Layout'),
               ],
-              rows: rowsFromMaps(
+              rows: _safeRowsFromMaps(
                 definition.sections,
-                const ['key', 'title', 'order', 'layout'],
+                const [
+                  ['sectionKey', 'key', 'id'],
+                  ['title'],
+                  ['order'],
+                  ['layout'],
+                ],
               ),
             ),
           ],
@@ -91,14 +106,14 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
                 CatalogTableColumn('Section'),
                 CatalogTableColumn('Query'),
               ],
-              rows: rowsFromMaps(
+              rows: _safeRowsFromMaps(
                 definition.widgets,
                 const [
-                  'key',
-                  'title',
-                  'type',
-                  'sectionKey',
-                  'queryDefinitionId',
+                  ['widgetKey', 'key', 'id'],
+                  ['title'],
+                  ['type'],
+                  ['sectionKey', 'sectionId'],
+                  ['queryDefinitionId'],
                 ],
               ),
             ),
@@ -115,9 +130,15 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
                 CatalogTableColumn('Operator'),
                 CatalogTableColumn('Required'),
               ],
-              rows: rowsFromMaps(
+              rows: _safeRowsFromMaps(
                 definition.filters,
-                const ['key', 'label', 'field', 'operator', 'required'],
+                const [
+                  ['filterKey', 'key', 'id'],
+                  ['label'],
+                  ['field'],
+                  ['operator'],
+                  ['required'],
+                ],
               ),
             ),
           ],
@@ -127,14 +148,42 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
           children: [
             const CatalogDetailLabel(label: 'Metadata'),
             const SizedBox(height: 4),
-            CatalogMetadataBlock(values: definition.metadata),
+            CatalogMetadataBlock(
+              values: sanitizeDeclarativeMetadata(definition.metadata),
+            ),
             const SizedBox(height: 8),
             const CatalogDetailLabel(label: 'Settings'),
             const SizedBox(height: 4),
-            CatalogMetadataBlock(values: definition.settings),
+            CatalogMetadataBlock(
+              values: sanitizeDeclarativeMetadata(definition.settings),
+            ),
           ],
         ),
       ],
     );
   }
+}
+
+List<List<String>> _safeRowsFromMaps(
+  List<Map<String, Object?>> items,
+  List<List<String>> keyGroups,
+) {
+  return [
+    for (final item in items)
+      [
+        for (final keys in keyGroups)
+          displayValue(_readFirstSafeValue(item, keys)),
+      ],
+  ];
+}
+
+Object? _readFirstSafeValue(Map<String, Object?> item, List<String> keys) {
+  final sanitized = sanitizeDeclarativeMetadata(item);
+  for (final key in keys) {
+    final value = sanitized[key];
+    if (value != null) {
+      return value;
+    }
+  }
+  return null;
 }

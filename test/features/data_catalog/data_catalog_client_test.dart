@@ -38,6 +38,20 @@ void main() {
     expect(apiClient.queryParameters, {'tenantId': 'tenant-1'});
   });
 
+  test('fetchQueryDefinitionById calls the foundation query detail endpoint',
+      () async {
+    final apiClient = _FakeApiClient(_minimalQueryDefinitionResponse());
+    final client = DataCatalogClient(apiClient);
+
+    await client.fetchQueryDefinitionById(
+      tenantId: 'tenant-1',
+      queryDefinitionId: 'query-1',
+    );
+
+    expect(apiClient.path, '/api/v1/query-definitions/query-1');
+    expect(apiClient.queryParameters, {'tenantId': 'tenant-1'});
+  });
+
   test('fetchDashboardDefinitions calls the foundation dashboard endpoint',
       () async {
     final apiClient = _FakeApiClient({'items': <Object?>[]});
@@ -125,6 +139,24 @@ Map<String, Object?> _minimalDatasetResponse() => {
       'schemaMode': 'declared',
       'fields': <Object?>[],
       'primaryKeyFields': <Object?>[],
+      'tags': <Object?>[],
+      'metadata': <String, Object?>{},
+      'settings': <String, Object?>{},
+    };
+
+Map<String, Object?> _minimalQueryDefinitionResponse() => {
+      'id': 'query-1',
+      'tenantId': 'tenant-1',
+      'datasetId': 'dataset-1',
+      'queryKey': 'sales_overview',
+      'name': 'Visao geral de vendas',
+      'status': 'active',
+      'type': 'metric',
+      'metrics': <Object?>[],
+      'dimensions': <Object?>[],
+      'filters': <Object?>[],
+      'sorts': <Object?>[],
+      'allowedGranularities': <Object?>[],
       'tags': <Object?>[],
       'metadata': <String, Object?>{},
       'settings': <String, Object?>{},
