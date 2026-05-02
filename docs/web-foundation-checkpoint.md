@@ -14,7 +14,14 @@ O estado atual e intencionalmente foundation: util, navegavel e validado, mas
 ainda nao e a UI premium final do produto. Referencias HTML/mockups devem ser
 tratadas como direcao visual futura, nao como fonte para copia literal.
 
-O ciclo declarativo revisado neste checkpoint e:
+O ciclo declarativo revisado neste checkpoint segue a navegação demonstrável do
+MVP:
+
+```text
+Fontes -> Credenciais -> De-Para -> Datasets -> Queries -> Dashboards -> Relatórios
+```
+
+O vínculo técnico entre entidades continua:
 
 ```text
 connection
@@ -30,6 +37,24 @@ connection
 Esse ciclo e apenas foundation/declarativo. Ele nao executa query real, nao
 testa conexao real, nao faz discovery real, nao faz sync/ingestao e nao usa
 conector real ou local agent.
+
+## 1.1 Hardening MVP declarativo
+
+O shell e as telas principais foram revisados para manter a mesma linguagem de
+foundation administrativa:
+
+- sidebar em ordem de demo: Fontes, Credenciais, De-Para, Datasets, Queries,
+  Dashboards e Relatórios;
+- labels visuais principais em PT-BR, com acentos quando aplicável;
+- ações de mutação ocultas para `viewer`;
+- `owner`, `admin` e `operator` mantêm as ações permitidas por cada contrato
+  atual;
+- erros visíveis continuam passando por `AppError`/views sanitizadas com
+  `requestId` e `correlationId` quando disponíveis;
+- campos com nomes sensíveis continuam omitidos em tags, metadata, settings,
+  options, visualization, filters, parameters, exportOptions, blocks, widgets e
+  sections antes de renderizar e, quando aplicável, antes de enviar payload;
+- previews continuam demonstrativos e reports não possuem preview/export real.
 
 ## 2. Configuracao atual
 
@@ -56,10 +81,10 @@ Wasm permanece futuro/experimental.
 
 - Home tecnica.
 - Status da API.
-- `/catalog/datasets`.
 - `/catalog/connections`.
 - `/catalog/credentials`.
 - `/catalog/field-mappings`.
+- `/catalog/datasets`.
 - `/catalog/query-definitions`.
 - `/catalog/dashboard-definitions`.
 - `/catalog/report-definitions`.

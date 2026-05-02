@@ -156,7 +156,7 @@ void main() {
 
     expect(find.text('Resumo'), findsOneWidget);
     expect(find.text('Preview Demo'), findsOneWidget);
-    expect(find.text('Queries / Prontidao'), findsOneWidget);
+    expect(find.text('Queries / Prontidão'), findsOneWidget);
     expect(find.text('Dashboard comercial'), findsWidgets);
     expect(find.text('Dashboard financeiro'), findsWidgets);
   });

@@ -47,11 +47,11 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
           ],
         ),
         CatalogDetailSection(
-          title: 'Acoes declarativas',
+          title: 'Ações declarativas',
           children: [
             Text(
               mutationMessage ??
-                  'Dashboard declarativo. Edicao e runtime final pertencem a fases futuras.',
+                  'Dashboard declarativo. Edição e runtime final pertencem a fases futuras.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -80,7 +80,7 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
           ],
         ),
         CatalogDetailSection(
-          title: 'Queries / Prontidao',
+          title: 'Queries / Prontidão',
           children: [
             DashboardDefinitionReadinessBlock(definition: definition),
           ],
@@ -89,7 +89,7 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
           title: 'Resumo',
           children: [
             CatalogDetailRow(
-              label: 'Descricao',
+              label: 'Descrição',
               value: definition.description,
             ),
             CatalogDetailRow(
@@ -119,7 +119,7 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
           ],
         ),
         CatalogDetailSection(
-          title: 'Secoes',
+          title: 'Seções',
           children: [
             CatalogDetailTable(
               columns: const [

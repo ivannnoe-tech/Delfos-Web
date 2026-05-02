@@ -35,10 +35,10 @@ class FieldMappingsConfig {
 
   String get mutationMessage {
     if (canMutateFieldMappings) {
-      return 'Criacao, edicao e desativacao usam contratos administrativos declarativos.';
+      return 'Criação, edição e desativação usam contratos administrativos declarativos.';
     }
 
-    return 'Criacao, edicao e desativacao exigem DELFOS_ACTOR_ROLE=owner, admin ou operator.';
+    return 'Criação, edição e desativação exigem DELFOS_ACTOR_ROLE=owner, admin ou operator.';
   }
 
   String get missingMessage {
@@ -48,7 +48,7 @@ class FieldMappingsConfig {
     ];
 
     if (missing.isEmpty) {
-      return 'Configuracao temporaria pronta para consultar mapeamentos.';
+      return 'Configuração temporária pronta para consultar mapeamentos.';
     }
 
     return 'Configure ${missing.join(' e ')} via --dart-define.';

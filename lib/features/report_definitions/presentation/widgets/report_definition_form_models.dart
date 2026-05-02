@@ -154,7 +154,7 @@ String? requiredReportDefinitionText(String? value) {
     return 'Informe este campo.';
   }
   if (looksSensitiveValue(normalized)) {
-    return 'Nao informe valores sensiveis.';
+    return 'Não informe valores sensíveis.';
   }
   return null;
 }
@@ -165,7 +165,7 @@ String? optionalReportDefinitionSafeText(String? value) {
     return null;
   }
   if (looksSensitiveValue(normalized)) {
-    return 'Nao informe valores sensiveis.';
+    return 'Não informe valores sensíveis.';
   }
   return null;
 }
@@ -199,7 +199,7 @@ String? validReportDefinitionOptionalColumns(String? value) {
 String? validReportDefinitionTags(String? value) {
   for (final item in reportDefinitionCsvValues(value ?? '')) {
     if (looksSensitiveValue(item)) {
-      return 'Nao informe tags sensiveis.';
+      return 'Não informe tags sensíveis.';
     }
     if (!RegExp(r'^[a-z0-9]+(?:[-_][a-z0-9]+)*$').hasMatch(item)) {
       return 'Tag invalida: $item.';

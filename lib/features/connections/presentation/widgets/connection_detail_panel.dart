@@ -15,6 +15,8 @@ class ConnectionDetailPanel extends StatelessWidget {
     required this.canMutateCredentialAssociation,
     required this.associationContractSupported,
     required this.credentialAssociationMessage,
+    required this.canMutateConnection,
+    required this.connectionMutationMessage,
     required this.onRetryCredentials,
     required this.onAssociateCredential,
     required this.onRemoveCredentialAssociation,
@@ -27,6 +29,8 @@ class ConnectionDetailPanel extends StatelessWidget {
   final bool canMutateCredentialAssociation;
   final bool associationContractSupported;
   final String credentialAssociationMessage;
+  final bool canMutateConnection;
+  final String connectionMutationMessage;
   final VoidCallback onRetryCredentials;
   final VoidCallback onAssociateCredential;
   final VoidCallback onRemoveCredentialAssociation;
@@ -57,7 +61,7 @@ class ConnectionDetailPanel extends StatelessWidget {
             _Notice(),
             const SizedBox(height: DelfosSpacing.md),
             CatalogDetailRow(label: 'Nome', value: connection.name),
-            CatalogDetailRow(label: 'Descricao', value: connection.description),
+            CatalogDetailRow(label: 'Descrição', value: connection.description),
             CatalogDetailRow(label: 'Provider', value: connection.provider),
             CatalogDetailRow(label: 'Tipo', value: connection.type),
             CatalogDetailRow(
@@ -71,12 +75,21 @@ class ConnectionDetailPanel extends StatelessWidget {
               monospace: true,
             ),
             const SizedBox(height: DelfosSpacing.sm),
-            DelfosButton(
-              label: 'Editar metadados',
-              icon: Icons.edit_outlined,
-              onPressed: onEdit,
-              variant: DelfosButtonVariant.secondary,
+            Text(
+              connectionMutationMessage,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
             ),
+            if (canMutateConnection) ...[
+              const SizedBox(height: DelfosSpacing.sm),
+              DelfosButton(
+                label: 'Editar metadados',
+                icon: Icons.edit_outlined,
+                onPressed: onEdit,
+                variant: DelfosButtonVariant.secondary,
+              ),
+            ],
           ],
         ),
         CatalogDetailSection(
@@ -89,8 +102,8 @@ class ConnectionDetailPanel extends StatelessWidget {
             CatalogDetailRow(
               label: 'credentialRef',
               value: connection.hasCredentialReference
-                  ? 'Referencia cadastrada na API'
-                  : 'Nao informado',
+                  ? 'Referência cadastrada na API'
+                  : 'Não informado',
             ),
             const CatalogDetailLabel(label: 'Allowed headers'),
             const SizedBox(height: 4),
@@ -119,8 +132,8 @@ class ConnectionDetailPanel extends StatelessWidget {
           title: 'Datasets vinculados',
           children: [
             Text(
-              'Este contrato de connections nao retorna datasets vinculados. '
-              'A relacao continua disponivel de forma segura nos datasets declarativos.',
+              'Este contrato de connections não retorna datasets vinculados. '
+              'A relação continua disponível de forma segura nos datasets declarativos.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -157,9 +170,9 @@ class _Notice extends StatelessWidget {
         borderRadius: BorderRadius.circular(DelfosRadius.sm),
       ),
       child: Text(
-        'Connection declarativa nesta fase. Nao ha chamada externa real, '
-        'validacao real de credencial ou acesso a banco/API de cliente. '
-        'Teste real de conexao, descoberta de schema e sync serao executados '
+        'Connection declarativa nesta fase. Não há chamada externa real, '
+        'validação real de credencial ou acesso a banco/API de cliente. '
+        'Teste real de conexão, descoberta de schema e sync serão executados '
         'futuramente pelo delfos-connectors/local agent.',
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,

@@ -77,12 +77,6 @@ class DelfosSidebar extends StatelessWidget {
                     collapsed: collapsed,
                   ),
                   _SidebarItem(
-                    icon: Icons.storage_outlined,
-                    label: 'Datasets',
-                    path: AppRoutes.datasets.path,
-                    collapsed: collapsed,
-                  ),
-                  _SidebarItem(
                     icon: Icons.cable_outlined,
                     label: 'Fontes',
                     path: AppRoutes.connections.path,
@@ -101,8 +95,14 @@ class DelfosSidebar extends StatelessWidget {
                     collapsed: collapsed,
                   ),
                   _SidebarItem(
+                    icon: Icons.storage_outlined,
+                    label: 'Datasets',
+                    path: AppRoutes.datasets.path,
+                    collapsed: collapsed,
+                  ),
+                  _SidebarItem(
                     icon: Icons.manage_search_outlined,
-                    label: 'Consultas',
+                    label: 'Queries',
                     path: AppRoutes.queryDefinitions.path,
                     collapsed: collapsed,
                   ),
@@ -114,7 +114,7 @@ class DelfosSidebar extends StatelessWidget {
                   ),
                   _SidebarItem(
                     icon: Icons.description_outlined,
-                    label: 'Relatorios',
+                    label: 'Relatórios',
                     path: AppRoutes.reportDefinitions.path,
                     collapsed: collapsed,
                   ),

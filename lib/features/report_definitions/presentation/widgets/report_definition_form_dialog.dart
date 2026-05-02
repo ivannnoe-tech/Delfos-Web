@@ -196,7 +196,7 @@ class _ReportDefinitionFormDialogState
                     const SizedBox(height: DelfosSpacing.sm),
                     TextFormField(
                       controller: _descriptionController,
-                      decoration: const InputDecoration(labelText: 'Descricao'),
+                      decoration: const InputDecoration(labelText: 'Descrição'),
                       maxLines: 2,
                       validator: optionalReportDefinitionSafeText,
                     ),
@@ -233,7 +233,7 @@ class _ReportDefinitionFormDialogState
                 _FormBlock(
                   title: 'Origem declarativa',
                   description:
-                      'Referencias opcionais. Nenhuma query ou dashboard real e executado.',
+                      'Referências opcionais. Nenhuma query ou dashboard real é executado.',
                   children: [
                     _NullableReferenceField(
                       label: 'Query definition opcional',
@@ -272,7 +272,7 @@ class _ReportDefinitionFormDialogState
                 ),
                 const SizedBox(height: DelfosSpacing.md),
                 _FormBlock(
-                  title: 'Estrutura do relatorio',
+                  title: 'Estrutura do relatório',
                   description:
                       'Layout, secoes e blocos sao declarativos e seguros.',
                   children: [
@@ -332,7 +332,7 @@ class _ReportDefinitionFormDialogState
                 _FormBlock(
                   title: 'Parametros, filtros e exportacao declarativa',
                   description:
-                      'Exportacao real sera fase futura. PDF/Excel/CSV ainda nao sao gerados.',
+                      'Exportação real será fase futura. PDF/Excel/CSV ainda não são gerados.',
                   children: [
                     _JsonField(
                       controller: _filtersController,
@@ -350,7 +350,7 @@ class _ReportDefinitionFormDialogState
                       controller: _exportOptionsController,
                       label: 'Export options JSON',
                       helper:
-                          'Objeto declarativo. Nao gera PDF, Excel ou CSV real.',
+                          'Objeto declarativo. Não gera PDF, Excel ou CSV real.',
                       validator: validReportDefinitionJsonObject,
                     ),
                   ],
@@ -375,13 +375,13 @@ class _ReportDefinitionFormDialogState
                       controller: _metadataController,
                       label: 'Metadata segura JSON',
                       helper:
-                          'Objeto declarativo. Chaves sensiveis serao omitidas.',
+                          'Objeto declarativo. Chaves sensíveis serão omitidas.',
                       validator: validReportDefinitionJsonObject,
                     ),
                     _JsonField(
                       controller: _settingsController,
                       label: 'Settings seguros JSON',
-                      helper: 'Objeto declarativo. Nao informe segredo.',
+                      helper: 'Objeto declarativo. Não informe segredo.',
                       validator: validReportDefinitionJsonObject,
                     ),
                   ],

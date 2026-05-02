@@ -24,17 +24,30 @@ class ConnectionsConfig {
   bool get canReadConnections =>
       adminKey.trim().isNotEmpty && tenantId.trim().isNotEmpty;
 
+  bool get canMutateConnections {
+    final role = actorRole.trim().toLowerCase();
+    return canReadConnections &&
+        (role == 'owner' || role == 'admin' || role == 'operator');
+  }
+
   bool get canMutateCredentialAssociation {
-    final role = actorRole.trim();
-    return role == 'owner' || role == 'admin' || role == 'operator';
+    return canMutateConnections;
   }
 
   String get credentialAssociationMessage {
     if (canMutateCredentialAssociation) {
-      return 'Associacao declarativa permitida pelo contrato atual de connections.';
+      return 'Associação declarativa permitida pelo contrato atual de connections.';
     }
 
-    return 'Associacao declarativa exige DELFOS_ACTOR_ROLE=owner, admin ou operator.';
+    return 'Associação declarativa exige DELFOS_ACTOR_ROLE=owner, admin ou operator.';
+  }
+
+  String get mutationMessage {
+    if (canMutateConnections) {
+      return 'Criação e edição usam contratos administrativos declarativos de connections.';
+    }
+
+    return 'Criação e edição exigem DELFOS_ACTOR_ROLE=owner, admin ou operator.';
   }
 
   String get missingMessage {
@@ -44,7 +57,7 @@ class ConnectionsConfig {
     ];
 
     if (missing.isEmpty) {
-      return 'Configuracao temporaria pronta para consultar fontes.';
+      return 'Configuração temporária pronta para consultar fontes.';
     }
 
     return 'Configure ${missing.join(' e ')} via --dart-define.';

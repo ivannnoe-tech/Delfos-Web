@@ -34,7 +34,7 @@ void main() {
     await tester.pumpWidget(_detailApp(overrides: _detailOverrides()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Queries / Prontidao'), findsOneWidget);
+    expect(find.text('Queries / Prontidão'), findsOneWidget);
     expect(find.text('Dashboard declarativo'), findsOneWidget);
     expect(find.text('Preview demonstrativo'), findsOneWidget);
     expect(find.text('Visao geral de vendas'), findsOneWidget);

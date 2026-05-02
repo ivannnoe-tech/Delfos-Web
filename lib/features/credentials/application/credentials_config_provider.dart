@@ -36,7 +36,7 @@ class CredentialsConfig {
     ];
 
     if (missing.isEmpty) {
-      return 'Configuracao temporaria pronta para consultar credenciais.';
+      return 'Configuração temporária pronta para consultar credenciais.';
     }
 
     return 'Configure ${missing.join(' e ')} via --dart-define.';
@@ -44,9 +44,9 @@ class CredentialsConfig {
 
   String get sensitiveMutationMessage {
     if (canMutateSensitiveCredentials) {
-      return 'Role temporaria permite operacoes sensiveis de credentials.';
+      return 'Role temporária permite operações sensíveis de credentials.';
     }
 
-    return 'Criacao, rotacao e revogacao exigem DELFOS_ACTOR_ROLE=owner ou admin.';
+    return 'Criação, rotação e revogação exigem DELFOS_ACTOR_ROLE=owner ou admin.';
   }
 }

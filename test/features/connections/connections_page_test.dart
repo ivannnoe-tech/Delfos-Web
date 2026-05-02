@@ -156,7 +156,7 @@ void main() {
 
     expect(find.text('Sem credencial associada'), findsOneWidget);
     expect(find.text('Associar credencial'), findsOneWidget);
-    expect(find.text('Remover associacao'), findsNothing);
+    expect(find.text('Remover associação'), findsNothing);
   });
 
   testWidgets('shows credential loading empty and sanitized error states',
@@ -174,7 +174,7 @@ void main() {
     );
     await tester.pump();
     expect(
-      find.text('Carregando credenciais disponiveis'),
+      find.text('Carregando credenciais disponíveis'),
       findsOneWidget,
     );
 
@@ -259,7 +259,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final removeAssociationButton = find.text('Remover associacao');
+    final removeAssociationButton = find.text('Remover associação');
     await tester.ensureVisible(removeAssociationButton);
     await tester.tap(removeAssociationButton);
     await tester.pumpAndSettle();
@@ -284,8 +284,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Credencial associada'), findsWidgets);
+    expect(find.text('Nova conexão'), findsNothing);
+    expect(find.text('Editar metadados'), findsNothing);
     expect(find.text('Associar credencial'), findsNothing);
-    expect(find.text('Remover associacao'), findsNothing);
+    expect(find.text('Remover associação'), findsNothing);
   });
 
   testWidgets('keeps association read-only when contract is unsupported',
@@ -303,11 +305,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('contrato atual da API nao permite'),
+      find.textContaining('contrato atual da API não permite'),
       findsWidgets,
     );
     expect(find.text('Associar credencial'), findsNothing);
-    expect(find.text('Remover associacao'), findsNothing);
+    expect(find.text('Remover associação'), findsNothing);
   });
 
   testWidgets('opens controlled declarative create dialog', (tester) async {
@@ -321,10 +323,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Nova conexao'));
+    await tester.tap(find.text('Nova conexão'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Nova conexao declarativa'), findsOneWidget);
+    expect(find.text('Nova conexão declarativa'), findsOneWidget);
     expect(find.text('URL base declarativa'), findsOneWidget);
     expect(
       find.textContaining('Nenhum teste real sera executado'),

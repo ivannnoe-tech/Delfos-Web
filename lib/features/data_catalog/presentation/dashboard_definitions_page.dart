@@ -52,7 +52,7 @@ class _DashboardDefinitionsPageState
       loading: () => _StateScaffold(
         onRefresh: () => ref.invalidate(dashboardDefinitionsProvider),
         child: const DelfosLoadingState(
-          message: 'Carregando definicoes de dashboards',
+          message: 'Carregando definições de dashboards',
         ),
       ),
       error: (error, stackTrace) => _StateScaffold(
@@ -79,9 +79,9 @@ class _DashboardDefinitionsPageState
     );
 
     return CatalogPageScaffold(
-      title: 'Definicoes de dashboards',
+      title: 'Definições de dashboards',
       description:
-          'Layouts, secoes e widgets declarativos para builders futuros.',
+          'Layouts, seções e widgets declarativos para builders futuros.',
       totalLabel: 'dashboards',
       totalValue: items.length,
       onRefresh: () => ref.invalidate(dashboardDefinitionsProvider),
@@ -96,12 +96,12 @@ class _DashboardDefinitionsPageState
         CatalogStat(
           label: 'Tenant',
           value: "${items.where((item) => item.visibility == 'tenant').length}",
-          description: 'visibilidade padrao',
+          description: 'visibilidade padrão',
           icon: Icons.business_outlined,
           tone: CatalogBadgeTone.primary,
         ),
         CatalogStat(
-          label: 'Secoes',
+          label: 'Seções',
           value:
               '${items.fold<int>(0, (sum, item) => sum + item.sectionCount)}',
           description: 'agrupamentos',
@@ -162,8 +162,8 @@ class _DashboardDefinitionsPageState
       content: CatalogTwoPaneLayout(
         list: CatalogEntityList(
           emptyTitle: items.isEmpty
-              ? 'Nenhuma definicao encontrada'
-              : 'Nenhuma definicao corresponde aos filtros',
+              ? 'Nenhuma definição encontrada'
+              : 'Nenhuma definição corresponde aos filtros',
           emptyDescription: items.isEmpty
               ? 'Crie dashboard definitions na API para este tenant.'
               : 'Ajuste a busca ou remova filtros para ampliar os resultados.',
@@ -189,7 +189,7 @@ class _DashboardDefinitionsPageState
                 ],
                 metrics: [
                   CatalogMetric(
-                    label: 'Secoes',
+                    label: 'Seções',
                     value: '${definition.sectionCount}',
                   ),
                   CatalogMetric(
@@ -287,7 +287,7 @@ class _DashboardDefinitionsPageState
         }
         _refresh();
       },
-      fallbackMessage: 'Nao foi possivel criar a dashboard definition.',
+      fallbackMessage: 'Não foi possível criar a dashboard definition.',
     );
   }
 
@@ -321,7 +321,7 @@ class _DashboardDefinitionsPageState
         }
         _refresh();
       },
-      fallbackMessage: 'Nao foi possivel atualizar a dashboard definition.',
+      fallbackMessage: 'Não foi possível atualizar a dashboard definition.',
     );
   }
 
@@ -331,8 +331,8 @@ class _DashboardDefinitionsPageState
       builder: (context) => AlertDialog(
         title: const Text('Arquivar dashboard definition'),
         content: const Text(
-          'A dashboard definition sera arquivada de forma declarativa. '
-          'Nenhum dashboard real sera executado e nenhum dado externo sera validado.',
+          'A dashboard definition será arquivada de forma declarativa. '
+          'Nenhum dashboard real será executado e nenhum dado externo será validado.',
         ),
         actions: [
           DelfosButton(
@@ -367,7 +367,7 @@ class _DashboardDefinitionsPageState
         }
         _refresh();
       },
-      fallbackMessage: 'Nao foi possivel arquivar a dashboard definition.',
+      fallbackMessage: 'Não foi possível arquivar a dashboard definition.',
     );
   }
 
@@ -377,7 +377,7 @@ class _DashboardDefinitionsPageState
     } catch (error) {
       final appError = error is AppError ? error : null;
       final message = [
-        appError?.message ?? 'Nao foi possivel carregar query definitions.',
+        appError?.message ?? 'Não foi possível carregar query definitions.',
         if (appError?.requestId != null) 'Request ID: ${appError!.requestId}',
         if (appError?.correlationId != null)
           'Correlation ID: ${appError!.correlationId}',
@@ -447,9 +447,9 @@ class _StateScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CatalogPageScaffold(
-      title: 'Definicoes de dashboards',
+      title: 'Definições de dashboards',
       description:
-          'Layouts, secoes e widgets declarativos para builders futuros.',
+          'Layouts, seções e widgets declarativos para builders futuros.',
       totalLabel: 'dashboards',
       totalValue: 0,
       stats: const [],

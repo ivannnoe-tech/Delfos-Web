@@ -52,12 +52,12 @@ class CredentialDetailPanel extends StatelessWidget {
             ),
             CatalogDetailRow(
               label: 'Segredo protegido',
-              value: credential.hasProtectedSecret ? 'Sim' : 'Nao informado',
+              value: credential.hasProtectedSecret ? 'Sim' : 'Não informado',
             ),
           ],
         ),
         CatalogDetailSection(
-          title: 'Referencias',
+          title: 'Referências',
           children: [
             CatalogDetailRow(
               label: 'credentialRef',
@@ -77,7 +77,7 @@ class CredentialDetailPanel extends StatelessWidget {
           ],
         ),
         CatalogDetailSection(
-          title: 'Acoes sensiveis',
+          title: 'Ações sensíveis',
           children: [
             Text(
               mutationMessage,
@@ -85,26 +85,28 @@ class CredentialDetailPanel extends StatelessWidget {
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
             ),
-            const SizedBox(height: DelfosSpacing.sm),
-            Wrap(
-              spacing: DelfosSpacing.sm,
-              runSpacing: DelfosSpacing.sm,
-              children: [
-                DelfosButton(
-                  label: 'Rotacionar',
-                  icon: Icons.sync_lock_outlined,
-                  onPressed: canMutate ? onRotate : null,
-                  variant: DelfosButtonVariant.secondary,
-                ),
-                DelfosButton(
-                  label: 'Revogar',
-                  icon: Icons.block_outlined,
-                  onPressed:
-                      canMutate && credential.canRevoke ? onRevoke : null,
-                  variant: DelfosButtonVariant.destructive,
-                ),
-              ],
-            ),
+            if (canMutate) ...[
+              const SizedBox(height: DelfosSpacing.sm),
+              Wrap(
+                spacing: DelfosSpacing.sm,
+                runSpacing: DelfosSpacing.sm,
+                children: [
+                  DelfosButton(
+                    label: 'Rotacionar',
+                    icon: Icons.sync_lock_outlined,
+                    onPressed: onRotate,
+                    variant: DelfosButtonVariant.secondary,
+                  ),
+                  if (credential.canRevoke)
+                    DelfosButton(
+                      label: 'Revogar',
+                      icon: Icons.block_outlined,
+                      onPressed: onRevoke,
+                      variant: DelfosButtonVariant.destructive,
+                    ),
+                ],
+              ),
+            ],
           ],
         ),
         CatalogDetailSection(
@@ -152,9 +154,9 @@ class _CredentialNotice extends StatelessWidget {
         borderRadius: BorderRadius.circular(DelfosRadius.sm),
       ),
       child: Text(
-        'Credencial protegida nao significa conexao testada. Esta tela nao '
+        'Credencial protegida não significa conexão testada. Esta tela não '
         'executa chamada externa real, discovery, sync, conector real ou local '
-        'agent. Segredos reais nunca sao retornados pela API nem renderizados.',
+        'agent. Segredos reais nunca são retornados pela API nem renderizados.',
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
             ),

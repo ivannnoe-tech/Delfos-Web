@@ -52,7 +52,7 @@ class ReportDefinitionDetailPanel extends StatelessWidget {
             const _FoundationNotice(),
             const SizedBox(height: DelfosSpacing.sm),
             CatalogDetailRow(
-              label: 'Descricao',
+              label: 'Descrição',
               value: definition.description,
             ),
             CatalogDetailRow(
@@ -93,11 +93,11 @@ class ReportDefinitionDetailPanel extends StatelessWidget {
           ],
         ),
         CatalogDetailSection(
-          title: 'Acoes declarativas',
+          title: 'Ações declarativas',
           children: [
             Text(
               mutationMessage ??
-                  'Relatorio declarativo. Exportacao real sera fase futura.',
+                  'Relatório declarativo. Exportação real será fase futura.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -109,13 +109,13 @@ class ReportDefinitionDetailPanel extends StatelessWidget {
                 runSpacing: DelfosSpacing.xs,
                 children: [
                   DelfosButton(
-                    label: 'Editar relatorio',
+                    label: 'Editar relatório',
                     icon: Icons.edit_outlined,
                     onPressed: onEdit,
                     variant: DelfosButtonVariant.secondary,
                   ),
                   DelfosButton(
-                    label: 'Arquivar relatorio',
+                    label: 'Arquivar relatório',
                     icon: Icons.archive_outlined,
                     onPressed: onArchive,
                     variant: DelfosButtonVariant.destructive,
@@ -131,13 +131,13 @@ class ReportDefinitionDetailPanel extends StatelessWidget {
             CatalogMetadataBlock(
               values: sanitizeDeclarativeMetadata({
                 'queryDefinitionId': definition.queryDefinitionId,
-                'query': query == null ? 'Nao resolvida' : query.name,
-                'datasetId': query?.datasetId ?? 'Nao resolvido',
+                'query': query == null ? 'Não resolvida' : query.name,
+                'datasetId': query?.datasetId ?? 'Não resolvido',
                 'dashboardDefinitionId': definition.dashboardDefinitionId,
                 'dashboard':
-                    dashboard == null ? 'Nao resolvido' : dashboard.name,
+                    dashboard == null ? 'Não resolvido' : dashboard.name,
                 'dashboardWidgets': dashboard?.widgetCount ?? 0,
-                'runtime': 'Query real/runtime real serao fases futuras',
+                'runtime': 'Query real/runtime real serão fases futuras',
               }),
             ),
           ],
@@ -151,7 +151,7 @@ class ReportDefinitionDetailPanel extends StatelessWidget {
           ],
         ),
         CatalogDetailSection(
-          title: 'Secoes',
+          title: 'Seções',
           children: [
             CatalogDetailTable(
               columns: const [
@@ -197,7 +197,7 @@ class ReportDefinitionDetailPanel extends StatelessWidget {
           ],
         ),
         CatalogDetailSection(
-          title: 'Filtros e parametros',
+          title: 'Filtros e parâmetros',
           children: [
             CatalogDetailTable(
               columns: const [
@@ -235,19 +235,19 @@ class ReportDefinitionDetailPanel extends StatelessWidget {
                   ['required'],
                 ],
               ),
-              emptyLabel: 'Nenhum parametro declarado.',
+              emptyLabel: 'Nenhum parâmetro declarado.',
             ),
           ],
         ),
         CatalogDetailSection(
-          title: 'Exportacao declarativa',
+          title: 'Exportação declarativa',
           children: [
             CatalogMetadataBlock(
               values: sanitizeDeclarativeMetadata(definition.exportOptions),
             ),
             const SizedBox(height: DelfosSpacing.xs),
             Text(
-              'PDF/Excel/CSV ainda nao sao gerados.',
+              'PDF/Excel/CSV ainda não são gerados.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -316,7 +316,7 @@ class _FoundationNotice extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(DelfosSpacing.sm),
         child: Text(
-          'Relatorio declarativo. Exportacao real sera fase futura. PDF/Excel/CSV ainda nao sao gerados. Query real/runtime real serao fases futuras.',
+          'Relatório declarativo. Exportação real será fase futura. PDF/Excel/CSV ainda não são gerados. Query real/runtime real serão fases futuras.',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
               ),

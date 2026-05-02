@@ -83,7 +83,7 @@ class _CredentialsPageState extends ConsumerState<CredentialsPage> {
     return CatalogPageScaffold(
       title: 'Credenciais',
       description:
-          'Gerencie referencias protegidas usadas por fontes declarativas.',
+          'Gerencie referências protegidas usadas por fontes declarativas.',
       totalLabel: 'credenciais',
       totalValue: items.length,
       onRefresh: _refreshCredentials,
@@ -91,17 +91,17 @@ class _CredentialsPageState extends ConsumerState<CredentialsPage> {
       toolbar: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: DelfosButton(
-              label: 'Nova credencial',
-              icon: Icons.add,
-              onPressed: config.canMutateSensitiveCredentials
-                  ? _createCredential
-                  : null,
+          if (config.canMutateSensitiveCredentials) ...[
+            Align(
+              alignment: Alignment.centerRight,
+              child: DelfosButton(
+                label: 'Nova credencial',
+                icon: Icons.add,
+                onPressed: _createCredential,
+              ),
             ),
-          ),
-          const SizedBox(height: DelfosSpacing.sm),
+            const SizedBox(height: DelfosSpacing.sm),
+          ],
           CatalogToolbar(
             searchController: _searchController,
             searchHint: 'Buscar por nome, provider, tipo ou ID',
@@ -147,7 +147,7 @@ class _CredentialsPageState extends ConsumerState<CredentialsPage> {
               ? 'Nenhuma credencial cadastrada'
               : 'Nenhuma credencial corresponde aos filtros',
           emptyDescription: items.isEmpty
-              ? 'Crie uma credencial protegida somente se a role temporaria permitir.'
+              ? 'Crie uma credencial protegida somente se a role temporária permitir.'
               : 'Ajuste a busca ou remova filtros para ampliar os resultados.',
           children: [
             for (final credential in filtered)
@@ -184,7 +184,7 @@ class _CredentialsPageState extends ConsumerState<CredentialsPage> {
     }
 
     await _runMutation(
-      fallbackMessage: 'Nao foi possivel criar a credencial.',
+      fallbackMessage: 'Não foi possível criar a credencial.',
       mutation: () async {
         await ref.read(credentialsRepositoryProvider).createCredential(
               CredentialDraft(
@@ -213,7 +213,7 @@ class _CredentialsPageState extends ConsumerState<CredentialsPage> {
     }
 
     await _runMutation(
-      fallbackMessage: 'Nao foi possivel rotacionar a credencial.',
+      fallbackMessage: 'Não foi possível rotacionar a credencial.',
       mutation: () async {
         await ref.read(credentialsRepositoryProvider).rotateCredential(
               tenantId: credential.tenantId,
@@ -231,8 +231,8 @@ class _CredentialsPageState extends ConsumerState<CredentialsPage> {
       builder: (context) => AlertDialog(
         title: const Text('Revogar credencial'),
         content: Text(
-          'A credencial "${credential.name}" sera marcada como revoked. '
-          'Nenhum segredo sera exibido ou recuperado por esta acao.',
+          'A credencial "${credential.name}" será marcada como revoked. '
+          'Nenhum segredo será exibido ou recuperado por esta ação.',
         ),
         actions: [
           DelfosButton(
@@ -255,7 +255,7 @@ class _CredentialsPageState extends ConsumerState<CredentialsPage> {
     }
 
     await _runMutation(
-      fallbackMessage: 'Nao foi possivel revogar a credencial.',
+      fallbackMessage: 'Não foi possível revogar a credencial.',
       mutation: () async {
         await ref.read(credentialsRepositoryProvider).revokeCredential(
               tenantId: credential.tenantId,

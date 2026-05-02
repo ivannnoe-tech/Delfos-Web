@@ -18,14 +18,14 @@ class ReportDefinitionScopeNotice extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Relatorio declarativo',
+              'Relatório declarativo',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: DelfosTypography.titleWeight,
                   ),
             ),
             const SizedBox(height: DelfosSpacing.xs),
             Text(
-              'Exportacao real sera fase futura. PDF/Excel/CSV ainda nao sao gerados. Query real/runtime real serao fases futuras.',
+              'Exportação real será fase futura. PDF/Excel/CSV ainda não são gerados. Query real/runtime real serão fases futuras.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
@@ -53,12 +53,12 @@ class _DeclarativeSourceSummary extends StatelessWidget {
         'query': query == null
             ? 'Sem query selecionada'
             : '${query!.name} (${query!.queryKey})',
-        'dataset': query?.datasetId ?? 'Nao resolvido',
+        'dataset': query?.datasetId ?? 'Não resolvido',
         'dashboard': dashboard == null
             ? 'Sem dashboard selecionado'
             : '${dashboard!.name} (${dashboard!.dashboardKey})',
         'widgets': dashboard?.widgetCount ?? 0,
-        'runtime': 'Query real/runtime real serao fases futuras',
+        'runtime': 'Query real/runtime real serão fases futuras',
       },
     );
   }

@@ -67,7 +67,7 @@ class ConnectionCredentialSection {
               ),
               if (connection.hasCredentialReference)
                 DelfosButton(
-                  label: 'Remover associacao',
+                  label: 'Remover associação',
                   icon: Icons.link_off_outlined,
                   onPressed: onRemoveAssociation,
                   variant: DelfosButtonVariant.destructive,
@@ -122,7 +122,7 @@ class _CredentialData extends StatelessWidget {
             label: 'Detalhe seguro',
             value: connection.hasCredentialReference
                 ? 'A API de connections retorna apenas hasCredentialReference.'
-                : 'Nenhuma referencia cadastrada na connection.',
+                : 'Nenhuma referência cadastrada na connection.',
           ),
         ],
       );
@@ -169,7 +169,7 @@ class _CredentialLoading extends StatelessWidget {
         ),
         const SizedBox(width: DelfosSpacing.sm),
         Text(
-          'Carregando credenciais disponiveis',
+          'Carregando credenciais disponíveis',
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
@@ -190,7 +190,7 @@ class _CredentialError extends StatelessWidget {
   Widget build(BuildContext context) {
     final appError = error is AppError ? error as AppError : null;
     final details = [
-      appError?.message ?? 'Nao foi possivel carregar credenciais.',
+      appError?.message ?? 'Não foi possível carregar credenciais.',
       if (appError?.requestId != null) 'Request ID: ${appError!.requestId}',
       if (appError?.correlationId != null)
         'Correlation ID: ${appError!.correlationId}',
@@ -237,8 +237,8 @@ class _AssociationNotice extends StatelessWidget {
       ),
       child: Text(
         associationContractSupported
-            ? 'Associacao declarativa. Vincular uma credencial nao executa teste real de conexao.'
-            : 'O contrato atual da API nao permite alterar credentialRef nesta tela.',
+            ? 'Associação declarativa. Vincular uma credencial não executa teste real de conexão.'
+            : 'O contrato atual da API não permite alterar credentialRef nesta tela.',
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
             ),

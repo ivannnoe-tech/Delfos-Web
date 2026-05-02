@@ -47,26 +47,26 @@ class DataCatalogConfig {
 
   String get queryDefinitionMutationMessage {
     if (canMutateQueryDefinitions) {
-      return 'Criacao, edicao e arquivamento usam contratos administrativos declarativos.';
+      return 'Criação, edição e arquivamento usam contratos administrativos declarativos.';
     }
 
-    return 'Criacao, edicao e arquivamento exigem DELFOS_ACTOR_ROLE=owner, admin ou operator.';
+    return 'Criação, edição e arquivamento exigem DELFOS_ACTOR_ROLE=owner, admin ou operator.';
   }
 
   String get dashboardDefinitionMutationMessage {
     if (canMutateDashboardDefinitions) {
-      return 'Criacao, edicao e arquivamento usam contratos administrativos declarativos de dashboard definitions.';
+      return 'Criação, edição e arquivamento usam contratos administrativos declarativos de dashboard definitions.';
     }
 
-    return 'Criacao, edicao e arquivamento exigem DELFOS_ACTOR_ROLE=owner, admin ou operator.';
+    return 'Criação, edição e arquivamento exigem DELFOS_ACTOR_ROLE=owner, admin ou operator.';
   }
 
   String get reportDefinitionMutationMessage {
     if (canMutateReportDefinitions) {
-      return 'Criacao, edicao e arquivamento usam contratos administrativos declarativos de report definitions.';
+      return 'Criação, edição e arquivamento usam contratos administrativos declarativos de report definitions.';
     }
 
-    return 'Criacao, edicao e arquivamento exigem DELFOS_ACTOR_ROLE=owner, admin ou operator.';
+    return 'Criação, edição e arquivamento exigem DELFOS_ACTOR_ROLE=owner, admin ou operator.';
   }
 
   String get missingMessage {

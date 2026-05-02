@@ -191,14 +191,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      tester
-          .widget<ElevatedButton>(
-            find.widgetWithText(ElevatedButton, 'Novo mapeamento'),
-          )
-          .onPressed,
-      isNull,
-    );
+    expect(find.text('Novo mapeamento'), findsNothing);
     expect(find.text('Editar'), findsNothing);
     expect(find.text('Desativar'), findsNothing);
   });
@@ -217,17 +210,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('Contrato atual da API nao permite'),
+      find.textContaining('Contrato atual da API não permite'),
       findsOneWidget,
     );
-    expect(
-      tester
-          .widget<ElevatedButton>(
-            find.widgetWithText(ElevatedButton, 'Novo mapeamento'),
-          )
-          .onPressed,
-      isNull,
-    );
+    expect(find.text('Novo mapeamento'), findsNothing);
     expect(find.text('Editar'), findsNothing);
   });
 

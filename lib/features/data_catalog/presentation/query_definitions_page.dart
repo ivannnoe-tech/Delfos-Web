@@ -49,7 +49,7 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
       loading: () => _StateScaffold(
         onRefresh: () => ref.invalidate(queryDefinitionsProvider),
         child: const DelfosLoadingState(
-          message: 'Carregando definicoes de consultas',
+          message: 'Carregando definições de queries',
         ),
       ),
       error: (error, stackTrace) => _StateScaffold(
@@ -73,9 +73,9 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
     );
 
     return CatalogPageScaffold(
-      title: 'Definicoes de consultas',
+      title: 'Definições de queries',
       description:
-          'Camada semantica declarativa para metricas, dimensoes e filtros.',
+          'Camada semântica declarativa para métricas, dimensões e filtros.',
       totalLabel: 'queries',
       totalValue: items.length,
       onRefresh: () => ref.invalidate(queryDefinitionsProvider),
@@ -88,14 +88,14 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
           tone: CatalogBadgeTone.success,
         ),
         CatalogStat(
-          label: 'Metricas',
+          label: 'Métricas',
           value: '${items.fold<int>(0, (sum, item) => sum + item.metricCount)}',
           description: 'campos agregados',
           icon: Icons.functions_outlined,
           tone: CatalogBadgeTone.primary,
         ),
         CatalogStat(
-          label: 'Dimensoes',
+          label: 'Dimensões',
           value:
               '${items.fold<int>(0, (sum, item) => sum + item.dimensionCount)}',
           description: 'recortes declarados',
@@ -155,8 +155,8 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
       content: CatalogTwoPaneLayout(
         list: CatalogEntityList(
           emptyTitle: items.isEmpty
-              ? 'Nenhuma definicao encontrada'
-              : 'Nenhuma definicao corresponde aos filtros',
+              ? 'Nenhuma definição encontrada'
+              : 'Nenhuma definição corresponde aos filtros',
           emptyDescription: items.isEmpty
               ? 'Crie query definitions declarativas para este tenant.'
               : 'Ajuste a busca ou remova filtros para ampliar os resultados.',
@@ -180,11 +180,11 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
                 ],
                 metrics: [
                   CatalogMetric(
-                    label: 'Metricas',
+                    label: 'Métricas',
                     value: '${definition.metricCount}',
                   ),
                   CatalogMetric(
-                    label: 'Dimensoes',
+                    label: 'Dimensões',
                     value: '${definition.dimensionCount}',
                   ),
                   CatalogMetric(
@@ -272,7 +272,7 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
         }
         _refresh();
       },
-      fallbackMessage: 'Nao foi possivel criar a query definition.',
+      fallbackMessage: 'Não foi possível criar a query definition.',
     );
   }
 
@@ -305,7 +305,7 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
         }
         _refresh();
       },
-      fallbackMessage: 'Nao foi possivel atualizar a query definition.',
+      fallbackMessage: 'Não foi possível atualizar a query definition.',
     );
   }
 
@@ -315,7 +315,7 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
     } catch (error) {
       final appError = error is AppError ? error : null;
       final message = [
-        appError?.message ?? 'Nao foi possivel carregar datasets.',
+        appError?.message ?? 'Não foi possível carregar datasets.',
         if (appError?.requestId != null) 'Request ID: ${appError!.requestId}',
         if (appError?.correlationId != null)
           'Correlation ID: ${appError!.correlationId}',
@@ -348,8 +348,8 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
       builder: (context) => AlertDialog(
         title: const Text('Arquivar query definition'),
         content: const Text(
-          'A query definition sera arquivada de forma declarativa. Nenhuma '
-          'query real sera executada e nenhum dado externo sera validado.',
+          'A query definition será arquivada de forma declarativa. Nenhuma '
+          'query real será executada e nenhum dado externo será validado.',
         ),
         actions: [
           DelfosButton(
@@ -382,7 +382,7 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
         }
         _refresh();
       },
-      fallbackMessage: 'Nao foi possivel arquivar a query definition.',
+      fallbackMessage: 'Não foi possível arquivar a query definition.',
     );
   }
 
@@ -429,9 +429,9 @@ class _StateScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CatalogPageScaffold(
-      title: 'Definicoes de consultas',
+      title: 'Definições de queries',
       description:
-          'Camada semantica declarativa para metricas, dimensoes e filtros.',
+          'Camada semântica declarativa para métricas, dimensões e filtros.',
       totalLabel: 'queries',
       totalValue: 0,
       stats: const [],

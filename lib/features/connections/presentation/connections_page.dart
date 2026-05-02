@@ -86,9 +86,9 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
     );
 
     return CatalogPageScaffold(
-      title: 'Fontes de Dados',
+      title: 'Fontes de dados',
       description:
-          'Gerencie conexoes declarativas usadas por datasets e mapeamentos.',
+          'Gerencie conexões declarativas usadas por datasets e mapeamentos.',
       totalLabel: 'fontes',
       totalValue: items.length,
       onRefresh: () => ref.invalidate(connectionsProvider),
@@ -96,15 +96,17 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
       toolbar: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: DelfosButton(
-              label: 'Nova conexao',
-              icon: Icons.add,
-              onPressed: _createConnection,
+          if (config.canMutateConnections) ...[
+            Align(
+              alignment: Alignment.centerRight,
+              child: DelfosButton(
+                label: 'Nova conexão',
+                icon: Icons.add,
+                onPressed: _createConnection,
+              ),
             ),
-          ),
-          const SizedBox(height: DelfosSpacing.sm),
+            const SizedBox(height: DelfosSpacing.sm),
+          ],
           CatalogToolbar(
             searchController: _searchController,
             searchHint: 'Buscar por nome, provider, tipo ou ID',
@@ -172,7 +174,9 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
                 associationContractSupported: associationContractSupported,
                 credentialAssociationMessage: associationContractSupported
                     ? config.credentialAssociationMessage
-                    : 'Contrato atual da API nao permite alterar credentialRef.',
+                    : 'Contrato atual da API não permite alterar credentialRef.',
+                canMutateConnection: config.canMutateConnections,
+                connectionMutationMessage: config.mutationMessage,
                 onRetryCredentials: () {
                   ref.invalidate(connectionCredentialsProvider);
                 },
@@ -192,7 +196,7 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
       context: context,
       builder: (context) {
         return const ConnectionFormDialog(
-          title: 'Nova conexao declarativa',
+          title: 'Nova conexão declarativa',
           submitLabel: 'Criar',
           createMode: true,
         );
@@ -273,7 +277,7 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
 
   Future<void> _runMutation(
     Future<void> Function() mutation, {
-    String fallbackMessage = 'Nao foi possivel salvar a connection.',
+    String fallbackMessage = 'Não foi possível salvar a connection.',
   }) async {
     try {
       await mutation();

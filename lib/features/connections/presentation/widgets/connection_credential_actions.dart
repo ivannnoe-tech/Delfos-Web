@@ -29,7 +29,7 @@ class ConnectionCredentialActions {
     final credentials = ref.read(connectionCredentialsProvider);
     final items = credentials.valueOrNull;
     if (items == null) {
-      showSafeMessage('Aguarde o carregamento de credenciais disponiveis.');
+      showSafeMessage('Aguarde o carregamento de credenciais disponíveis.');
       return;
     }
 
@@ -53,7 +53,7 @@ class ConnectionCredentialActions {
         ref.invalidate(connectionsProvider);
         ref.invalidate(connectionCredentialsProvider);
       },
-      fallbackMessage: 'Nao foi possivel associar a credencial.',
+      fallbackMessage: 'Não foi possível associar a credencial.',
     );
   }
 
@@ -66,10 +66,10 @@ class ConnectionCredentialActions {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remover associacao'),
+        title: const Text('Remover associação'),
         content: const Text(
           'A connection ficara sem credentialRef declarativo. Nenhum segredo '
-          'sera exibido, recuperado ou testado por esta acao.',
+          'será exibido, recuperado ou testado por esta ação.',
         ),
         actions: [
           DelfosButton(
@@ -102,7 +102,7 @@ class ConnectionCredentialActions {
         ref.invalidate(connectionsProvider);
         ref.invalidate(connectionCredentialsProvider);
       },
-      fallbackMessage: 'Nao foi possivel remover a associacao.',
+      fallbackMessage: 'Não foi possível remover a associação.',
     );
   }
 }

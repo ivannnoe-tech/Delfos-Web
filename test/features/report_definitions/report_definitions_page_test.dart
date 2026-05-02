@@ -40,7 +40,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Carregando definicoes de relatorios'), findsOneWidget);
+    expect(find.text('Carregando definições de relatórios'), findsOneWidget);
     completer.complete(const <ReportDefinition>[]);
     await tester.pumpAndSettle();
 
@@ -53,7 +53,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Nenhuma definicao encontrada'), findsOneWidget);
+    expect(find.text('Nenhuma definição encontrada'), findsOneWidget);
 
     await tester.pumpWidget(
       _TestApp(
@@ -93,9 +93,9 @@ void main() {
     await tester.tap(find.text('Relatorio de vendas').first);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Relatorio declarativo'), findsWidgets);
+    expect(find.textContaining('Relatório declarativo'), findsWidgets);
     expect(
-      find.textContaining('PDF/Excel/CSV ainda nao sao gerados'),
+      find.textContaining('PDF/Excel/CSV ainda não são gerados'),
       findsWidgets,
     );
     expect(find.textContaining('real-secret-value'), findsNothing);
@@ -120,9 +120,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Novo relatorio'));
+    await tester.tap(find.text('Novo relatório'));
     await tester.pumpAndSettle();
-    expect(find.text('Relatorio declarativo'), findsOneWidget);
+    expect(find.text('Relatório declarativo'), findsOneWidget);
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Report key'),
@@ -144,11 +144,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('Query real/runtime real serao fases futuras'),
+      find.textContaining('Query real/runtime real serão fases futuras'),
       findsWidgets,
     );
 
-    await tester.tap(find.text('Criar relatorio'));
+    await tester.tap(find.text('Criar relatório'));
     await tester.pumpAndSettle();
 
     expect(repository.createdDraft, isNotNull);
@@ -171,23 +171,23 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Editar relatorio'));
-    await tester.tap(find.text('Editar relatorio'));
+    await tester.ensureVisible(find.text('Editar relatório'));
+    await tester.tap(find.text('Editar relatório'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Nome').first,
       'Relatorio atualizado',
     );
-    await tester.ensureVisible(find.text('Salvar relatorio'));
-    await tester.tap(find.text('Salvar relatorio'));
+    await tester.ensureVisible(find.text('Salvar relatório'));
+    await tester.tap(find.text('Salvar relatório'));
     await tester.pumpAndSettle();
 
     expect(repository.updatedTenantId, 'tenant-1');
     expect(repository.updatedId, 'report-1');
     expect(repository.updatedUpdate!.name, 'Relatorio atualizado');
 
-    await tester.ensureVisible(find.text('Arquivar relatorio'));
-    await tester.tap(find.text('Arquivar relatorio'));
+    await tester.ensureVisible(find.text('Arquivar relatório'));
+    await tester.tap(find.text('Arquivar relatório'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Arquivar').last);
     await tester.pumpAndSettle();
@@ -207,9 +207,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Novo relatorio'), findsNothing);
-    expect(find.text('Editar relatorio'), findsNothing);
-    expect(find.text('Arquivar relatorio'), findsNothing);
+    expect(find.text('Novo relatório'), findsNothing);
+    expect(find.text('Editar relatório'), findsNothing);
+    expect(find.text('Arquivar relatório'), findsNothing);
     expect(
       find.textContaining('exigem DELFOS_ACTOR_ROLE=owner, admin ou operator'),
       findsOneWidget,
@@ -237,7 +237,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Novo relatorio'));
+    await tester.tap(find.text('Novo relatório'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Report key'),
@@ -247,7 +247,7 @@ void main() {
       find.widgetWithText(TextFormField, 'Nome').first,
       'Relatorio com erro',
     );
-    await tester.tap(find.text('Criar relatorio'));
+    await tester.tap(find.text('Criar relatório'));
     await tester.pump();
 
     expect(

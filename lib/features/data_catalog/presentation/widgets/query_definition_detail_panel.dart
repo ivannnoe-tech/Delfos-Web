@@ -53,7 +53,7 @@ class _QueryDefinitionDetailPanelState
           title: 'Resumo',
           children: [
             CatalogDetailRow(
-              label: 'Descricao',
+              label: 'Descrição',
               value: widget.definition.description,
             ),
             CatalogDetailRow(
@@ -67,7 +67,7 @@ class _QueryDefinitionDetailPanelState
               monospace: true,
             ),
             CatalogDetailRow(
-              label: 'Limite padrao',
+              label: 'Limite padrão',
               value: widget.definition.defaultLimit?.toString(),
             ),
             CatalogDetailRow(
@@ -92,11 +92,11 @@ class _QueryDefinitionDetailPanelState
           ],
         ),
         CatalogDetailSection(
-          title: 'Acoes declarativas',
+          title: 'Ações declarativas',
           children: [
             Text(
               widget.mutationMessage ??
-                  'Query declarativa. Execucao real sera fase futura.',
+                  'Query declarativa. Execução real será fase futura.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -131,13 +131,13 @@ class _QueryDefinitionDetailPanelState
           ],
         ),
         CatalogDetailSection(
-          title: 'Prontidao declarativa',
+          title: 'Prontidão declarativa',
           children: [
             QueryDefinitionReadinessBlock(definition: widget.definition),
           ],
         ),
         CatalogDetailSection(
-          title: 'Metricas',
+          title: 'Métricas',
           children: [
             CatalogDetailTable(
               columns: const [
@@ -154,7 +154,7 @@ class _QueryDefinitionDetailPanelState
           ],
         ),
         CatalogDetailSection(
-          title: 'Dimensoes',
+          title: 'Dimensões',
           children: [
             CatalogDetailTable(
               columns: const [
@@ -171,7 +171,7 @@ class _QueryDefinitionDetailPanelState
           ],
         ),
         CatalogDetailSection(
-          title: 'Filtros e ordenacao',
+          title: 'Filtros e ordenação',
           children: [
             CatalogDetailTable(
               columns: const [
@@ -196,7 +196,7 @@ class _QueryDefinitionDetailPanelState
                 widget.definition.sorts,
                 const ['field', 'direction'],
               ),
-              emptyLabel: 'Nenhuma ordenacao declarada.',
+              emptyLabel: 'Nenhuma ordenação declarada.',
             ),
           ],
         ),

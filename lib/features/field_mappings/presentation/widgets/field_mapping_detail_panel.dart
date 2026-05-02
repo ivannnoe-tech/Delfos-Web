@@ -55,14 +55,14 @@ class FieldMappingDetailPanel extends StatelessWidget {
             CatalogDetailRow(label: 'Tipo destino', value: mapping.targetType),
             CatalogDetailRow(
               label: 'Obrigatorio',
-              value: mapping.required ? 'Sim' : 'Nao',
+              value: mapping.required ? 'Sim' : 'Não',
             ),
             CatalogDetailRow(label: 'Transform', value: mapping.transform),
             CatalogDetailRow(label: 'Status', value: mapping.status),
           ],
         ),
         CatalogDetailSection(
-          title: 'Referencias',
+          title: 'Referências',
           children: [
             CatalogDetailRow(
               label: 'Connection ID',
@@ -82,7 +82,7 @@ class FieldMappingDetailPanel extends StatelessWidget {
           ],
         ),
         CatalogDetailSection(
-          title: 'Acoes',
+          title: 'Ações',
           children: [
             Text(
               mutationMessage,
@@ -144,8 +144,8 @@ class _MappingNotice extends StatelessWidget {
         borderRadius: BorderRadius.circular(DelfosRadius.sm),
       ),
       child: Text(
-        'Mapeamento declarativo. Discovery real de schema, validacao real de dados '
-        'e execucao por conectores serao fases futuras.',
+        'Mapeamento declarativo. Discovery real de schema, validação real de dados '
+        'e execução por conectores serão fases futuras.',
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
             ),

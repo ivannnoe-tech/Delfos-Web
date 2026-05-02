@@ -66,9 +66,9 @@ class _DatasetsPageState extends ConsumerState<DatasetsPage> {
     );
 
     return CatalogPageScaffold(
-      title: 'Catalogo de datasets',
+      title: 'Catálogo de datasets',
       description:
-          'Recursos declarativos disponiveis para dashboards e relatorios.',
+          'Recursos declarativos disponíveis para dashboards e relatórios.',
       totalLabel: 'datasets',
       totalValue: items.length,
       onRefresh: () => ref.invalidate(datasetsProvider),
@@ -240,9 +240,9 @@ class _StateScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CatalogPageScaffold(
-      title: 'Catalogo de datasets',
+      title: 'Catálogo de datasets',
       description:
-          'Recursos declarativos disponiveis para dashboards e relatorios.',
+          'Recursos declarativos disponíveis para dashboards e relatórios.',
       totalLabel: 'datasets',
       totalValue: 0,
       stats: const [],

@@ -105,7 +105,7 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
     return CatalogPageScaffold(
       title: 'De-Para de Campos',
       description:
-          'Gerencie mapeamentos declarativos entre origem e campos logicos.',
+          'Gerencie mapeamentos declarativos entre origem e campos lógicos.',
       totalLabel: 'mapeamentos',
       totalValue: items.length,
       stats: buildFieldMappingStats(items),
@@ -113,15 +113,17 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
       toolbar: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: DelfosButton(
-              label: 'Novo mapeamento',
-              icon: Icons.add,
-              onPressed: canMutate ? _createMapping : null,
+          if (canMutate) ...[
+            Align(
+              alignment: Alignment.centerRight,
+              child: DelfosButton(
+                label: 'Novo mapeamento',
+                icon: Icons.add,
+                onPressed: _createMapping,
+              ),
             ),
-          ),
-          const SizedBox(height: DelfosSpacing.sm),
+            const SizedBox(height: DelfosSpacing.sm),
+          ],
           CatalogToolbar(
             searchController: _searchController,
             searchHint: 'Buscar por dataset, origem, destino ou ID',
@@ -138,7 +140,7 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
                 onSelected: (value) => setState(() => _selectedDataset = value),
               ),
               CatalogFilterChips(
-                label: 'Connection',
+                label: 'Fonte',
                 selectedValue: _selectedConnection,
                 options: buildFilterOptions(
                   items.map((item) => item.connectionId ?? 'sem connection'),
@@ -185,7 +187,7 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
                 canMutate: canMutate,
                 mutationMessage: mutationContract
                     ? config.mutationMessage
-                    : 'Contrato atual da API nao permite mutacoes nesta tela.',
+                    : 'Contrato atual da API não permite mutações nesta tela.',
                 onEdit: () => _editMapping(selected),
                 onDeactivate: () => _confirmDeactivate(selected),
               ),
@@ -220,7 +222,7 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
             );
         _refresh();
       },
-      fallbackMessage: 'Nao foi possivel criar o mapeamento.',
+      fallbackMessage: 'Não foi possível criar o mapeamento.',
     );
   }
 
@@ -252,7 +254,7 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
             );
         _refresh();
       },
-      fallbackMessage: 'Nao foi possivel atualizar o mapeamento.',
+      fallbackMessage: 'Não foi possível atualizar o mapeamento.',
     );
   }
 
@@ -277,8 +279,8 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
       builder: (context) => AlertDialog(
         title: const Text('Desativar mapeamento'),
         content: const Text(
-          'O mapeamento sera marcado como inactive. Nenhuma validacao real '
-          'contra fonte externa sera executada.',
+          'O mapeamento será marcado como inactive. Nenhuma validação real '
+          'contra fonte externa será executada.',
         ),
         actions: [
           DelfosButton(
@@ -308,7 +310,7 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
             );
         _refresh();
       },
-      fallbackMessage: 'Nao foi possivel desativar o mapeamento.',
+      fallbackMessage: 'Não foi possível desativar o mapeamento.',
     );
   }
 

@@ -51,7 +51,7 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
       loading: () => _StateScaffold(
         onRefresh: () => ref.invalidate(reportDefinitionsProvider),
         child: const DelfosLoadingState(
-          message: 'Carregando definicoes de relatorios',
+          message: 'Carregando definições de relatórios',
         ),
       ),
       error: (error, stackTrace) => _StateScaffold(
@@ -81,10 +81,10 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
     );
 
     return CatalogPageScaffold(
-      title: 'Definicoes de relatorios',
+      title: 'Definições de relatórios',
       description:
           'Report builder foundation para contratos administrativos declarativos.',
-      totalLabel: 'relatorios',
+      totalLabel: 'relatórios',
       totalValue: items.length,
       onRefresh: _refresh,
       stats: [
@@ -125,7 +125,7 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
             Align(
               alignment: Alignment.centerRight,
               child: DelfosButton(
-                label: 'Novo relatorio',
+                label: 'Novo relatório',
                 icon: Icons.add,
                 onPressed: () => _createDefinition(config),
               ),
@@ -164,8 +164,8 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
       content: CatalogTwoPaneLayout(
         list: CatalogEntityList(
           emptyTitle: items.isEmpty
-              ? 'Nenhuma definicao encontrada'
-              : 'Nenhuma definicao corresponde aos filtros',
+              ? 'Nenhuma definição encontrada'
+              : 'Nenhuma definição corresponde aos filtros',
           emptyDescription: items.isEmpty
               ? 'Crie report definitions declarativas para este tenant.'
               : 'Ajuste a busca ou remova filtros para ampliar os resultados.',
@@ -189,7 +189,7 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
                 ],
                 metrics: [
                   CatalogMetric(
-                    label: 'Secoes',
+                    label: 'Seções',
                     value: '${definition.sectionCount}',
                   ),
                   CatalogMetric(
@@ -265,8 +265,8 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
     }
 
     final result = await _showForm(
-      title: 'Novo relatorio declarativo',
-      submitLabel: 'Criar relatorio',
+      title: 'Novo relatório declarativo',
+      submitLabel: 'Criar relatório',
       queries: references.queries,
       dashboards: references.dashboards,
     );
@@ -284,7 +284,7 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
         }
         _refresh();
       },
-      fallbackMessage: 'Nao foi possivel criar a report definition.',
+      fallbackMessage: 'Não foi possível criar a report definition.',
     );
   }
 
@@ -295,8 +295,8 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
     }
 
     final result = await _showForm(
-      title: 'Editar relatorio declarativo',
-      submitLabel: 'Salvar relatorio',
+      title: 'Editar relatório declarativo',
+      submitLabel: 'Salvar relatório',
       queries: references.queries,
       dashboards: references.dashboards,
       initialDefinition: definition,
@@ -319,7 +319,7 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
         }
         _refresh();
       },
-      fallbackMessage: 'Nao foi possivel atualizar a report definition.',
+      fallbackMessage: 'Não foi possível atualizar a report definition.',
     );
   }
 
@@ -329,8 +329,8 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
       builder: (context) => AlertDialog(
         title: const Text('Arquivar report definition'),
         content: const Text(
-          'A report definition sera arquivada de forma declarativa. Nenhum '
-          'PDF, Excel, CSV ou runtime real sera gerado.',
+          'A report definition será arquivada de forma declarativa. Nenhum '
+          'PDF, Excel, CSV ou runtime real será gerado.',
         ),
         actions: [
           DelfosButton(
@@ -365,7 +365,7 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
         }
         _refresh();
       },
-      fallbackMessage: 'Nao foi possivel arquivar a report definition.',
+      fallbackMessage: 'Não foi possível arquivar a report definition.',
     );
   }
 
@@ -381,7 +381,7 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
       final appError = error is AppError ? error : null;
       final message = [
         appError?.message ??
-            'Nao foi possivel carregar referencias declarativas.',
+            'Não foi possível carregar referências declarativas.',
         if (appError?.requestId != null) 'Request ID: ${appError!.requestId}',
         if (appError?.correlationId != null)
           'Correlation ID: ${appError!.correlationId}',
@@ -467,10 +467,10 @@ class _StateScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CatalogPageScaffold(
-      title: 'Definicoes de relatorios',
+      title: 'Definições de relatórios',
       description:
           'Report builder foundation para contratos administrativos declarativos.',
-      totalLabel: 'relatorios',
+      totalLabel: 'relatórios',
       totalValue: 0,
       stats: const [],
       onRefresh: onRefresh,

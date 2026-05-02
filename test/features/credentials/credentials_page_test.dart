@@ -109,11 +109,11 @@ void main() {
     await tester.ensureVisible(find.text('Resumo seguro'));
     expect(find.text('Resumo seguro'), findsOneWidget);
     expect(find.text('********alue'), findsWidgets);
-    expect(find.textContaining('conexao testada'), findsOneWidget);
+    expect(find.textContaining('conexão testada'), findsOneWidget);
     expect(find.text('not-a-real-secret-value'), findsNothing);
   });
 
-  testWidgets('opens write-only create dialog only for owner/admin role',
+  testWidgets('shows write-only create dialog only for owner/admin role',
       (tester) async {
     await tester.pumpWidget(
       _TestApp(
@@ -125,9 +125,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Nova credencial'));
-    await tester.pumpAndSettle();
     expect(find.text('Nova credencial protegida'), findsNothing);
+    expect(find.text('Nova credencial'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
@@ -186,9 +185,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Rotacionar'));
-    await tester.tap(find.text('Rotacionar'));
-    await tester.pumpAndSettle();
+    expect(find.text('Rotacionar'), findsNothing);
+    expect(find.text('Revogar'), findsNothing);
     expect(find.text('Rotacionar segredo'), findsNothing);
   });
 }
