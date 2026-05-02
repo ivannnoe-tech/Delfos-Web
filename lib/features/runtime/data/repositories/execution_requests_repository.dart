@@ -4,9 +4,11 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_error.dart';
 import '../../../../core/security/sensitive_values.dart';
 import '../../domain/execution_request.dart';
+import '../../domain/execution_request_dry_run.dart';
 import '../../domain/execution_request_event.dart';
-import '../mappers/execution_request_event_mappers.dart';
 import '../clients/execution_requests_client.dart';
+import '../mappers/execution_request_dry_run_mappers.dart';
+import '../mappers/execution_request_event_mappers.dart';
 import '../mappers/execution_request_mappers.dart';
 
 final executionRequestsClientProvider =
@@ -94,6 +96,21 @@ class ExecutionRequestsRepository {
       final dto = await _client.createExecutionRequestEvent(
         executionRequestId: executionRequestId,
         data: _executionRequestEventDraftPayload(draft),
+      );
+      return dto.toDomain();
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
+  Future<ExecutionRequestDryRunResult> dryRunExecutionRequest({
+    required String tenantId,
+    required String executionRequestId,
+  }) async {
+    try {
+      final dto = await _client.dryRunExecutionRequest(
+        tenantId: tenantId,
+        executionRequestId: executionRequestId,
       );
       return dto.toDomain();
     } catch (error) {

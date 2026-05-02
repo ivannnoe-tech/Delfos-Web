@@ -92,6 +92,41 @@ void main() {
     });
   });
 
+  test('dryRunExecutionRequest posts to readiness endpoint with tenant',
+      () async {
+    final apiClient = _FakeApiClient(_minimalDryRunResponse());
+    final client = ExecutionRequestsClient(apiClient);
+
+    await client.dryRunExecutionRequest(
+      tenantId: 'tenant-1',
+      executionRequestId: 'exec-1',
+    );
+
+    expect(
+      apiClient.path,
+      '/api/v1/runtime/execution-requests/exec-1/dry-run',
+    );
+    expect(apiClient.queryParameters, {'tenantId': 'tenant-1'});
+    expect(apiClient.body, isNull);
+  });
+
+  test('repository maps dry-run response', () async {
+    final apiClient = _FakeApiClient(_minimalDryRunResponse());
+    final repository = ExecutionRequestsRepository(
+      ExecutionRequestsClient(apiClient),
+    );
+
+    final result = await repository.dryRunExecutionRequest(
+      tenantId: 'tenant-1',
+      executionRequestId: 'exec-1',
+    );
+
+    expect(result.executionRequestId, 'exec-1');
+    expect(result.ready, isTrue);
+    expect(result.mode, 'dry_run');
+    expect(result.checks.single.code, 'query_definition_found');
+  });
+
   test('repository sanitizes metadata and omits sensitive fields', () async {
     final apiClient = _FakeApiClient(_minimalExecutionRequestResponse());
     final repository = ExecutionRequestsRepository(
@@ -178,6 +213,27 @@ Map<String, Object?> _minimalExecutionRequestEventResponse() => {
       'message': 'safe note',
       'metadata': <String, Object?>{},
       'createdAt': '2026-05-02T12:00:00.000Z',
+    };
+
+Map<String, Object?> _minimalDryRunResponse() => {
+      'executionRequestId': 'exec-1',
+      'requestKey': 'exec_req_1',
+      'kind': 'query',
+      'recommendedStatus': 'accepted',
+      'ready': true,
+      'checks': [
+        {
+          'code': 'query_definition_found',
+          'message': 'Query definition exists for this tenant.',
+          'target': 'executionRequest.queryDefinitionId',
+        },
+      ],
+      'warnings': <Object?>[],
+      'blockers': <Object?>[],
+      'mode': 'dry_run',
+      'message':
+          'Dry-run readiness checked declarative contracts only. No real runtime execution was started.',
+      'reason': 'dry_run_readiness_checked',
     };
 
 class _FakeApiClient implements ApiClient {

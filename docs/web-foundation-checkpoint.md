@@ -307,6 +307,7 @@ Connectors Contracts Foundation:
 - `POST /api/v1/runtime/execution-requests`.
 - `GET /api/v1/runtime/execution-requests/:id/events?tenantId=...`;
 - `POST /api/v1/runtime/execution-requests/:id/events`.
+- `POST /api/v1/runtime/execution-requests/:id/dry-run?tenantId=...`.
 
 A tela mostra `requestKey`, `kind`, `status`, `mode`, `reason`, mensagem
 segura, ator/role, timestamps, referencias (`queryDefinitionId`,
@@ -331,6 +332,13 @@ status, `status_changed` com `nextStatus`, ou os eventos de status
 `accepted`, `blocked`, `failed`, `completed_demo` e `not_supported`. `viewer`
 nao ve a acao de registrar evento. Apos criar evento, a timeline e o detalhe da
 execution request sao recarregados.
+
+Roles `owner`, `admin` e `operator` tambem podem acionar o dry-run
+administrativo de prontidao declarativa no detalhe da execution request.
+O resultado mostra `ready`, `recommendedStatus`, `mode=dry_run`, checks,
+warnings, blockers, message e reason sanitizados. Apos o dry-run, lista,
+detalhe e timeline sao recarregados para refletir o evento seguro criado pela
+API e a possivel atualizacao administrativa de status. `viewer` nao ve a acao.
 
 Esta tela nao executa runtime real, nao chama conector real, nao executa query
 real, nao cria fila/worker/cache/scheduler, nao faz sync/ingestao, nao chama

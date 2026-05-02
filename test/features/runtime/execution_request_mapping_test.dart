@@ -1,5 +1,7 @@
+import 'package:delfos_web/features/runtime/data/dto/execution_request_dry_run_dto.dart';
 import 'package:delfos_web/features/runtime/data/dto/execution_request_dto.dart';
 import 'package:delfos_web/features/runtime/data/dto/execution_request_event_dto.dart';
+import 'package:delfos_web/features/runtime/data/mappers/execution_request_dry_run_mappers.dart';
 import 'package:delfos_web/features/runtime/data/mappers/execution_request_event_mappers.dart';
 import 'package:delfos_web/features/runtime/data/mappers/execution_request_mappers.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,5 +64,49 @@ void main() {
       'origin': 'admin_console',
       'nested': {'domain': 'sales'},
     });
+  });
+
+  test('maps dry-run response without sensitive readiness content', () {
+    final result = ExecutionRequestDryRunDto.fromJson({
+      'executionRequestId': 'exec-1',
+      'requestKey': 'exec_req_1',
+      'kind': 'query',
+      'recommendedStatus': 'blocked',
+      'ready': false,
+      'checks': [
+        {
+          'code': 'query_definition_found',
+          'message': 'Query definition exists for this tenant.',
+          'target': 'executionRequest.queryDefinitionId',
+        },
+      ],
+      'warnings': [
+        {
+          'code': 'token_warning',
+          'message': 'apiKey leaked',
+          'target': 'metadata.apiKey',
+        },
+      ],
+      'blockers': [
+        {
+          'code': 'dataset_missing',
+          'message': 'Dataset reference is missing.',
+          'target': 'executionRequest.datasetId',
+        },
+      ],
+      'mode': 'dry_run',
+      'message': 'Dry-run readiness checked declarative contracts only.',
+      'reason': 'dry_run_readiness_checked',
+    }).toDomain();
+
+    expect(result.executionRequestId, 'exec-1');
+    expect(result.ready, isFalse);
+    expect(result.recommendedStatus, 'blocked');
+    expect(result.mode, 'dry_run');
+    expect(result.checks.single.code, 'query_definition_found');
+    expect(result.warnings.single.code, '-');
+    expect(result.warnings.single.message, '-');
+    expect(result.warnings.single.target, isNull);
+    expect(result.blockers.single.message, 'Dataset reference is missing.');
   });
 }

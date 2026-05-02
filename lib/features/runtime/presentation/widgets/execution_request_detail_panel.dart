@@ -10,6 +10,7 @@ import '../../../data_catalog/domain/query_definition.dart';
 import '../../../report_definitions/domain/report_definition.dart';
 import '../../application/runtime_providers.dart';
 import '../../domain/execution_request.dart';
+import 'execution_request_dry_run_result.dart';
 import 'execution_request_events_timeline.dart';
 import 'execution_request_foundation_notice.dart';
 import 'execution_request_status_badges.dart';
@@ -146,6 +147,15 @@ class ExecutionRequestDetailPanel extends StatelessWidget {
           title: 'Eventos',
           children: [
             ExecutionRequestEventsTimeline(request: request),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Dry-run',
+          children: [
+            ExecutionRequestDryRunSection(
+              request: request,
+              mutationMessage: mutationMessage,
+            ),
           ],
         ),
         CatalogDetailSection(

@@ -12,6 +12,7 @@ import 'package:delfos_web/features/runtime/application/runtime_providers.dart';
 import 'package:delfos_web/features/runtime/data/clients/execution_requests_client.dart';
 import 'package:delfos_web/features/runtime/data/repositories/execution_requests_repository.dart';
 import 'package:delfos_web/features/runtime/domain/execution_request.dart';
+import 'package:delfos_web/features/runtime/domain/execution_request_dry_run.dart';
 import 'package:delfos_web/features/runtime/domain/execution_request_event.dart';
 import 'package:delfos_web/features/runtime/presentation/execution_requests_page.dart';
 import 'package:dio/dio.dart';
@@ -193,6 +194,155 @@ void main() {
       find.textContaining('exige DELFOS_ACTOR_ROLE=owner, admin ou operator'),
       findsWidgets,
     );
+  });
+
+  testWidgets('shows dry-run action for owner, admin and operator only',
+      (tester) async {
+    for (final config in [_ownerConfig, _adminConfig, _operatorConfig]) {
+      await tester.pumpWidget(
+        _TestApp(
+          overrides: _overrides(
+            config: config,
+            requestsBuilder: (ref) async => const [_queryRequest],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Verificar prontidão'), findsOneWidget);
+    }
+
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: _overrides(
+          config: _viewerConfig,
+          requestsBuilder: (ref) async => const [_queryRequest],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Verificar prontidão'), findsNothing);
+  });
+
+  testWidgets('shows local loading and ready dry-run result', (tester) async {
+    final completer = Completer<ExecutionRequestDryRunResult>();
+    final repository = _FakeExecutionRequestsRepository(
+      dryRunFuture: completer.future,
+    );
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: _overrides(
+          repository: repository,
+          requestsBuilder: (ref) async => const [_queryRequest],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Verificar prontidão'));
+    await tester.tap(find.text('Verificar prontidão'));
+    await tester.pump();
+
+    expect(repository.dryRunCalls, 1);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    completer.complete(_readyDryRunResult);
+    await tester.pumpAndSettle();
+
+    expect(find.text('ready=true'), findsOneWidget);
+    expect(find.text('accepted'), findsWidgets);
+    expect(find.text('query_definition_found'), findsOneWidget);
+    expect(find.text('dry_run_readiness_checked'), findsOneWidget);
+  });
+
+  testWidgets('shows blocked dry-run result with sanitized items',
+      (tester) async {
+    final repository = _FakeExecutionRequestsRepository(
+      dryRunResult: _blockedDryRunResult,
+    );
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: _overrides(
+          repository: repository,
+          requestsBuilder: (ref) async => const [_queryRequest],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Verificar prontidão'));
+    await tester.tap(find.text('Verificar prontidão'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ready=false'), findsOneWidget);
+    expect(find.text('blocked'), findsWidgets);
+    expect(find.text('dataset_missing'), findsOneWidget);
+    expect(find.text('Dataset reference is missing.'), findsOneWidget);
+    expect(find.text('apiKey'), findsNothing);
+    expect(find.text('real-secret-value'), findsNothing);
+    expect(find.text('token_warning'), findsNothing);
+  });
+
+  testWidgets('shows sanitized dry-run error with request identifiers',
+      (tester) async {
+    final repository = _FakeExecutionRequestsRepository(
+      dryRunError: const AppError(
+        type: AppErrorType.validation,
+        message: 'Dry-run recusado com mensagem segura.',
+        requestId: 'dry-run-req-1',
+        correlationId: 'dry-run-corr-1',
+      ),
+    );
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: _overrides(
+          repository: repository,
+          requestsBuilder: (ref) async => const [_queryRequest],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Verificar prontidão'));
+    await tester.tap(find.text('Verificar prontidão'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Dry-run recusado'), findsOneWidget);
+    expect(find.textContaining('dry-run-req-1'), findsOneWidget);
+    expect(find.textContaining('dry-run-corr-1'), findsOneWidget);
+    expect(find.textContaining('Exception'), findsNothing);
+  });
+
+  testWidgets('invalidates list detail and timeline after dry-run',
+      (tester) async {
+    var listLoads = 0;
+    final repository = _FakeExecutionRequestsRepository(
+      dryRunResult: _readyDryRunResult,
+    );
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: _overrides(
+          repository: repository,
+          requestsBuilder: (ref) async {
+            listLoads += 1;
+            return const [_queryRequest];
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final initialListLoads = listLoads;
+    final initialDetailLoads = repository.fetchDetailCalls;
+    final initialEventLoads = repository.listEventsCalls;
+
+    await tester.ensureVisible(find.text('Verificar prontidão'));
+    await tester.tap(find.text('Verificar prontidão'));
+    await tester.pumpAndSettle();
+
+    expect(listLoads, greaterThan(initialListLoads));
+    expect(repository.fetchDetailCalls, greaterThan(initialDetailLoads));
+    expect(repository.listEventsCalls, greaterThan(initialEventLoads));
   });
 
   testWidgets('shows timeline loading, empty and sanitized error states',
@@ -429,20 +579,30 @@ class _FakeExecutionRequestsRepository extends ExecutionRequestsRepository {
     this.createError,
     this.eventsError,
     this.eventsFuture,
+    this.dryRunError,
+    this.dryRunFuture,
+    this.dryRunResult = _readyDryRunResult,
   }) : super(ExecutionRequestsClient(_NeverApiClient()));
 
   final Object? createError;
   final Object? eventsError;
   final Future<List<ExecutionRequestEvent>>? eventsFuture;
+  final Object? dryRunError;
+  final Future<ExecutionRequestDryRunResult>? dryRunFuture;
+  final ExecutionRequestDryRunResult dryRunResult;
   final createdDrafts = <ExecutionRequestDraft>[];
   final createdEvents = <ExecutionRequestEventDraft>[];
   final events = <ExecutionRequestEvent>[_acceptedEvent];
+  int fetchDetailCalls = 0;
+  int listEventsCalls = 0;
+  int dryRunCalls = 0;
 
   @override
   Future<ExecutionRequest> fetchExecutionRequestById({
     required String tenantId,
     required String executionRequestId,
   }) async {
+    fetchDetailCalls += 1;
     return switch (executionRequestId) {
       'exec-report' => _reportRequest,
       _ => _queryRequest,
@@ -476,6 +636,7 @@ class _FakeExecutionRequestsRepository extends ExecutionRequestsRepository {
     required String executionRequestId,
     String? eventType,
   }) async {
+    listEventsCalls += 1;
     final future = eventsFuture;
     if (future != null) {
       return future;
@@ -512,6 +673,34 @@ class _FakeExecutionRequestsRepository extends ExecutionRequestsRepository {
     );
     events.insert(0, event);
     return event;
+  }
+
+  @override
+  Future<ExecutionRequestDryRunResult> dryRunExecutionRequest({
+    required String tenantId,
+    required String executionRequestId,
+  }) async {
+    dryRunCalls += 1;
+    final future = dryRunFuture;
+    if (future != null) {
+      return future;
+    }
+    final error = dryRunError;
+    if (error != null) {
+      throw error;
+    }
+    events.insert(
+      0,
+      _acceptedEvent.copyWith(
+        id: 'event-dry-run-$dryRunCalls',
+        eventType: dryRunResult.ready == false ? 'blocked' : 'accepted',
+        previousStatus: _queryRequest.status,
+        nextStatus: dryRunResult.recommendedStatus,
+        message: dryRunResult.message,
+        reason: dryRunResult.reason,
+      ),
+    );
+    return dryRunResult;
   }
 }
 
@@ -563,6 +752,20 @@ const _viewerConfig = DataCatalogConfig(
   tenantId: 'tenant-1',
   actorId: 'viewer-1',
   actorRole: 'viewer',
+);
+
+const _adminConfig = DataCatalogConfig(
+  adminKey: 'dev-only-admin-key',
+  tenantId: 'tenant-1',
+  actorId: 'admin-1',
+  actorRole: 'admin',
+);
+
+const _operatorConfig = DataCatalogConfig(
+  adminKey: 'dev-only-admin-key',
+  tenantId: 'tenant-1',
+  actorId: 'operator-1',
+  actorRole: 'operator',
 );
 
 const _missingConfig = DataCatalogConfig(
@@ -643,6 +846,60 @@ const _acceptedEvent = ExecutionRequestEvent(
   createdAt: '2026-05-02T12:00:00.000Z',
 );
 
+const _readyDryRunResult = ExecutionRequestDryRunResult(
+  executionRequestId: 'exec-query',
+  requestKey: 'exec_req_query',
+  kind: 'query',
+  recommendedStatus: 'accepted',
+  ready: true,
+  checks: [
+    ExecutionRequestReadinessItem(
+      code: 'query_definition_found',
+      message: 'Query definition exists for this tenant.',
+      target: 'executionRequest.queryDefinitionId',
+    ),
+  ],
+  warnings: [],
+  blockers: [],
+  mode: 'dry_run',
+  message:
+      'Dry-run readiness checked declarative contracts only. No real runtime execution was started.',
+  reason: 'dry_run_readiness_checked',
+);
+
+const _blockedDryRunResult = ExecutionRequestDryRunResult(
+  executionRequestId: 'exec-query',
+  requestKey: 'exec_req_query',
+  kind: 'query',
+  recommendedStatus: 'blocked',
+  ready: false,
+  checks: [
+    ExecutionRequestReadinessItem(
+      code: 'query_definition_found',
+      message: 'Query definition exists for this tenant.',
+      target: 'executionRequest.queryDefinitionId',
+    ),
+  ],
+  warnings: [
+    ExecutionRequestReadinessItem(
+      code: 'token_warning',
+      message: 'real-secret-value',
+      target: 'metadata.apiKey',
+    ),
+  ],
+  blockers: [
+    ExecutionRequestReadinessItem(
+      code: 'dataset_missing',
+      message: 'Dataset reference is missing.',
+      target: 'executionRequest.datasetId',
+    ),
+  ],
+  mode: 'dry_run',
+  message:
+      'Dry-run readiness checked declarative contracts only. No real runtime execution was started.',
+  reason: 'dry_run_readiness_checked',
+);
+
 const _reportRequest = ExecutionRequest(
   id: 'exec-report',
   tenantId: 'tenant-1',
@@ -690,6 +947,33 @@ extension on ExecutionRequest {
       metadata: metadata ?? this.metadata,
       createdAt: createdAt,
       updatedAt: updatedAt,
+    );
+  }
+}
+
+extension on ExecutionRequestEvent {
+  ExecutionRequestEvent copyWith({
+    String? id,
+    String? eventType,
+    String? previousStatus,
+    String? nextStatus,
+    String? message,
+    String? reason,
+  }) {
+    return ExecutionRequestEvent(
+      id: id ?? this.id,
+      tenantId: tenantId,
+      executionRequestId: executionRequestId,
+      requestKey: requestKey,
+      eventType: eventType ?? this.eventType,
+      previousStatus: previousStatus ?? this.previousStatus,
+      nextStatus: nextStatus ?? this.nextStatus,
+      message: message ?? this.message,
+      reason: reason ?? this.reason,
+      actorId: actorId,
+      actorRole: actorRole,
+      metadata: metadata,
+      createdAt: createdAt,
     );
   }
 }

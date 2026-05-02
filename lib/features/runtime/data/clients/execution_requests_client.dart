@@ -1,5 +1,6 @@
 import '../../../../core/network/api_client.dart';
 import '../../../data_catalog/data/dto/list_response_dto.dart';
+import '../dto/execution_request_dry_run_dto.dart';
 import '../dto/execution_request_dto.dart';
 import '../dto/execution_request_event_dto.dart';
 
@@ -79,6 +80,20 @@ class ExecutionRequestsClient {
     );
 
     return ExecutionRequestEventDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<ExecutionRequestDryRunDto> dryRunExecutionRequest({
+    required String tenantId,
+    required String executionRequestId,
+  }) async {
+    final response = await _apiClient.post(
+      '/api/v1/runtime/execution-requests/$executionRequestId/dry-run',
+      queryParameters: {'tenantId': tenantId},
+    );
+
+    return ExecutionRequestDryRunDto.fromJson(
       response.data as Map<String, Object?>,
     );
   }
