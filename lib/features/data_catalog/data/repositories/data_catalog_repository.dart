@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_error.dart';
+import '../../../../core/security/sensitive_values.dart';
 import '../../domain/dashboard_definition.dart';
 import '../../domain/dashboard_preview_result.dart';
 import '../../domain/dataset.dart';
@@ -77,6 +78,50 @@ class DataCatalogRepository {
     }
   }
 
+  Future<QueryDefinition> createQueryDefinition(
+    QueryDefinitionDraft draft,
+  ) async {
+    try {
+      final dto = await _client.createQueryDefinition(
+        data: _queryDefinitionDraftPayload(draft),
+      );
+      return dto.toDomain();
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
+  Future<QueryDefinition> updateQueryDefinition({
+    required String tenantId,
+    required String queryDefinitionId,
+    required QueryDefinitionUpdate update,
+  }) async {
+    try {
+      final dto = await _client.updateQueryDefinition(
+        tenantId: tenantId,
+        queryDefinitionId: queryDefinitionId,
+        data: _queryDefinitionUpdatePayload(update),
+      );
+      return dto.toDomain();
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
+  Future<void> archiveQueryDefinition({
+    required String tenantId,
+    required String queryDefinitionId,
+  }) async {
+    try {
+      await _client.archiveQueryDefinition(
+        tenantId: tenantId,
+        queryDefinitionId: queryDefinitionId,
+      );
+    } catch (error) {
+      throw mapDioError(error);
+    }
+  }
+
   Future<List<DashboardDefinition>> fetchDashboardDefinitions({
     required String tenantId,
   }) async {
@@ -125,4 +170,121 @@ class DataCatalogRepository {
       throw mapDioError(error);
     }
   }
+}
+
+Map<String, Object?> _queryDefinitionDraftPayload(QueryDefinitionDraft draft) {
+  return _withoutEmptyValues({
+    'tenantId': draft.tenantId.trim(),
+    'datasetId': draft.datasetId.trim(),
+    'queryKey': _safeText(draft.queryKey),
+    'name': _safeText(draft.name),
+    'description': _safeOptionalText(draft.description),
+    'status': draft.status.trim(),
+    'type': draft.type.trim(),
+    'metrics': _safeDeclarativeList(draft.metrics),
+    'dimensions': _safeDeclarativeList(draft.dimensions),
+    'filters': _safeDeclarativeList(draft.filters),
+    'sorts': _safeDeclarativeList(draft.sorts),
+    'defaultLimit': draft.defaultLimit,
+    'timeField': _safeOptionalText(draft.timeField),
+    'allowedGranularities': _safeStrings(draft.allowedGranularities),
+    'tags': _safeTags(draft.tags),
+    'metadata': sanitizeDeclarativeMetadata(draft.metadata),
+    'settings': sanitizeDeclarativeMetadata(draft.settings),
+  });
+}
+
+Map<String, Object?> _queryDefinitionUpdatePayload(
+  QueryDefinitionUpdate update,
+) {
+  return _withoutEmptyValues({
+    'datasetId': update.datasetId?.trim(),
+    'queryKey': _safeOptionalText(update.queryKey),
+    'name': _safeOptionalText(update.name),
+    'description': _safeOptionalText(update.description),
+    'status': update.status?.trim(),
+    'type': update.type?.trim(),
+    'metrics':
+        update.metrics == null ? null : _safeDeclarativeList(update.metrics!),
+    'dimensions': update.dimensions == null
+        ? null
+        : _safeDeclarativeList(update.dimensions!),
+    'filters':
+        update.filters == null ? null : _safeDeclarativeList(update.filters!),
+    'sorts': update.sorts == null ? null : _safeDeclarativeList(update.sorts!),
+    'defaultLimit': update.defaultLimit,
+    'timeField': _safeOptionalText(update.timeField),
+    'allowedGranularities': update.allowedGranularities == null
+        ? null
+        : _safeStrings(update.allowedGranularities!),
+    'tags': update.tags == null ? null : _safeTags(update.tags!),
+    'metadata': update.metadata == null
+        ? null
+        : sanitizeDeclarativeMetadata(update.metadata!),
+    'settings': update.settings == null
+        ? null
+        : sanitizeDeclarativeMetadata(update.settings!),
+  });
+}
+
+Map<String, Object?> _withoutEmptyValues(Map<String, Object?> values) {
+  final result = <String, Object?>{};
+  for (final entry in values.entries) {
+    final value = entry.value;
+    if (value == null) {
+      continue;
+    }
+    if (value is String && value.trim().isEmpty) {
+      continue;
+    }
+    if (value is Iterable && value.isEmpty) {
+      continue;
+    }
+    if (value is Map && value.isEmpty) {
+      continue;
+    }
+    result[entry.key] = value;
+  }
+  return result;
+}
+
+String _safeText(String value) => sanitizeDeclarativeText(value);
+
+String? _safeOptionalText(String? value) {
+  final normalized = value?.trim();
+  if (normalized == null || normalized.isEmpty) {
+    return null;
+  }
+
+  final sanitized = sanitizeDeclarativeText(normalized);
+  return sanitized == sensitiveValuePlaceholder ? null : sanitized;
+}
+
+List<String> _safeStrings(List<String> values) {
+  return values
+      .map(sanitizeDeclarativeText)
+      .where((value) => value.isNotEmpty && value != sensitiveValuePlaceholder)
+      .toList(growable: false);
+}
+
+List<String> _safeTags(List<String> values) {
+  final seen = <String>{};
+  return values
+      .map((value) => value.trim().toLowerCase())
+      .where((value) => value.isNotEmpty && !looksSensitiveValue(value))
+      .where(
+        (value) => RegExp(r'^[a-z0-9]+(?:[-_][a-z0-9]+)*$').hasMatch(value),
+      )
+      .where(seen.add)
+      .take(20)
+      .toList(growable: false);
+}
+
+List<Map<String, Object?>> _safeDeclarativeList(
+  List<Map<String, Object?>> values,
+) {
+  return values
+      .map(sanitizeDeclarativeMetadata)
+      .where((value) => value.isNotEmpty)
+      .toList(growable: false);
 }

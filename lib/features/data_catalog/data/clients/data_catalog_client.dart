@@ -60,6 +60,41 @@ class DataCatalogClient {
     return QueryDefinitionDto.fromJson(response.data as Map<String, Object?>);
   }
 
+  Future<QueryDefinitionDto> createQueryDefinition({
+    required Map<String, Object?> data,
+  }) async {
+    final response = await _apiClient.post(
+      '/api/v1/query-definitions',
+      data: data,
+    );
+
+    return QueryDefinitionDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<QueryDefinitionDto> updateQueryDefinition({
+    required String tenantId,
+    required String queryDefinitionId,
+    required Map<String, Object?> data,
+  }) async {
+    final response = await _apiClient.patch(
+      '/api/v1/query-definitions/$queryDefinitionId',
+      queryParameters: {'tenantId': tenantId},
+      data: data,
+    );
+
+    return QueryDefinitionDto.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<void> archiveQueryDefinition({
+    required String tenantId,
+    required String queryDefinitionId,
+  }) async {
+    await _apiClient.delete(
+      '/api/v1/query-definitions/$queryDefinitionId',
+      queryParameters: {'tenantId': tenantId},
+    );
+  }
+
   Future<ListResponseDto<DashboardDefinitionDto>> fetchDashboardDefinitions({
     required String tenantId,
   }) async {

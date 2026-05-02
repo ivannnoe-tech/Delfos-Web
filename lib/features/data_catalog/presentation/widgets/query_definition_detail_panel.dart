@@ -2,15 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/security/sensitive_values.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../domain/query_definition.dart';
 import 'query_definition_preview_section.dart';
 import 'query_definition_readiness_sections.dart';
 
 class QueryDefinitionDetailPanel extends ConsumerStatefulWidget {
-  const QueryDefinitionDetailPanel({required this.definition, super.key});
+  const QueryDefinitionDetailPanel({
+    required this.definition,
+    this.canMutate = false,
+    this.mutationMessage,
+    this.onEdit,
+    this.onArchive,
+    super.key,
+  });
 
   final QueryDefinition definition;
+  final bool canMutate;
+  final String? mutationMessage;
+  final VoidCallback? onEdit;
+  final VoidCallback? onArchive;
 
   @override
   ConsumerState<QueryDefinitionDetailPanel> createState() =>
@@ -77,6 +89,39 @@ class _QueryDefinitionDetailPanelState
               label: 'Atualizado em',
               value: widget.definition.updatedAt,
             ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Acoes declarativas',
+          children: [
+            Text(
+              widget.mutationMessage ??
+                  'Query declarativa. Execucao real sera fase futura.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+            if (widget.canMutate) ...[
+              const SizedBox(height: DelfosSpacing.sm),
+              Wrap(
+                spacing: DelfosSpacing.sm,
+                runSpacing: DelfosSpacing.xs,
+                children: [
+                  DelfosButton(
+                    label: 'Editar query',
+                    icon: Icons.edit_outlined,
+                    onPressed: widget.onEdit,
+                    variant: DelfosButtonVariant.secondary,
+                  ),
+                  DelfosButton(
+                    label: 'Arquivar query',
+                    icon: Icons.archive_outlined,
+                    onPressed: widget.onArchive,
+                    variant: DelfosButtonVariant.destructive,
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
         CatalogDetailSection(

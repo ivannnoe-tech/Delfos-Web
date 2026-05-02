@@ -27,6 +27,20 @@ class DataCatalogConfig {
   bool get canReadCatalog =>
       adminKey.trim().isNotEmpty && tenantId.trim().isNotEmpty;
 
+  bool get canMutateQueryDefinitions {
+    final role = actorRole.trim().toLowerCase();
+    return canReadCatalog &&
+        (role == 'owner' || role == 'admin' || role == 'operator');
+  }
+
+  String get queryDefinitionMutationMessage {
+    if (canMutateQueryDefinitions) {
+      return 'Criacao, edicao e arquivamento usam contratos administrativos declarativos.';
+    }
+
+    return 'Criacao, edicao e arquivamento exigem DELFOS_ACTOR_ROLE=owner, admin ou operator.';
+  }
+
   String get missingMessage {
     final missing = <String>[
       if (adminKey.trim().isEmpty) 'DELFOS_ADMIN_KEY',

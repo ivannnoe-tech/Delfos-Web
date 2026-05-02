@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/error/app_error.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/delfos_widgets.dart';
 import '../application/data_catalog_config_provider.dart';
 import '../application/data_catalog_providers.dart';
+import '../data/repositories/data_catalog_repository.dart';
+import '../domain/dataset.dart';
 import '../domain/query_definition.dart';
 import 'widgets/query_definition_detail_panel.dart';
+import 'widgets/query_definition_form_dialog.dart';
+import 'widgets/query_definition_form_models.dart';
 
 class QueryDefinitionsPage extends ConsumerStatefulWidget {
   const QueryDefinitionsPage({super.key});
@@ -54,11 +59,11 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
           onRetry: () => ref.invalidate(queryDefinitionsProvider),
         ),
       ),
-      data: (items) => _buildContent(items),
+      data: (items) => _buildContent(items, config),
     );
   }
 
-  Widget _buildContent(List<QueryDefinition> items) {
+  Widget _buildContent(List<QueryDefinition> items, DataCatalogConfig config) {
     final filtered = _filter(items);
     final implicitSelection =
         MediaQuery.sizeOf(context).width >= DelfosBreakpoints.mobile;
@@ -105,29 +110,45 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
           tone: CatalogBadgeTone.neutral,
         ),
       ],
-      toolbar: CatalogToolbar(
-        searchController: _searchController,
-        searchHint: 'Buscar por nome, chave ou tag',
-        onSearchChanged: (_) => setState(() {}),
-        resultLabel: '${filtered.length} de ${items.length} resultados',
-        filters: [
-          CatalogFilterChips(
-            label: 'Status',
-            selectedValue: _selectedStatus,
-            options: buildFilterOptions(
-              items.map((item) => item.status),
-              allLabel: 'Todos',
+      toolbar: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (config.canMutateQueryDefinitions) ...[
+            Align(
+              alignment: Alignment.centerRight,
+              child: DelfosButton(
+                label: 'Nova query',
+                icon: Icons.add,
+                onPressed: () => _createDefinition(config),
+              ),
             ),
-            onSelected: (value) => setState(() => _selectedStatus = value),
-          ),
-          CatalogFilterChips(
-            label: 'Tipo',
-            selectedValue: _selectedType,
-            options: buildFilterOptions(
-              items.map((item) => item.type),
-              allLabel: 'Todos',
-            ),
-            onSelected: (value) => setState(() => _selectedType = value),
+            const SizedBox(height: DelfosSpacing.sm),
+          ],
+          CatalogToolbar(
+            searchController: _searchController,
+            searchHint: 'Buscar por nome, chave ou tag',
+            onSearchChanged: (_) => setState(() {}),
+            resultLabel: '${filtered.length} de ${items.length} resultados',
+            filters: [
+              CatalogFilterChips(
+                label: 'Status',
+                selectedValue: _selectedStatus,
+                options: buildFilterOptions(
+                  items.map((item) => item.status),
+                  allLabel: 'Todos',
+                ),
+                onSelected: (value) => setState(() => _selectedStatus = value),
+              ),
+              CatalogFilterChips(
+                label: 'Tipo',
+                selectedValue: _selectedType,
+                options: buildFilterOptions(
+                  items.map((item) => item.type),
+                  allLabel: 'Todos',
+                ),
+                onSelected: (value) => setState(() => _selectedType = value),
+              ),
+            ],
           ),
         ],
       ),
@@ -137,7 +158,7 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
               ? 'Nenhuma definicao encontrada'
               : 'Nenhuma definicao corresponde aos filtros',
           emptyDescription: items.isEmpty
-              ? 'Crie query definitions na API para este tenant.'
+              ? 'Crie query definitions declarativas para este tenant.'
               : 'Ajuste a busca ou remova filtros para ampliar os resultados.',
           children: [
             for (final definition in filtered)
@@ -177,7 +198,13 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
         ),
         detail: selected == null
             ? null
-            : QueryDefinitionDetailPanel(definition: selected),
+            : QueryDefinitionDetailPanel(
+                definition: selected,
+                canMutate: config.canMutateQueryDefinitions,
+                mutationMessage: config.queryDefinitionMutationMessage,
+                onEdit: () => _editDefinition(selected),
+                onArchive: () => _confirmArchive(selected),
+              ),
       ),
     );
   }
@@ -218,6 +245,175 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
     }
 
     return items.first;
+  }
+
+  Future<void> _createDefinition(DataCatalogConfig config) async {
+    final datasets = await _loadDatasets();
+    if (datasets == null) {
+      return;
+    }
+
+    final result = await _showForm(
+      title: 'Nova query declarativa',
+      submitLabel: 'Criar query',
+      datasets: datasets,
+    );
+    if (result == null) {
+      return;
+    }
+
+    await _runMutation(
+      () async {
+        final created = await ref
+            .read(dataCatalogRepositoryProvider)
+            .createQueryDefinition(result.toDraft(config.tenantId));
+        if (mounted) {
+          setState(() => _selectedId = created.id);
+        }
+        _refresh();
+      },
+      fallbackMessage: 'Nao foi possivel criar a query definition.',
+    );
+  }
+
+  Future<void> _editDefinition(QueryDefinition definition) async {
+    final datasets = await _loadDatasets();
+    if (datasets == null) {
+      return;
+    }
+
+    final result = await _showForm(
+      title: 'Editar query declarativa',
+      submitLabel: 'Salvar query',
+      datasets: datasets,
+      initialDefinition: definition,
+    );
+    if (result == null) {
+      return;
+    }
+
+    await _runMutation(
+      () async {
+        final updated =
+            await ref.read(dataCatalogRepositoryProvider).updateQueryDefinition(
+                  tenantId: definition.tenantId,
+                  queryDefinitionId: definition.id,
+                  update: result.toUpdate(),
+                );
+        if (mounted) {
+          setState(() => _selectedId = updated.id);
+        }
+        _refresh();
+      },
+      fallbackMessage: 'Nao foi possivel atualizar a query definition.',
+    );
+  }
+
+  Future<List<Dataset>?> _loadDatasets() async {
+    try {
+      return await ref.read(datasetsProvider.future);
+    } catch (error) {
+      final appError = error is AppError ? error : null;
+      final message = [
+        appError?.message ?? 'Nao foi possivel carregar datasets.',
+        if (appError?.requestId != null) 'Request ID: ${appError!.requestId}',
+        if (appError?.correlationId != null)
+          'Correlation ID: ${appError!.correlationId}',
+      ].join('\n');
+      _showSafeMessage(message);
+      return null;
+    }
+  }
+
+  Future<QueryDefinitionFormResult?> _showForm({
+    required String title,
+    required String submitLabel,
+    required List<Dataset> datasets,
+    QueryDefinition? initialDefinition,
+  }) {
+    return showDialog<QueryDefinitionFormResult>(
+      context: context,
+      builder: (context) => QueryDefinitionFormDialog(
+        title: title,
+        submitLabel: submitLabel,
+        datasets: datasets,
+        initialDefinition: initialDefinition,
+      ),
+    );
+  }
+
+  Future<void> _confirmArchive(QueryDefinition definition) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Arquivar query definition'),
+        content: const Text(
+          'A query definition sera arquivada de forma declarativa. Nenhuma '
+          'query real sera executada e nenhum dado externo sera validado.',
+        ),
+        actions: [
+          DelfosButton(
+            label: 'Cancelar',
+            onPressed: () => Navigator.of(context).pop(false),
+            variant: DelfosButtonVariant.ghost,
+          ),
+          DelfosButton(
+            label: 'Arquivar',
+            icon: Icons.archive_outlined,
+            onPressed: () => Navigator.of(context).pop(true),
+            variant: DelfosButtonVariant.destructive,
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) {
+      return;
+    }
+
+    await _runMutation(
+      () async {
+        await ref.read(dataCatalogRepositoryProvider).archiveQueryDefinition(
+              tenantId: definition.tenantId,
+              queryDefinitionId: definition.id,
+            );
+        if (mounted) {
+          setState(() => _selectedId = null);
+        }
+        _refresh();
+      },
+      fallbackMessage: 'Nao foi possivel arquivar a query definition.',
+    );
+  }
+
+  Future<void> _runMutation(
+    Future<void> Function() mutation, {
+    required String fallbackMessage,
+  }) async {
+    try {
+      await mutation();
+    } catch (error) {
+      final appError = error is AppError ? error : null;
+      final message = [
+        appError?.message ?? fallbackMessage,
+        if (appError?.requestId != null) 'Request ID: ${appError!.requestId}',
+        if (appError?.correlationId != null)
+          'Correlation ID: ${appError!.correlationId}',
+      ].join('\n');
+      _showSafeMessage(message);
+    }
+  }
+
+  void _refresh() => ref.invalidate(queryDefinitionsProvider);
+
+  void _showSafeMessage(String message) {
+    if (!mounted) {
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 }
 

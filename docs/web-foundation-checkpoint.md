@@ -178,6 +178,17 @@ O CTA `Abrir De-Para` navega para
 `/catalog/field-mappings?datasetKey=...` quando o `datasetKey` esta disponivel.
 O preview continua demonstrativo e nao executa query real.
 
+A tela tambem oferece um Query Definition Builder Foundation para roles
+`owner`, `admin` e `operator`. O formulario usa somente os campos reais do
+contrato de query definitions: `datasetId`, `queryKey`, `name`, `description`,
+`status`, `type`, `metrics`, `dimensions`, `filters`, `sorts`, `defaultLimit`,
+`timeField`, `allowedGranularities`, `tags`, `metadata` e `settings`. O `POST`
+inclui `tenantId`; o `PATCH` usa `tenantId` apenas na query string, conforme o
+contrato. O formulario mostra readiness do dataset selecionado por
+`datasetKey`, omite chaves/valores sensiveis e deixa claro que a query segue
+declarativa, sem SQL builder avancado, execucao real, discovery real, sync ou
+ingestao.
+
 ### Dashboard Definitions
 
 Lista dashboard definitions declarativas, com busca, filtros, cards,
@@ -292,7 +303,7 @@ Limitacoes conhecidas:
 ## 9. Fora de escopo salvo tarefa explicita
 
 - Nao criar dashboard builder.
-- Nao criar query builder.
+- Nao criar query builder real ou editor SQL avancado.
 - Nao criar conector.
 - Nao criar execucao real.
 - Nao criar JWT/login/OAuth.
@@ -306,7 +317,6 @@ Opcoes futuras, sem decisao de implementacao neste checkpoint:
 
 - Credentials UI foundation v2 com vinculos operacionais quando auth final e
   permissoes completas existirem.
-- Catalogos v2 com edicao guiada ampliada.
 - Dashboard Builder minimo.
 - Widget Builder.
 - Login/Auth real.

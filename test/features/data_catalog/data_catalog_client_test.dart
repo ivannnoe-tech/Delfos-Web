@@ -52,6 +52,56 @@ void main() {
     expect(apiClient.queryParameters, {'tenantId': 'tenant-1'});
   });
 
+  test('createQueryDefinition posts to foundation query endpoint', () async {
+    final apiClient = _FakeApiClient(_minimalQueryDefinitionResponse());
+    final client = DataCatalogClient(apiClient);
+
+    await client.createQueryDefinition(
+      data: {
+        'tenantId': 'tenant-1',
+        'datasetId': 'dataset-1',
+        'queryKey': 'sales_overview',
+        'name': 'Visao geral de vendas',
+      },
+    );
+
+    expect(apiClient.path, '/api/v1/query-definitions');
+    expect(apiClient.body, {
+      'tenantId': 'tenant-1',
+      'datasetId': 'dataset-1',
+      'queryKey': 'sales_overview',
+      'name': 'Visao geral de vendas',
+    });
+  });
+
+  test('updateQueryDefinition patches foundation query endpoint', () async {
+    final apiClient = _FakeApiClient(_minimalQueryDefinitionResponse());
+    final client = DataCatalogClient(apiClient);
+
+    await client.updateQueryDefinition(
+      tenantId: 'tenant-1',
+      queryDefinitionId: 'query-1',
+      data: {'name': 'Query atualizada'},
+    );
+
+    expect(apiClient.path, '/api/v1/query-definitions/query-1');
+    expect(apiClient.queryParameters, {'tenantId': 'tenant-1'});
+    expect(apiClient.body, {'name': 'Query atualizada'});
+  });
+
+  test('archiveQueryDefinition deletes foundation query endpoint', () async {
+    final apiClient = _FakeApiClient(_minimalQueryDefinitionResponse());
+    final client = DataCatalogClient(apiClient);
+
+    await client.archiveQueryDefinition(
+      tenantId: 'tenant-1',
+      queryDefinitionId: 'query-1',
+    );
+
+    expect(apiClient.path, '/api/v1/query-definitions/query-1');
+    expect(apiClient.queryParameters, {'tenantId': 'tenant-1'});
+  });
+
   test('fetchDashboardDefinitions calls the foundation dashboard endpoint',
       () async {
     final apiClient = _FakeApiClient({'items': <Object?>[]});
