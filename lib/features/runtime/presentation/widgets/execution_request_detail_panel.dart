@@ -14,6 +14,7 @@ import 'execution_request_demo_execute_result.dart';
 import 'execution_request_dry_run_result.dart';
 import 'execution_request_events_timeline.dart';
 import 'execution_request_foundation_notice.dart';
+import 'execution_request_runtime_copy.dart';
 import 'execution_request_status_badges.dart';
 
 class ExecutionRequestDetailLoader extends ConsumerWidget {
@@ -102,12 +103,32 @@ class ExecutionRequestDetailPanel extends StatelessWidget {
               const LinearProgressIndicator(),
             ],
             const SizedBox(height: DelfosSpacing.sm),
+            _RuntimeStatusOverview(request: request),
+            const SizedBox(height: DelfosSpacing.sm),
             CatalogDetailRow(label: 'Tenant', value: request.tenantId),
-            CatalogDetailRow(label: 'Kind', value: request.kind),
-            CatalogDetailRow(label: 'Status', value: request.status),
-            CatalogDetailRow(label: 'Mode', value: request.mode),
-            CatalogDetailRow(label: 'Reason', value: request.reason),
-            CatalogDetailRow(label: 'Message', value: request.message),
+            CatalogDetailRow(
+              label: 'Tipo',
+              value:
+                  '${executionRequestKindLabel(request.kind)} (${request.kind})',
+            ),
+            CatalogDetailRow(
+              label: 'Status',
+              value:
+                  '${executionRequestStatusLabel(request.status)} (${request.status})',
+            ),
+            CatalogDetailRow(
+              label: 'Modo',
+              value:
+                  '${executionRequestModeLabel(request.mode)} (${request.mode})',
+            ),
+            CatalogDetailRow(
+              label: 'Reason',
+              value: _safeOptionalDisplay(request.reason),
+            ),
+            CatalogDetailRow(
+              label: 'Message',
+              value: _safeOptionalDisplay(request.message),
+            ),
             CatalogDetailRow(
               label: 'Actor',
               value: request.requestedByActorId,
@@ -211,6 +232,64 @@ class ExecutionRequestDetailPanel extends StatelessWidget {
   }
 }
 
+class _RuntimeStatusOverview extends StatelessWidget {
+  const _RuntimeStatusOverview({required this.request});
+
+  final ExecutionRequest request;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(DelfosRadius.sm),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(DelfosSpacing.sm),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              executionRequestStatusIcon(request.status),
+              color: colors.primary,
+              size: 20,
+            ),
+            const SizedBox(width: DelfosSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    executionRequestStatusLabel(request.status),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: DelfosTypography.titleWeight,
+                        ),
+                  ),
+                  const SizedBox(height: DelfosSpacing.xxs),
+                  Text(
+                    executionRequestStatusDescription(request.status),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                  ),
+                  const SizedBox(height: DelfosSpacing.xs),
+                  CatalogBadge(
+                    label: executionRequestModeDescription(request.mode),
+                    tone: executionRequestModeTone(request.mode),
+                    compact: true,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 String _safeErrorMessage(Object error) {
   final appError = error is AppError ? error : null;
   return [
@@ -219,4 +298,13 @@ String _safeErrorMessage(Object error) {
     if (appError?.correlationId != null)
       'Correlation ID: ${appError!.correlationId}',
   ].join('\n');
+}
+
+String? _safeOptionalDisplay(String? value) {
+  final normalized = value?.trim();
+  if (normalized == null || normalized.isEmpty) {
+    return null;
+  }
+  final sanitized = sanitizeDeclarativeText(normalized);
+  return sanitized == sensitiveValuePlaceholder ? '-' : sanitized;
 }

@@ -11,6 +11,7 @@ import '../../domain/execution_request.dart';
 import '../../domain/execution_request_demo_execute.dart';
 import '../../domain/execution_request_event.dart';
 import 'execution_request_demo_result_view.dart';
+import 'execution_request_runtime_copy.dart';
 import 'execution_request_status_badges.dart';
 
 class ExecutionRequestDemoExecuteSection extends ConsumerStatefulWidget {
@@ -162,6 +163,7 @@ class ExecutionRequestDemoExecuteResultView extends StatelessWidget {
           value: _safeDisplay(result.requestKey),
         ),
         CatalogDetailRow(label: 'Kind', value: _safeDisplay(result.kind)),
+        CatalogDetailRow(label: 'Status', value: _safeDisplay(result.status)),
         CatalogDetailRow(
           label: 'Generated at',
           value: _safeDisplay(result.generatedAt),
@@ -185,12 +187,6 @@ class _DemoExecuteSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final ready = result.ready;
-    final readyTone = ready == null
-        ? CatalogBadgeTone.neutral
-        : ready
-            ? CatalogBadgeTone.success
-            : CatalogBadgeTone.warning;
-
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
@@ -203,12 +199,23 @@ class _DemoExecuteSummary extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Resultado da execução demo controlada',
+              result.status == 'blocked'
+                  ? 'Demo bloqueada pela readiness'
+                  : 'Resultado da execução demo controlada',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: DelfosTypography.titleWeight,
                   ),
             ),
             const SizedBox(height: DelfosSpacing.xs),
+            Text(
+              result.status == 'blocked'
+                  ? 'A foundation não gerou demoResult porque encontrou blockers declarativos.'
+                  : 'Resultado fictício gerado pela foundation. Nenhum conector real ou fonte de cliente foi acessado.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+            ),
+            const SizedBox(height: DelfosSpacing.sm),
             Wrap(
               spacing: DelfosSpacing.xs,
               runSpacing: DelfosSpacing.xs,
@@ -219,13 +226,16 @@ class _DemoExecuteSummary extends StatelessWidget {
                       : ready
                           ? 'ready=true'
                           : 'ready=false',
-                  tone: readyTone,
+                  tone: readinessTone(
+                    blockers: result.blockersCount ?? 0,
+                    warnings: result.warningsCount ?? 0,
+                  ),
                   compact: true,
                 ),
                 CatalogBadge(
                   label: result.status.isEmpty
                       ? 'status não informado'
-                      : _safeDisplay(result.status),
+                      : '${executionRequestStatusLabel(result.status)} (${_safeDisplay(result.status)})',
                   tone: executionRequestStatusTone(result.status),
                   compact: true,
                 ),

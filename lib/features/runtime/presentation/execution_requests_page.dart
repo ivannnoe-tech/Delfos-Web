@@ -15,6 +15,7 @@ import '../data/repositories/execution_requests_repository.dart';
 import '../domain/execution_request.dart';
 import 'widgets/execution_request_create_dialog.dart';
 import 'widgets/execution_request_detail_panel.dart';
+import 'widgets/execution_request_runtime_copy.dart';
 import 'widgets/execution_requests_filters.dart';
 import 'widgets/execution_requests_list.dart';
 import 'widgets/execution_requests_state_scaffold.dart';
@@ -134,32 +135,33 @@ class _ExecutionRequestsPageState extends ConsumerState<ExecutionRequestsPage> {
   List<CatalogStat> _stats(List<ExecutionRequest> items) {
     return [
       CatalogStat(
-        label: 'Accepted',
+        label: 'Aceitas',
         value: '${items.where((item) => item.status == 'accepted').length}',
-        description: 'foundation',
+        description: 'sem execucao real',
         icon: Icons.check_circle_outline,
         tone: CatalogBadgeTone.success,
       ),
       CatalogStat(
-        label: 'Queries',
-        value: '${items.where((item) => item.kind == 'query').length}',
-        description: 'kind=query',
-        icon: Icons.manage_search_outlined,
-        tone: CatalogBadgeTone.primary,
+        label: 'Bloqueadas',
+        value: '${items.where((item) => item.status == 'blocked').length}',
+        description: 'blockers declarativos',
+        icon: Icons.report_problem_outlined,
+        tone: CatalogBadgeTone.warning,
       ),
       CatalogStat(
-        label: 'Dashboards',
-        value: '${items.where((item) => item.kind == 'dashboard').length}',
-        description: 'kind=dashboard',
-        icon: Icons.dashboard_customize_outlined,
-        tone: CatalogBadgeTone.info,
+        label: 'Demo concluida',
+        value:
+            '${items.where((item) => item.status == 'completed_demo').length}',
+        description: 'resultado ficticio',
+        icon: Icons.task_alt_outlined,
+        tone: CatalogBadgeTone.success,
       ),
       CatalogStat(
-        label: 'Reports',
-        value: '${items.where((item) => item.kind == 'report').length}',
-        description: 'kind=report',
-        icon: Icons.description_outlined,
-        tone: CatalogBadgeTone.neutral,
+        label: 'Falhas',
+        value: '${items.where((item) => item.status == 'failed').length}',
+        description: executionRequestStatusLabel('failed'),
+        icon: Icons.error_outline,
+        tone: CatalogBadgeTone.danger,
       ),
     ];
   }

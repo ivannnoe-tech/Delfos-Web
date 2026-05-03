@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../domain/execution_request.dart';
+import 'execution_request_runtime_copy.dart';
 import 'execution_request_status_badges.dart';
 
 class ExecutionRequestsList extends StatelessWidget {
@@ -37,9 +38,18 @@ class ExecutionRequestsList extends StatelessWidget {
             onTap: () => onSelected(request.id),
             badges: executionRequestBadges(request),
             metrics: [
-              CatalogMetric(label: 'Kind', value: request.kind),
-              CatalogMetric(label: 'Status', value: request.status),
-              CatalogMetric(label: 'Mode', value: request.mode),
+              CatalogMetric(
+                label: 'Tipo',
+                value: executionRequestKindLabel(request.kind),
+              ),
+              CatalogMetric(
+                label: 'Status',
+                value: executionRequestStatusLabel(request.status),
+              ),
+              CatalogMetric(
+                label: 'Modo',
+                value: executionRequestModeLabel(request.mode),
+              ),
             ],
           ),
       ],

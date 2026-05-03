@@ -1,18 +1,20 @@
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../domain/execution_request.dart';
+import 'execution_request_runtime_copy.dart';
 
 List<CatalogBadge> executionRequestBadges(ExecutionRequest request) {
   return [
     CatalogBadge(
-      label: request.kind,
+      label: '${executionRequestKindLabel(request.kind)} (${request.kind})',
       tone: executionRequestKindTone(request.kind),
     ),
     CatalogBadge(
-      label: request.status,
+      label:
+          '${executionRequestStatusLabel(request.status)} (${request.status})',
       tone: executionRequestStatusTone(request.status),
     ),
     CatalogBadge(
-      label: request.mode,
+      label: '${executionRequestModeLabel(request.mode)} (${request.mode})',
       tone: executionRequestModeTone(request.mode),
     ),
   ];

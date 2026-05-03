@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/app_error.dart';
-import '../../../../core/security/sensitive_values.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../../data_catalog/application/data_catalog_config_provider.dart';
@@ -10,7 +9,7 @@ import '../../application/runtime_providers.dart';
 import '../../domain/execution_request.dart';
 import '../../domain/execution_request_dry_run.dart';
 import '../../domain/execution_request_event.dart';
-import 'execution_request_status_badges.dart';
+import 'execution_request_readiness_result_widgets.dart';
 
 class ExecutionRequestDryRunSection extends ConsumerStatefulWidget {
   const ExecutionRequestDryRunSection({
@@ -139,187 +138,41 @@ class ExecutionRequestDryRunResultView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _DryRunSummary(result: result),
+        ExecutionRequestReadinessOverview(result: result),
         const SizedBox(height: DelfosSpacing.sm),
         CatalogDetailRow(
           label: 'Request',
-          value: _safeDisplay(result.executionRequestId),
+          value: result.executionRequestId,
           monospace: true,
         ),
-        CatalogDetailRow(
-          label: 'Request key',
-          value: _safeDisplay(result.requestKey),
-        ),
-        CatalogDetailRow(label: 'Kind', value: _safeDisplay(result.kind)),
-        CatalogDetailRow(label: 'Message', value: _safeDisplay(result.message)),
-        CatalogDetailRow(label: 'Reason', value: _safeDisplay(result.reason)),
+        CatalogDetailRow(label: 'Request key', value: result.requestKey),
+        CatalogDetailRow(label: 'Kind', value: result.kind),
+        CatalogDetailRow(label: 'Message', value: result.message),
+        CatalogDetailRow(label: 'Reason', value: result.reason),
         const SizedBox(height: DelfosSpacing.sm),
-        _ReadinessItems(
-          title: 'Checks',
-          emptyLabel: 'Nenhum check declarado.',
-          items: result.checks,
-          tone: CatalogBadgeTone.success,
-        ),
-        const SizedBox(height: DelfosSpacing.sm),
-        _ReadinessItems(
-          title: 'Warnings',
-          emptyLabel: 'Nenhum warning declarado.',
-          items: result.warnings,
-          tone: CatalogBadgeTone.warning,
-        ),
-        const SizedBox(height: DelfosSpacing.sm),
-        _ReadinessItems(
+        ExecutionRequestReadinessItems(
           title: 'Blockers',
           emptyLabel: 'Nenhum blocker declarado.',
           items: result.blockers,
           tone: CatalogBadgeTone.danger,
+          icon: Icons.report_problem_outlined,
         ),
-      ],
-    );
-  }
-}
-
-class _DryRunSummary extends StatelessWidget {
-  const _DryRunSummary({required this.result});
-
-  final ExecutionRequestDryRunResult result;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final ready = result.ready;
-    final readyTone = ready == null
-        ? CatalogBadgeTone.neutral
-        : ready
-            ? CatalogBadgeTone.success
-            : CatalogBadgeTone.warning;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        border: Border.all(color: colors.outlineVariant),
-        borderRadius: BorderRadius.circular(DelfosRadius.sm),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(DelfosSpacing.sm),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Resultado do dry-run administrativo',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: DelfosTypography.titleWeight,
-                  ),
-            ),
-            const SizedBox(height: DelfosSpacing.xs),
-            Wrap(
-              spacing: DelfosSpacing.xs,
-              runSpacing: DelfosSpacing.xs,
-              children: [
-                CatalogBadge(
-                  label: ready == null
-                      ? 'ready não informado'
-                      : ready
-                          ? 'ready=true'
-                          : 'ready=false',
-                  tone: readyTone,
-                  compact: true,
-                ),
-                CatalogBadge(
-                  label: result.recommendedStatus.isEmpty
-                      ? 'recommendedStatus não informado'
-                      : _safeDisplay(result.recommendedStatus),
-                  tone: executionRequestStatusTone(result.recommendedStatus),
-                  compact: true,
-                ),
-                CatalogBadge(
-                  label: result.mode.isEmpty
-                      ? 'mode não informado'
-                      : _safeDisplay(result.mode),
-                  tone: executionRequestModeTone(result.mode),
-                  compact: true,
-                ),
-              ],
-            ),
-          ],
+        const SizedBox(height: DelfosSpacing.sm),
+        ExecutionRequestReadinessItems(
+          title: 'Warnings',
+          emptyLabel: 'Nenhum warning declarado.',
+          items: result.warnings,
+          tone: CatalogBadgeTone.warning,
+          icon: Icons.warning_amber_outlined,
         ),
-      ),
-    );
-  }
-}
-
-class _ReadinessItems extends StatelessWidget {
-  const _ReadinessItems({
-    required this.title,
-    required this.emptyLabel,
-    required this.items,
-    required this.tone,
-  });
-
-  final String title;
-  final String emptyLabel;
-  final List<ExecutionRequestReadinessItem> items;
-  final CatalogBadgeTone tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CatalogDetailLabel(label: title),
-        Text(
-          '${items.length} item(ns) declarativo(s).',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
+        const SizedBox(height: DelfosSpacing.sm),
+        ExecutionRequestReadinessItems(
+          title: 'Checks aprovados',
+          emptyLabel: 'Nenhum check declarado.',
+          items: result.checks,
+          tone: CatalogBadgeTone.success,
+          icon: Icons.check_circle_outline,
         ),
-        const SizedBox(height: DelfosSpacing.xs),
-        if (items.isEmpty)
-          Text(
-            emptyLabel,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-          )
-        else
-          Column(
-            children: [
-              for (final item in items)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: DelfosSpacing.xs),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      border: Border.all(color: colors.outlineVariant),
-                      borderRadius: BorderRadius.circular(DelfosRadius.sm),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(DelfosSpacing.sm),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          CatalogBadge(
-                            label: _safeDisplay(item.code),
-                            tone: tone,
-                            compact: true,
-                          ),
-                          const SizedBox(height: DelfosSpacing.xs),
-                          CatalogDetailRow(
-                            label: 'Message',
-                            value: _safeDisplay(item.message),
-                          ),
-                          CatalogDetailRow(
-                            label: 'Target',
-                            value: _safeOptionalDisplay(item.target),
-                            monospace: true,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
       ],
     );
   }
@@ -350,7 +203,7 @@ class _DryRunFoundationNotice extends StatelessWidget {
             ),
             const SizedBox(height: DelfosSpacing.xs),
             Text(
-              'Não executa runtime real. Nenhum conector será chamado. Nenhuma query será executada. Nenhum PDF/Excel/CSV será gerado.',
+              'Valida readiness declarativa a partir dos contratos ja salvos. Nao executa runtime real, query, conector, credencial, export, worker, fila, cache ou scheduler.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
@@ -398,17 +251,4 @@ String _safeErrorMessage(Object error) {
     if (appError?.correlationId != null)
       'Correlation ID: ${appError!.correlationId}',
   ].join('\n');
-}
-
-String _safeDisplay(String value) {
-  final sanitized = sanitizeDeclarativeText(value);
-  return sanitized == sensitiveValuePlaceholder ? '-' : sanitized;
-}
-
-String? _safeOptionalDisplay(String? value) {
-  final normalized = value?.trim();
-  if (normalized == null || normalized.isEmpty) {
-    return null;
-  }
-  return _safeDisplay(normalized);
 }
