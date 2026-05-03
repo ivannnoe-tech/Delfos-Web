@@ -463,7 +463,8 @@ Opcoes futuras, sem decisao de implementacao neste checkpoint:
 - Login/Auth real.
 - UI premium baseada nos mockups.
 - Responsividade mobile avancada.
-- CI/commitlint futuro.
+- CI minimo configurado com `flutter analyze` e `flutter test`; build web no CI e commitlint
+  permanecem como evolucao futura.
 
 ## 11. Validacao atual esperada
 

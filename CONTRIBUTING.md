@@ -67,7 +67,9 @@ flutter test
 flutter build web --release
 ```
 
-CI está planejado/futuro. No estado atual, rode os comandos acima localmente antes de abrir PR.
+CI minimo ja existe via GitHub Actions e executa `flutter analyze` e `flutter test`. Antes de
+PR/entrega relevante, rode tambem `flutter build web --release` localmente enquanto build web nao
+entra no CI completo.
 
 ---
 

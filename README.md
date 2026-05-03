@@ -138,7 +138,10 @@ Contratos REST consumidos por este app: `delfos-api/docs/api-contracts.md`.
 
 ## Convencoes
 
-- **Conventional Commits** - politica atual; `commitlint`/CI estao planejados, ainda nao configurados
+- **Conventional Commits** - politica atual; CI minimo ja existe via GitHub Actions e executa
+  `flutter analyze` e `flutter test`. Antes de PR/entrega relevante, rode tambem
+  `flutter build web --release` localmente. `commitlint` e ampliacao do pipeline permanecem
+  planejados.
 - **Idioma**: codigo em EN, docs e mensagens ao usuario em PT-BR
 - **Branches**: `feat/`, `fix/`, `chore/`, `docs/` -> `develop` -> `main`
 
