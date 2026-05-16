@@ -1,3 +1,7 @@
+// Size note: this widget file is above the 500-line guideline (see
+// CLAUDE.md / AGENTS.md). Breaking it into smaller widgets is deferred to a
+// dedicated, test-driven refactor that keeps the readiness behavior
+// unchanged.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
