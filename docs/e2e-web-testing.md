@@ -162,3 +162,18 @@ npm run e2e:web:integrated
 
 Nao asserta linhas especificas do seed (seria fragil) nem habilita execucao
 real, dispatch ou descriptografia — tudo isso segue bloqueado e fora de escopo.
+
+## 10. Dependencia de versao do Flutter (risco conhecido)
+
+O smoke (estatico e integrado) inspeciona a arvore de semantica/acessibilidade
+do Flutter (`flt-semantics*`). Os nomes e a estrutura desses nos sao internos
+do engine do Flutter Web e **podem mudar entre versoes do Flutter**.
+
+Por isso:
+
+- Os helpers de semantica ficam centralizados em `e2e/support/flutter.ts` —
+  um unico ponto de ajuste se o engine mudar.
+- Ao atualizar a versao do Flutter, **rodar o smoke E2E** (`npm run e2e:web`)
+  antes de considerar o upgrade concluido.
+- Esse acoplamento e a razao de o E2E de navegador permanecer opcional no CI
+  ate estabilizar — ver secao 8 e `delfos-api/docs/branch-protection-checklist.md`.
