@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delfos Analytics — Entrar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..600,0..1,-50..200">
+<style>
+  :root {
+    --primary: #1D4ED8;
+    --primary-50: #EFF6FF;
+    --primary-100: #DBEAFE;
+    --primary-600: #2563EB;
+    --primary-700: #1E40AF;
+    --secondary: #0F766E;
+    --success: #15803D;
+    --success-bg: #DCFCE7;
+    --warning: #B45309;
+    --danger: #B91C1C;
+    --danger-bg: #FEE2E2;
+    --info: #0369A1;
+
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --surface-muted: #F1F5F9;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --text: #0F172A;
+    --muted: #64748B;
+    --muted-2: #94A3B8;
+
+    --xxs: 4px; --xs: 8px; --sm: 12px; --md: 16px; --lg: 24px; --xl: 32px; --xxl: 48px;
+    --r-sm: 6px; --r-md: 8px; --r-lg: 12px;
+
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.12), 0 8px 16px -4px rgba(15, 23, 42, 0.06);
+  }
+
+  [data-theme="dark"] {
+    --primary: #60A5FA;
+    --primary-50: #1E293B;
+    --primary-100: #1E40AF;
+    --primary-600: #93C5FD;
+    --primary-700: #1D4ED8;
+    --bg: #0B1220;
+    --surface: #131C2E;
+    --surface-muted: #1A2438;
+    --border: #233044;
+    --border-strong: #334155;
+    --text: #F8FAFC;
+    --muted: #CBD5E1;
+    --muted-2: #94A3B8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    height: 100vh;
+    overflow: hidden;
+    transition: background 200ms ease, color 200ms ease;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  .icon { font-family: 'Material Symbols Outlined'; font-weight: 400; font-style: normal; font-size: 20px; line-height: 1; vertical-align: middle; user-select: none; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+  /* ============== LAYOUT ============== */
+  .stage {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    height: 100vh;
+    background: var(--bg);
+  }
+  @media (max-width: 980px) {
+    .stage { grid-template-columns: 1fr; }
+    .panel-visual { display: none !important; }
+  }
+
+  /* ============== LEFT: FORM ============== */
+  .panel-form {
+    display: flex;
+    flex-direction: column;
+    padding: var(--xl) var(--xxl);
+    overflow-y: auto;
+    background: var(--bg);
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: auto;
+  }
+  .brand {
+    display: flex; align-items: center; gap: var(--sm);
+  }
+  .brand-mark {
+    width: 36px; height: 36px;
+    background: var(--text);
+    border-radius: var(--r-sm);
+    display: grid; place-items: center;
+    color: #fff;
+    position: relative;
+  }
+  .brand-mark::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--r-sm);
+    background: linear-gradient(135deg, transparent 40%, rgba(96, 165, 250, 0.25));
+    pointer-events: none;
+  }
+  .brand-mark .icon { font-size: 22px; color: #fff; }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-text .name { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--text); }
+  .brand-text .tag { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+
+  .top-actions { display: flex; align-items: center; gap: var(--xs); }
+  .icon-btn {
+    width: 36px; height: 36px;
+    border-radius: var(--r-sm);
+    display: grid; place-items: center;
+    color: var(--muted);
+    transition: background 150ms ease, color 150ms ease;
+  }
+  .icon-btn:hover { background: var(--surface-muted); color: var(--text); }
+  .lang-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 36px; padding: 0 var(--sm);
+    border-radius: var(--r-sm);
+    font-size: 13px; font-weight: 500;
+    color: var(--muted);
+  }
+  .lang-pill:hover { background: var(--surface-muted); color: var(--text); }
+
+  /* form area */
+  .form-wrap {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: var(--xxl) 0;
+  }
+  .badge-welcome {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: var(--md);
+    box-shadow: var(--shadow-sm);
+  }
+  .badge-welcome .pulse-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--success);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .form-wrap h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .form-wrap h1 .accent {
+    color: var(--primary);
+  }
+  .form-wrap .lead {
+    color: var(--muted);
+    margin-top: var(--xs);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* WORKSPACE PICKER inline */
+  .workspace-picker {
+    margin-top: var(--lg);
+    display: grid;
+    grid-template-columns: 40px 1fr auto;
+    gap: var(--sm); align-items: center;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    cursor: pointer;
+    transition: all 150ms ease;
+    position: relative;
+  }
+  .workspace-picker:hover {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.08);
+  }
+  .workspace-picker .ws-logo {
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1A1A1A, #2A2A2A);
+    color: #fff;
+    display: grid; place-items: center;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+    position: relative;
+  }
+  .workspace-picker .ws-logo::after {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: 8px;
+    background: linear-gradient(135deg, transparent 50%, rgba(255,255,255,0.1));
+  }
+  .workspace-picker .ws-meta {
+    line-height: 1.2;
+    min-width: 0;
+  }
+  .workspace-picker .ws-meta .ws-label {
+    font-size: 10px; font-weight: 600;
+    color: var(--muted-2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 2px;
+  }
+  .workspace-picker .ws-meta .ws-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .workspace-picker .ws-meta .ws-url {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .workspace-picker .ws-chevron {
+    color: var(--muted-2);
+    font-size: 18px;
+  }
+
+  /* WORKSPACE DROPDOWN */
+  .ws-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0; right: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    z-index: 10;
+    display: none;
+  }
+  .workspace-picker.open .ws-dropdown { display: block; }
+  .workspace-picker.open .ws-chevron { transform: rotate(180deg); }
+  .ws-dropdown-head {
+    padding: 8px 12px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: var(--surface-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .ws-option {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    gap: var(--xs); align-items: center;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: background 100ms ease;
+  }
+  .ws-option:hover { background: var(--surface-muted); }
+  .ws-option.selected { background: var(--primary-50); }
+  .ws-option .opt-logo {
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    color: #fff;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 13px;
+  }
+  .ws-option .opt-logo.acme { background: #1A1A1A; }
+  .ws-option .opt-logo.belvedere { background: #C2410C; }
+  .ws-option .opt-logo.norte { background: #166534; }
+  .ws-option .opt-meta { line-height: 1.2; min-width: 0; }
+  .ws-option .opt-name { font-weight: 600; font-size: 13px; color: var(--text); }
+  .ws-option .opt-url { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+  .ws-option .opt-role {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    padding: 2px 6px;
+    background: var(--surface-muted);
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+  .ws-option.selected .opt-role { background: var(--primary); color: #fff; border-color: transparent; }
+  .ws-dropdown .other-link {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--primary);
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .ws-dropdown .other-link:hover { background: var(--surface-muted); }
+
+  /* FIELDS */
+  .field {
+    margin-top: var(--md);
+  }
+  .field-label {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .field-label label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .field-label .helper {
+    font-size: 12px;
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .field-label .helper:hover { text-decoration: underline; }
+
+  .input-wrap {
+    position: relative;
+    display: flex; align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    height: 44px;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .input-wrap:hover { border-color: var(--border-strong); }
+  .input-wrap:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16);
+  }
+  .input-wrap.error { border-color: var(--danger); }
+  .input-wrap.error:focus-within { box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.16); }
+  .input-wrap > .icon {
+    color: var(--muted);
+    margin-left: var(--sm);
+    font-size: 18px;
+  }
+  .input-wrap input {
+    flex: 1;
+    height: 100%;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    padding: 0 var(--sm);
+  }
+  .input-wrap input::placeholder { color: var(--muted-2); }
+  .input-wrap .pwd-toggle {
+    width: 36px; height: 100%;
+    display: grid; place-items: center;
+    color: var(--muted);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  }
+  .input-wrap .pwd-toggle:hover { color: var(--text); }
+  .input-wrap .pwd-toggle .icon { font-size: 18px; }
+
+  .field-error {
+    display: flex; align-items: center; gap: 4px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--danger);
+  }
+  .field-error .icon { font-size: 14px; }
+
+  .row-between {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: var(--md);
+  }
+  .check {
+    display: inline-flex; align-items: center; gap: var(--xs);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text);
+    user-select: none;
+  }
+  .check input { display: none; }
+  .check .box {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 4px;
+    display: grid; place-items: center;
+    background: var(--surface);
+    transition: all 150ms ease;
+  }
+  .check .box .icon { font-size: 14px; color: #fff; opacity: 0; transition: opacity 100ms ease; }
+  .check input:checked + .box { background: var(--primary); border-color: var(--primary); }
+  .check input:checked + .box .icon { opacity: 1; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--xs);
+    height: 46px; padding: 0 var(--md);
+    border-radius: var(--r-sm);
+    font-size: 14px; font-weight: 600;
+    width: 100%;
+    border: 1px solid transparent;
+    transition: all 150ms ease;
+  }
+  .btn-primary {
+    background: var(--primary); color: #fff;
+    margin-top: var(--lg);
+    position: relative;
+    box-shadow: 0 8px 16px -4px rgba(29, 78, 216, 0.3), inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+  .btn-primary:hover { background: var(--primary-700); transform: translateY(-1px); box-shadow: 0 12px 20px -4px rgba(29, 78, 216, 0.4), inset 0 1px 0 rgba(255,255,255,0.15); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary .icon { font-size: 18px; }
+
+  .signup-line {
+    margin-top: var(--lg);
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .signup-line a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .signup-line a:hover { text-decoration: underline; }
+
+  /* footer */
+  .form-foot {
+    margin-top: auto;
+    padding-top: var(--xl);
+    display: flex; align-items: center; justify-content: space-between;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .form-foot a { color: var(--muted); text-decoration: none; }
+  .form-foot a:hover { color: var(--text); }
+  .foot-links { display: flex; gap: var(--md); }
+  .form-foot .build {
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .form-foot .build .dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--success);
+  }
+
+  /* ============== RIGHT: WORKSPACE PREVIEW PANEL ============== */
+  .panel-visual {
+    background:
+      radial-gradient(140% 80% at 100% 0%, rgba(96, 165, 250, 0.20), transparent 55%),
+      radial-gradient(100% 70% at 0% 100%, rgba(45, 212, 191, 0.16), transparent 60%),
+      linear-gradient(180deg, #0B1220 0%, #060A14 100%);
+    color: #F8FAFC;
+    padding: var(--xl) var(--xxl);
+    display: flex; flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 70% at 60% 40%, black 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 60% 40%, black 30%, transparent 80%);
+    pointer-events: none;
+  }
+
+  .visual-top {
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative;
+    z-index: 2;
+    margin-bottom: var(--lg);
+  }
+  .visual-top .live {
+    display: inline-flex; align-items: center; gap: var(--xs);
+    padding: 6px 12px 6px 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #CBD5E1;
+    backdrop-filter: blur(8px);
+  }
+  .live-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #4ADE80;
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5);
+    animation: livePulse 1.8s infinite;
+  }
+  @keyframes livePulse {
+    0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5); }
+    70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+  }
+  .live .latency {
+    margin-left: 4px;
+    padding-left: 8px;
+    border-left: 1px solid rgba(255,255,255,0.12);
+    color: #94A3B8;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+  .v-badges {
+    display: flex; gap: var(--xs);
+  }
+  .v-badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #CBD5E1;
+    backdrop-filter: blur(4px);
+  }
+
+  /* ============== WORKSPACE PREVIEW HEADER ============== */
+  .ws-preview-header {
+    position: relative;
+    z-index: 2;
+    margin-bottom: var(--lg);
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 600;
+    color: #93C5FD;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 4px 10px;
+    background: rgba(96, 165, 250, 0.12);
+    border: 1px solid rgba(96, 165, 250, 0.24);
+    border-radius: 999px;
+    margin-bottom: var(--md);
+  }
+  .ws-preview-header h2 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    color: #F8FAFC;
+    text-wrap: balance;
+  }
+  .ws-preview-header h2 .accent {
+    background: linear-gradient(135deg, #60A5FA, #2DD4BF);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .ws-preview-header p {
+    color: #CBD5E1;
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 480px;
+  }
+
+  /* ============== LIVE DASHBOARD PREVIEW (the WOW) ============== */
+  .dash-preview {
+    position: relative;
+    z-index: 2;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--r-md);
+    backdrop-filter: blur(8px);
+    overflow: hidden;
+    box-shadow: 0 24px 48px -12px rgba(0,0,0,0.5);
+    margin-bottom: var(--lg);
+  }
+  /* mini app chrome */
+  .dash-chrome {
+    display: flex; align-items: center; gap: var(--xs);
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    background: rgba(0,0,0,0.2);
+  }
+  .dash-chrome .dots { display: flex; gap: 5px; }
+  .dash-chrome .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+  }
+  .dash-chrome .dot:nth-child(1) { background: #F87171; }
+  .dash-chrome .dot:nth-child(2) { background: #FBBF24; }
+  .dash-chrome .dot:nth-child(3) { background: #4ADE80; }
+  .dash-chrome .url {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #94A3B8;
+    margin-left: 8px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .dash-chrome .url .icon { font-size: 12px; color: #4ADE80; }
+
+  .dash-body {
+    padding: var(--md);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--xs);
+  }
+  .dash-section-h {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 10px;
+    color: #94A3B8;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .dash-section-h .filter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #94A3B8;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .dash-section-h .filter .icon { font-size: 12px; }
+  .preview-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .preview-card .label {
+    font-size: 10px;
+    color: #94A3B8;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .preview-card .value {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 4px;
+    letter-spacing: -0.02em;
+    color: #F8FAFC;
+  }
+  .preview-card .value .unit { font-size: 12px; color: #94A3B8; font-weight: 500; }
+  .preview-card .delta {
+    display: inline-flex; align-items: center; gap: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(74, 222, 128, 0.16);
+    color: #4ADE80;
+  }
+  .preview-card .delta.down { background: rgba(248, 113, 113, 0.16); color: #F87171; }
+  .preview-card .delta .icon { font-size: 12px; }
+  .preview-card .spark { margin-top: 4px; height: 28px; width: 100%; display: block; }
+
+  .preview-chart {
+    grid-column: 1 / -1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .preview-chart .head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .preview-chart .head .title { font-size: 12px; font-weight: 600; color: #E2E8F0; }
+  .preview-chart .head .legend { display: flex; gap: 10px; font-size: 10px; color: #94A3B8; }
+  .preview-chart .head .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .preview-chart .head .legend span::before {
+    content: ''; width: 8px; height: 8px; border-radius: 2px;
+  }
+  .preview-chart .head .legend span:nth-child(1)::before { background: #60A5FA; }
+  .preview-chart .head .legend span:nth-child(2)::before { background: #2DD4BF; }
+  .preview-chart .head .legend span:nth-child(3)::before { background: #FBBF24; }
+  .preview-chart .chart-area { height: 100px; }
+
+  /* ============== ACTIVITY FEED ============== */
+  .activity-feed {
+    position: relative;
+    z-index: 2;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--r-md);
+    backdrop-filter: blur(8px);
+    padding: 14px var(--md);
+    margin-bottom: auto;
+  }
+  .activity-feed .feed-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 10px;
+    color: #94A3B8;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+  }
+  .activity-feed .feed-head .live-mini {
+    display: inline-flex; align-items: center; gap: 4px;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    color: #4ADE80;
+    font-weight: 600;
+  }
+  .activity-feed .feed-head .live-mini .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #4ADE80;
+    animation: livePulse 1.8s infinite;
+  }
+  .activity-list {
+    display: flex; flex-direction: column;
+    gap: 8px;
+  }
+  .activity-row {
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    font-size: 12px;
+  }
+  .activity-row .ar-avatar {
+    width: 22px; height: 22px; border-radius: 50%;
+    color: #fff; font-weight: 700; font-size: 10px;
+    display: grid; place-items: center;
+    letter-spacing: -0.02em;
+  }
+  .activity-row .ar-icon {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: grid; place-items: center;
+  }
+  .activity-row .ar-icon .icon { font-size: 13px; }
+  .activity-row .ar-icon.success { background: rgba(74, 222, 128, 0.16); color: #4ADE80; }
+  .activity-row .ar-icon.info { background: rgba(96, 165, 250, 0.16); color: #60A5FA; }
+  .activity-row .ar-icon.warning { background: rgba(251, 191, 36, 0.16); color: #FBBF24; }
+  .activity-row .ar-text {
+    color: #CBD5E1; line-height: 1.4;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .activity-row .ar-text strong { color: #F8FAFC; font-weight: 600; }
+  .activity-row .ar-text .obj { color: #93C5FD; }
+  .activity-row .ar-time {
+    color: #64748B;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  /* visual footer */
+  .visual-foot {
+    position: relative;
+    z-index: 2;
+    padding-top: var(--md);
+    margin-top: var(--lg);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: space-between;
+    color: #94A3B8;
+    font-size: 11px;
+    flex-wrap: wrap;
+    gap: var(--sm);
+  }
+  .trust-items { display: flex; gap: var(--md); flex-wrap: wrap; }
+  .trust-item { display: inline-flex; align-items: center; gap: 5px; }
+  .trust-item .icon { font-size: 14px; color: #4ADE80; }
+  .visual-foot .region {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: #94A3B8;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+  }
+  .visual-foot .region .icon { font-size: 14px; }
+
+  @media (max-width: 1280px) {
+    .panel-form { padding: var(--xl); }
+    .panel-visual { padding: var(--xl); }
+  }
+  @media (max-width: 600px) {
+    .panel-form { padding: var(--lg); }
+    .form-wrap { padding: var(--xl) 0; }
+    .ws-preview-header h2 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="stage" data-screen-label="01 Login v2">
+
+  <!-- ============= FORM PANEL ============= -->
+  <section class="panel-form">
+    <div class="top">
+      <div class="brand">
+        <div class="brand-mark"><span class="icon">insights</span></div>
+        <div class="brand-text">
+          <span class="name">Delfos</span>
+          <span class="tag">Analytics</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="lang-pill"><span class="icon" style="font-size:16px">language</span>PT-BR</button>
+        <button class="icon-btn" id="themeToggle" title="Alternar tema"><span class="icon" id="themeIcon">dark_mode</span></button>
+      </div>
+    </div>
+
+    <div class="form-wrap">
+      <span class="badge-welcome"><span class="pulse-dot"></span>Plataforma operacional</span>
+      <h1>Acesse o <span class="accent">workspace</span><br>da sua empresa.</h1>
+      <p class="lead">Entre para ver dashboards, queries e indicadores em tempo real — consolidados das suas APIs conectadas.</p>
+
+      <form id="loginForm" autocomplete="on" novalidate>
+        <!-- Workspace picker -->
+        <div class="workspace-picker" id="wsPicker">
+          <div class="ws-logo" id="wsLogo">A</div>
+          <div class="ws-meta">
+            <div class="ws-label">Workspace</div>
+            <div class="ws-name" id="wsName">ACME Corp</div>
+            <div class="ws-url" id="wsUrl">acme.delfos.app</div>
+          </div>
+          <span class="icon ws-chevron">expand_more</span>
+
+          <div class="ws-dropdown" id="wsDropdown">
+            <div class="ws-dropdown-head">Acessos recentes · 3 workspaces</div>
+            <div class="ws-option selected" data-ws="ACME Corp" data-url="acme.delfos.app" data-init="A" data-logo="acme">
+              <div class="opt-logo acme">A</div>
+              <div class="opt-meta">
+                <div class="opt-name">ACME Corp</div>
+                <div class="opt-url">acme.delfos.app</div>
+              </div>
+              <span class="opt-role">Admin</span>
+            </div>
+            <div class="ws-option" data-ws="Belvedere Logística" data-url="belvedere.delfos.app" data-init="B" data-logo="belvedere">
+              <div class="opt-logo belvedere">B</div>
+              <div class="opt-meta">
+                <div class="opt-name">Belvedere Logística</div>
+                <div class="opt-url">belvedere.delfos.app</div>
+              </div>
+              <span class="opt-role">Operator</span>
+            </div>
+            <div class="ws-option" data-ws="Norte Indústria" data-url="norte.delfos.app" data-init="N" data-logo="norte">
+              <div class="opt-logo norte">N</div>
+              <div class="opt-meta">
+                <div class="opt-name">Norte Indústria</div>
+                <div class="opt-url">norte.delfos.app</div>
+              </div>
+              <span class="opt-role">Viewer</span>
+            </div>
+            <div class="other-link"><span class="icon" style="font-size:16px">add</span>Entrar com outro workspace</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <label for="email">E-mail corporativo</label>
+          </div>
+          <div class="input-wrap" id="emailWrap">
+            <span class="icon">mail</span>
+            <input type="email" id="email" name="email" placeholder="voce@acme.com.br" autocomplete="email" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <label for="password">Senha</label>
+            <a href="#" class="helper">Esqueci minha senha</a>
+          </div>
+          <div class="input-wrap" id="pwdWrap">
+            <span class="icon">lock</span>
+            <input type="password" id="password" name="password" placeholder="••••••••••" autocomplete="current-password" required>
+            <button type="button" class="pwd-toggle" id="pwdToggle" title="Mostrar senha"><span class="icon" id="pwdIcon">visibility</span></button>
+          </div>
+        </div>
+
+        <div class="row-between">
+          <label class="check">
+            <input type="checkbox" id="remember" checked>
+            <span class="box"><span class="icon">check</span></span>
+            Manter conectado por 30 dias
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submitBtn">
+          <span>Entrar em <strong id="btnWs">ACME Corp</strong></span>
+          <span class="icon">arrow_forward</span>
+        </button>
+
+        <div class="signup-line">
+          Sua empresa não tem workspace? <a href="#">Solicitar implantação</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="form-foot">
+      <span class="build mono"><span class="dot"></span>v2.4.0 · build 4821</span>
+      <div class="foot-links">
+        <a href="#">Termos</a>
+        <a href="#">Privacidade</a>
+        <a href="#">Suporte</a>
+        <a href="#">Status</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============= RIGHT: LIVE WORKSPACE PREVIEW ============= -->
+  <aside class="panel-visual">
+    <div class="grid-bg"></div>
+
+    <div class="visual-top">
+      <span class="live">
+        <span class="live-dot"></span>
+        Plataforma saudável
+        <span class="latency">142ms · sa-east-1</span>
+      </span>
+      <div class="v-badges">
+        <span class="v-badge">SOC 2 · LGPD</span>
+        <span class="v-badge">ISO 27001</span>
+      </div>
+    </div>
+
+    <div class="ws-preview-header">
+      <span class="eyebrow"><span class="icon" style="font-size:13px">visibility</span>Você está prestes a entrar em</span>
+      <h2>ACME Corp <span class="accent">em tempo real</span>.</h2>
+      <p>Prévia ao vivo da operação no seu workspace — 12 dashboards, 36 queries e 7 fontes conectadas atualizando agora.</p>
+    </div>
+
+    <!-- LIVE DASHBOARD PREVIEW (mini chrome to feel like the real product) -->
+    <div class="dash-preview">
+      <div class="dash-chrome">
+        <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <div class="url"><span class="icon">lock</span>acme.delfos.app/dashboards/executive</div>
+      </div>
+      <div class="dash-body">
+        <div class="dash-section-h">
+          <span>Visão executiva · ACME Corp</span>
+          <span class="filter"><span class="icon">calendar_today</span>Últimos 30 dias</span>
+        </div>
+
+        <div class="preview-card">
+          <div class="label">Receita · 30d <span class="delta"><span class="icon">trending_up</span>+12,4%</span></div>
+          <div class="value mono">R$ 4,82<span class="unit">M</span></div>
+          <svg class="spark" viewBox="0 0 200 28" preserveAspectRatio="none">
+            <defs><linearGradient id="sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60A5FA" stop-opacity="0.5"/><stop offset="100%" stop-color="#60A5FA" stop-opacity="0"/></linearGradient></defs>
+            <path d="M0,22 L20,20 L40,16 L60,18 L80,12 L100,14 L120,8 L140,10 L160,4 L180,6 L200,2 L200,28 L0,28 Z" fill="url(#sg1)"/>
+            <path d="M0,22 L20,20 L40,16 L60,18 L80,12 L100,14 L120,8 L140,10 L160,4 L180,6 L200,2" fill="none" stroke="#60A5FA" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="preview-card">
+          <div class="label">Pedidos · hoje <span class="delta"><span class="icon">trending_up</span>+8,1%</span></div>
+          <div class="value mono">418</div>
+          <svg class="spark" viewBox="0 0 200 28" preserveAspectRatio="none">
+            <defs><linearGradient id="sg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.5"/><stop offset="100%" stop-color="#2DD4BF" stop-opacity="0"/></linearGradient></defs>
+            <path d="M0,20 L20,22 L40,16 L60,18 L80,14 L100,10 L120,12 L140,8 L160,10 L180,6 L200,8 L200,28 L0,28 Z" fill="url(#sg2)"/>
+            <path d="M0,20 L20,22 L40,16 L60,18 L80,14 L100,10 L120,12 L140,8 L160,10 L180,6 L200,8" fill="none" stroke="#2DD4BF" stroke-width="1.5"/>
+          </svg>
+        </div>
+
+        <div class="preview-chart">
+          <div class="head">
+            <div class="title">Receita por canal · últimos 30 dias</div>
+            <div class="legend">
+              <span>E-commerce</span>
+              <span>Marketplace</span>
+              <span>Atacado</span>
+            </div>
+          </div>
+          <div class="chart-area">
+            <svg viewBox="0 0 400 100" preserveAspectRatio="none" style="width:100%;height:100%">
+              <defs>
+                <linearGradient id="cg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60A5FA" stop-opacity="0.4"/><stop offset="1" stop-color="#60A5FA" stop-opacity="0"/></linearGradient>
+                <linearGradient id="cg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2DD4BF" stop-opacity="0.4"/><stop offset="1" stop-color="#2DD4BF" stop-opacity="0"/></linearGradient>
+              </defs>
+              <path d="M0,70 L30,64 L60,68 L90,56 L120,54 L150,48 L180,52 L210,38 L240,42 L270,32 L300,28 L330,30 L360,22 L400,16 L400,100 L0,100 Z" fill="url(#cg1)"/>
+              <path d="M0,85 L30,82 L60,84 L90,78 L120,76 L150,72 L180,74 L210,68 L240,70 L270,64 L300,60 L330,62 L360,56 L400,52 L400,100 L0,100 Z" fill="url(#cg2)"/>
+              <path d="M0,70 L30,64 L60,68 L90,56 L120,54 L150,48 L180,52 L210,38 L240,42 L270,32 L300,28 L330,30 L360,22 L400,16" fill="none" stroke="#60A5FA" stroke-width="1.6"/>
+              <path d="M0,85 L30,82 L60,84 L90,78 L120,76 L150,72 L180,74 L210,68 L240,70 L270,64 L300,60 L330,62 L360,56 L400,52" fill="none" stroke="#2DD4BF" stroke-width="1.6"/>
+              <path d="M0,92 L30,90 L60,91 L90,87 L120,86 L150,84 L180,85 L210,82 L240,83 L270,80 L300,78 L330,79 L360,76 L400,74" fill="none" stroke="#FBBF24" stroke-width="1.6" stroke-dasharray="2 2"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY FEED -->
+    <div class="activity-feed">
+      <div class="feed-head">
+        <span>Atividade recente no workspace</span>
+        <span class="live-mini"><span class="dot"></span>ao vivo</span>
+      </div>
+      <div class="activity-list">
+        <div class="activity-row">
+          <div class="ar-avatar" style="background:linear-gradient(135deg,#60A5FA,#2563EB)">M</div>
+          <div class="ar-text"><strong>Marina Souza</strong> executou <span class="obj">DRE mensal</span></div>
+          <div class="ar-time">há 2min</div>
+        </div>
+        <div class="activity-row">
+          <div class="ar-icon success"><span class="icon">check_circle</span></div>
+          <div class="ar-text"><span class="obj">Totvs Protheus</span> sincronizou <strong>14.218 registros</strong></div>
+          <div class="ar-time">há 8min</div>
+        </div>
+        <div class="activity-row">
+          <div class="ar-avatar" style="background:linear-gradient(135deg,#FBBF24,#B45309)">P</div>
+          <div class="ar-text"><strong>Pedro Lima</strong> criou query <span class="obj">qd_stock_critical</span></div>
+          <div class="ar-time">há 14min</div>
+        </div>
+        <div class="activity-row">
+          <div class="ar-icon info"><span class="icon">terminal</span></div>
+          <div class="ar-text"><strong>Scheduler</strong> rodou <span class="obj">Top SKUs</span> · demo</div>
+          <div class="ar-time">há 1h</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="visual-foot">
+      <div class="trust-items">
+        <span class="trust-item"><span class="icon">verified</span>Conexões criptografadas TLS 1.3</span>
+        <span class="trust-item"><span class="icon">verified</span>Multi-tenant isolado</span>
+        <span class="trust-item"><span class="icon">verified</span>Auditoria completa</span>
+      </div>
+      <span class="region"><span class="icon">public</span>sa-east-1 · zone-3</span>
+    </div>
+  </aside>
+</div>
+
+<script>
+  // theme toggle
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const root = document.documentElement;
+  const saved = localStorage.getItem('delfos-theme-v2');
+  if (saved === 'dark') { root.dataset.theme = 'dark'; themeIcon.textContent = 'light_mode'; }
+  themeToggle.addEventListener('click', () => {
+    const dark = root.dataset.theme === 'dark';
+    if (dark) { delete root.dataset.theme; themeIcon.textContent = 'dark_mode'; localStorage.setItem('delfos-theme-v2', 'light'); }
+    else { root.dataset.theme = 'dark'; themeIcon.textContent = 'light_mode'; localStorage.setItem('delfos-theme-v2', 'dark'); }
+  });
+
+  // password visibility
+  const pwdToggle = document.getElementById('pwdToggle');
+  const pwdIcon = document.getElementById('pwdIcon');
+  const pwdInput = document.getElementById('password');
+  pwdToggle.addEventListener('click', () => {
+    const isPwd = pwdInput.type === 'password';
+    pwdInput.type = isPwd ? 'text' : 'password';
+    pwdIcon.textContent = isPwd ? 'visibility_off' : 'visibility';
+  });
+
+  // workspace picker
+  const wsPicker = document.getElementById('wsPicker');
+  const wsDropdown = document.getElementById('wsDropdown');
+  const wsLogo = document.getElementById('wsLogo');
+  const wsName = document.getElementById('wsName');
+  const wsUrl = document.getElementById('wsUrl');
+  const btnWs = document.getElementById('btnWs');
+
+  wsPicker.addEventListener('click', (e) => {
+    if (e.target.closest('.ws-option') || e.target.closest('.other-link')) return;
+    wsPicker.classList.toggle('open');
+  });
+  document.querySelectorAll('.ws-option').forEach(opt => {
+    opt.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.ws-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      const name = opt.dataset.ws;
+      const url = opt.dataset.url;
+      const init = opt.dataset.init;
+      const logoClass = opt.dataset.logo;
+      wsName.textContent = name;
+      wsUrl.textContent = url;
+      wsLogo.textContent = init;
+      // Recolor the main logo based on workspace
+      const colors = { acme: 'linear-gradient(135deg, #1A1A1A, #2A2A2A)', belvedere: 'linear-gradient(135deg, #C2410C, #9A3412)', norte: 'linear-gradient(135deg, #166534, #14532D)' };
+      wsLogo.style.background = colors[logoClass] || colors.acme;
+      btnWs.textContent = name;
+      wsPicker.classList.remove('open');
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (!wsPicker.contains(e.target)) wsPicker.classList.remove('open');
+  });
+
+  // form submit (mock)
+  const form = document.getElementById('loginForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const emailWrap = document.getElementById('emailWrap');
+  const pwdWrap = document.getElementById('pwdWrap');
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    document.querySelectorAll('.field-error').forEach(n => n.remove());
+    emailWrap.classList.remove('error');
+    pwdWrap.classList.remove('error');
+
+    const email = document.getElementById('email').value.trim();
+    const pwd = pwdInput.value;
+    let valid = true;
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      emailWrap.classList.add('error');
+      const err = document.createElement('div');
+      err.className = 'field-error';
+      err.innerHTML = '<span class="icon">error</span>Informe um e-mail corporativo válido';
+      emailWrap.parentElement.appendChild(err);
+      valid = false;
+    }
+    if (!pwd || pwd.length < 6) {
+      pwdWrap.classList.add('error');
+      const err = document.createElement('div');
+      err.className = 'field-error';
+      err.innerHTML = '<span class="icon">error</span>A senha precisa ter ao menos 6 caracteres';
+      pwdWrap.parentElement.appendChild(err);
+      valid = false;
+    }
+
+    if (!valid) return;
+
+    submitBtn.innerHTML = '<span>Autenticando…</span>';
+    submitBtn.disabled = true;
+    setTimeout(() => { window.location.href = 'delfos-app.html'; }, 900);
+  });
+</script>
+</body>
+</html>
