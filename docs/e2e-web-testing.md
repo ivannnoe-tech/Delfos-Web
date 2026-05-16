@@ -107,3 +107,58 @@ precisa de um periodo de estabilizacao antes de bloquear merges. Mesmo opcional,
 o workflow falha por conta propria se o smoke falhar (sem `continue-on-error`).
 
 Tornar obrigatorio apenas quando o job estiver estavel e reprodutivel.
+
+## 9. Smoke E2E integrado API + Web (local/opcional)
+
+O smoke das secoes anteriores roda contra um build estatico apontado para uma
+porta morta. O **smoke integrado** valida o caminho real cliente -> API: um
+build do Flutter Web ligado a um `delfos-api` rodando localmente com seed demo.
+
+E uma tarefa **local e opcional**. Nao roda no CI: ela cruza dois repositorios
+independentes e exige uma stack local (MongoDB + API + seed + build Web). Por
+isso a API e iniciada manualmente pelo runbook abaixo — o Playwright apenas
+serve o build e navega; nao sobe a API.
+
+### 9.1 Runbook
+
+1. Subir o `delfos-api` local com banco de teste e seed demo:
+
+```bash
+cd delfos-api
+npm ci
+docker compose up -d mongo          # ou aponte DELFOS_DATABASE_URL para um Mongo de teste
+cp .env.example .env                 # use uma DELFOS_ADMIN_KEY fake/dev, nunca real
+npm run seed:dev                     # popula dados ficticios da foundation
+npm run start:dev                    # API em http://localhost:3000
+```
+
+2. Buildar o Flutter Web apontando para a API local (valores fake/dev; os
+   `DELFOS_TENANT_ID`/`DELFOS_ACTOR_ID` devem corresponder ao seed local):
+
+```bash
+cd delfos-web
+flutter build web --release \
+  --dart-define=API_URL=http://localhost:3000 \
+  --dart-define=DELFOS_ADMIN_KEY=<mesma admin key fake do .env da API> \
+  --dart-define=DELFOS_TENANT_ID=<tenantId demo do seed local> \
+  --dart-define=DELFOS_ACTOR_ID=<actorId demo do seed local> \
+  --dart-define=DELFOS_ACTOR_ROLE=owner
+```
+
+3. Rodar o smoke integrado (o Playwright sobe so o servidor estatico):
+
+```bash
+npm run e2e:web:integrated
+```
+
+### 9.2 O que o smoke integrado cobre
+
+- App monta e renderiza o layout base contra a API viva.
+- Rotas principais (Fontes, Credenciais, De-Para, Datasets, Queries,
+  Dashboards, Relatorios, Execucoes) carregam um estado coerente — dados demo,
+  lista vazia ou erro seguro, todos validos.
+- Nenhuma rota vaza admin key, token, JWT ou connection string.
+- A tela de Execucoes nao sugere execucao real de conector.
+
+Nao asserta linhas especificas do seed (seria fragil) nem habilita execucao
+real, dispatch ou descriptografia — tudo isso segue bloqueado e fora de escopo.

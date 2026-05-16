@@ -180,3 +180,33 @@ implementação e status de cada widget vivem nas fontes apontadas.
   concluído** em nenhuma documentação.
 - Quando o layout base final for concluído, atualizar este documento para
   **Baseline Visual v1.0** (título, status e esta seção).
+
+### 5.1 Checklist para promover a Baseline Visual v1.0
+
+A estrutura do baseline já está definida e estável. O que mantém a versão em
+**v0.1** é o refinamento visual premium final, ainda em consolidação.
+
+Critérios estruturais — **já atendidos** (estável em v0.1):
+
+- [x] Sidebar definida (`DelfosSidebar` / `DelfosAppShell`).
+- [x] Topbar / header definido (`DelfosTopbar`, `DelfosPageHeader`).
+- [x] Grid e spacing definidos (`DelfosResponsiveGrid`, tokens `DelfosSpacing`).
+- [x] Cards, botões, inputs e dialogs definidos no Design System.
+- [x] Estados loading / empty / error / permission / configuração definidos.
+- [x] Responsividade mínima definida (`docs/responsive-checklist.md`).
+- [x] Acessibilidade básica definida (`docs/accessibility.md`).
+- [x] Playwright smoke cobrindo shell e navegação.
+- [x] Flutter tests cobrindo os widgets principais.
+
+Pendente para fechar a **v1.0** (refinamento premium):
+
+- [ ] Refinamento visual premium final: elevação, hierarquia e contraste fino.
+- [ ] Micro-interações (hover/focus/transições) consolidadas por token.
+- [ ] Tipografia detalhada (escala e pesos finais) revisada.
+- [ ] Espaçamentos finos revisados em todas as telas do catálogo.
+- [ ] `DelfosToast` implementado (hoje planejado — ver §3.10).
+- [ ] Widget dedicado de estado de sucesso (hoje sucesso é inline — ver §3.9).
+- [ ] Validação visual humana de tema claro e escuro nas telas principais.
+
+Promover para v1.0 somente quando todos os itens pendentes estiverem fechados
+e validados por revisão humana.
