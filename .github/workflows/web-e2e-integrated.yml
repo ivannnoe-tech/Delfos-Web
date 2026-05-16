@@ -1,0 +1,97 @@
+name: Web E2E Integrated (optional)
+
+# Integrated API + Web smoke E2E. Runs the Flutter Web build wired to a real
+# delfos-api (in-CI MongoDB + demo seed) and drives it with Playwright.
+#
+# EXPERIMENTAL / manual only (workflow_dispatch): it orchestrates two
+# independent repositories and a full stack, so it must not gate PRs until it
+# has been validated by manual runs. Promote to pull_request / required only
+# after it is proven stable. No production, no real secrets.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  integrated:
+    name: Integrated API + Web smoke
+    runs-on: ubuntu-latest
+
+    services:
+      mongo:
+        image: mongo:8
+        ports:
+          - 27017:27017
+
+    env:
+      # Fake, non-production values. Admin key >= 32 chars per the API config.
+      DELFOS_E2E_ADMIN_KEY: e2e-integrated-fake-admin-key-not-a-real-secret
+      DELFOS_E2E_TENANT_ID: 662d4f6e7a1c2b00124f0001
+
+    steps:
+      - name: Checkout delfos-web
+        uses: actions/checkout@v4
+
+      - name: Checkout delfos-api
+        uses: actions/checkout@v4
+        with:
+          repository: ivannoe-debug/delfos-api
+          path: .delfos-api
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Build, seed and start delfos-api
+        working-directory: .delfos-api
+        env:
+          NODE_ENV: test
+          PORT: '3000'
+          DELFOS_DATABASE_URL: mongodb://127.0.0.1:27017/delfos_e2e_integrated
+          DELFOS_ADMIN_KEY: ${{ env.DELFOS_E2E_ADMIN_KEY }}
+          ENCRYPTION_KEY_BASE64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+          SWAGGER_ENABLED: 'false'
+          CORS_ORIGIN: http://127.0.0.1:4174,http://localhost:4174
+        run: |
+          npm ci
+          npm run build
+          npm run seed:dev
+          npm run start &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:3000/health && break
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:3000/health
+
+      - name: Build Flutter Web against the local API
+        run: |
+          flutter pub get
+          flutter build web --release \
+            --dart-define=API_URL=http://localhost:3000 \
+            --dart-define=DELFOS_ADMIN_KEY=${{ env.DELFOS_E2E_ADMIN_KEY }} \
+            --dart-define=DELFOS_TENANT_ID=${{ env.DELFOS_E2E_TENANT_ID }} \
+            --dart-define=DELFOS_ACTOR_ID=e2e-integrated-actor \
+            --dart-define=DELFOS_ACTOR_ROLE=owner
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run integrated smoke
+        run: npm run e2e:web:integrated
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-integrated
+          path: playwright-report/
+          retention-days: 7
