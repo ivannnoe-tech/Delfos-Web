@@ -32,30 +32,12 @@ class CatalogEntityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final borderColor = isSelected ? colors.primary : colors.outlineVariant;
-    final backgroundColor =
-        isSelected ? colors.primary.withValues(alpha: 0.04) : colors.surface;
-
-    // Flat at rest — reference cards (`.card`, `.report-card`) carry only a
-    // hairline border, no resting shadow. Selection is shown by the border.
-    return Material(
-      color: backgroundColor,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(DelfosRadius.md),
-        side: BorderSide(
-          color: borderColor,
-          width: isSelected ? 1.4 : 1,
-        ),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(DelfosRadius.md),
-        hoverColor: colors.primary.withValues(alpha: DelfosOpacity.hover),
-        focusColor: colors.primary.withValues(alpha: DelfosOpacity.selected),
-        splashColor: colors.primary.withValues(alpha: DelfosOpacity.pressed),
-        onTap: onTap,
-        child: Padding(
+    // Flat at rest; hover lifts the card with a primary border and a light
+    // shadow (reference `.report-card:hover`). Selection keeps the border.
+    return _HoverableSurface(
+      selected: isSelected,
+      onTap: onTap,
+      child: Padding(
           padding: EdgeInsets.all(
             MediaQuery.sizeOf(context).width < DelfosBreakpoints.mobile
                 ? DelfosSpacing.sm
@@ -118,6 +100,58 @@ class CatalogEntityCard extends StatelessWidget {
             },
           ),
         ),
+    );
+  }
+}
+
+/// Bordered surface for catalog list cards. Flat at rest; on hover it lifts
+/// with a primary border and a light shadow (reference `.report-card:hover`).
+class _HoverableSurface extends StatefulWidget {
+  const _HoverableSurface({
+    required this.selected,
+    required this.onTap,
+    required this.child,
+  });
+
+  final bool selected;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  State<_HoverableSurface> createState() => _HoverableSurfaceState();
+}
+
+class _HoverableSurfaceState extends State<_HoverableSurface> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(DelfosRadius.md);
+    final active = widget.selected || _hovered;
+
+    return Material(
+      color: widget.selected
+          ? colors.primary.withValues(alpha: 0.04)
+          : colors.surface,
+      elevation: _hovered && !widget.selected ? 2 : 0,
+      shadowColor: colors.shadow,
+      animationDuration: DelfosDurations.fast,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(
+          color: active ? colors.primary : colors.outlineVariant,
+          width: widget.selected ? 1.4 : 1,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: radius,
+        onHover: (value) => setState(() => _hovered = value),
+        hoverColor: Colors.transparent,
+        focusColor: colors.primary.withValues(alpha: DelfosOpacity.selected),
+        splashColor: colors.primary.withValues(alpha: DelfosOpacity.pressed),
+        onTap: widget.onTap,
+        child: widget.child,
       ),
     );
   }

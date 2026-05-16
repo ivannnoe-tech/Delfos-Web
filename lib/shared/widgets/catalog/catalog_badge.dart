@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/tokens.dart';
 import 'catalog_models.dart';
 
+/// Tonal pill used across the catalog. Mirrors the canonical visual reference
+/// (`Base Visual/delfos-app.html` `.badge.*`): a solid tonal background with a
+/// matching foreground — no border, pill radius.
 class CatalogBadge extends StatelessWidget {
   const CatalogBadge({
     required this.label,
@@ -21,7 +24,6 @@ class CatalogBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final foreground = _foreground(colors);
-    final background = foreground.withValues(alpha: DelfosOpacity.hover);
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -29,11 +31,8 @@ class CatalogBadge extends StatelessWidget {
         vertical: compact ? 3 : DelfosSpacing.xxs,
       ),
       decoration: BoxDecoration(
-        color: background,
-        border: Border.all(
-          color: foreground.withValues(alpha: DelfosOpacity.selected),
-        ),
-        borderRadius: BorderRadius.circular(DelfosRadius.sm),
+        color: _background(colors),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -71,6 +70,27 @@ class CatalogBadge extends StatelessWidget {
       CatalogBadgeTone.danger => colors.error,
       CatalogBadgeTone.info => colors.tertiary,
       CatalogBadgeTone.neutral => colors.onSurfaceVariant,
+    };
+  }
+
+  /// Solid tonal background (reference `.badge.*`) — keeps contrast stable in
+  /// both themes instead of a translucent foreground.
+  Color _background(ColorScheme colors) {
+    final dark = colors.brightness == Brightness.dark;
+
+    return switch (tone) {
+      CatalogBadgeTone.primary =>
+        dark ? DelfosColors.primary50Dark : DelfosColors.primary50,
+      CatalogBadgeTone.success =>
+        dark ? DelfosColors.successSurfaceDark : DelfosColors.successSurface,
+      CatalogBadgeTone.warning =>
+        dark ? DelfosColors.warningSurfaceDark : DelfosColors.warningSurface,
+      CatalogBadgeTone.danger =>
+        dark ? DelfosColors.dangerSurfaceDark : DelfosColors.dangerSurface,
+      CatalogBadgeTone.info =>
+        dark ? DelfosColors.infoSurfaceDark : DelfosColors.infoSurface,
+      CatalogBadgeTone.neutral =>
+        dark ? DelfosColors.darkSurfaceMuted : DelfosColors.lightSurfaceMuted,
     };
   }
 }

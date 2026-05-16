@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../delfos_icon_button.dart';
 import 'catalog_models.dart';
 
 class CatalogDetailPanel extends StatelessWidget {
@@ -26,13 +27,13 @@ class CatalogDetailPanel extends StatelessWidget {
         ? DelfosSpacing.sm
         : DelfosSpacing.lg;
 
+    // Flat bordered surface (reference `.card`) — no resting shadow, so the
+    // panel reads as clean/premium instead of a heavy box.
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
         border: Border.all(color: colors.outlineVariant),
         borderRadius: BorderRadius.circular(DelfosRadius.md),
-        boxShadow:
-            colors.brightness == Brightness.light ? DelfosShadows.subtle : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,10 +73,10 @@ class CatalogDetailPanel extends StatelessWidget {
                       ),
                     ),
                     if (onClose != null)
-                      IconButton(
-                        tooltip: 'Fechar detalhes',
+                      DelfosIconButton(
+                        icon: Icons.close,
                         onPressed: onClose,
-                        icon: const Icon(Icons.close),
+                        tooltip: 'Fechar detalhes',
                       ),
                   ],
                 ),

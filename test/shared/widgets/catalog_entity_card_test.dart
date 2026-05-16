@@ -1,5 +1,6 @@
 import 'package:delfos_web/shared/widgets/catalog/catalog_entity_card.dart';
 import 'package:delfos_web/shared/widgets/catalog/catalog_models.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -90,6 +91,37 @@ void main() {
           .first,
     );
     expect(material.elevation, 0);
+  });
+
+  testWidgets('lifts with an elevation on hover', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        child: CatalogEntityCard(
+          title: 'Dataset de vendas',
+          subtitle: 'sales_orders',
+          onTap: () {},
+        ),
+      ),
+    );
+
+    Material material() => tester.widget<Material>(
+          find
+              .descendant(
+                of: find.byType(CatalogEntityCard),
+                matching: find.byType(Material),
+              )
+              .first,
+        );
+
+    expect(material().elevation, 0);
+
+    final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await gesture.addPointer(location: Offset.zero);
+    addTearDown(gesture.removePointer);
+    await gesture.moveTo(tester.getCenter(find.byType(CatalogEntityCard)));
+    await tester.pumpAndSettle();
+
+    expect(material().elevation, greaterThan(0));
   });
 
   testWidgets('exposes the trailing action with its tooltip when provided',

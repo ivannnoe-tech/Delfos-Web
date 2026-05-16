@@ -246,7 +246,11 @@ Progresso de aplicacao:
   alinhados à Base Visual: superfícies planas com borda hairline (sem sombra
   em repouso), badge com fundo tonal sólido (`--*-bg`), card com divisor
   cabeçalho/corpo, fill primário escurece para `--primary-700` em hover.
-  Prioridade 2 (inputs/select/modal/drawer/estados) fica para a próxima fase.
+  Continuação: `CatalogBadge` com fundo tonal sólido (pill), `CatalogFilterChips`
+  com estado ativo `--primary-50`/borda primary, `CatalogEntityCard` com hover
+  (borda primary + sombra leve), `CatalogDetailPanel` plano, `DelfosIconButton`
+  criado (`.icon-btn`). Prioridade 2 (inputs/select/modal/drawer/estados) fica
+  para a próxima fase.
 - Fases D-G: pendentes.
 
 Validacao por fase: `flutter analyze`, `flutter test`, `npm run e2e:web` e

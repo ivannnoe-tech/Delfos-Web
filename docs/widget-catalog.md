@@ -40,7 +40,7 @@ Widgets não verificáveis no código atual são marcados como `Planejado` com n
 | Widget                 | Uso                       | Status       |
 | ---------------------- | ------------------------- | ------------ |
 | `DelfosButton`         | botão padrão              | Implementado |
-| `DelfosIconButton`     | ação compacta com ícone   | Planejado    |
+| `DelfosIconButton`     | ação compacta com ícone   | Implementado |
 | `DelfosToolbar`        | agrupamento de ações      | Planejado    |
 | `DelfosDropdownAction` | menu de ações secundárias | Não iniciado |
 
