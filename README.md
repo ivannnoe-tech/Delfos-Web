@@ -60,6 +60,18 @@ flutter test
 flutter build web --release
 ```
 
+E2E de navegador com Playwright (separado de `flutter test`, ferramenta Node propria):
+
+```bash
+npm install
+npm run e2e:web:install-browsers
+npm run e2e:web
+```
+
+O smoke E2E roda contra um build estatico do Flutter Web servido localmente, com placeholders
+fake (`--dart-define`), sem producao e sem secrets reais. Detalhes em
+[`docs/e2e-web-testing.md`](./docs/e2e-web-testing.md).
+
 Testes em `integration_test/`, codegen via `build_runner` e build Wasm sao planejados/futuros. O alvo de build suportado agora e Flutter Web JS (`flutter build web`). Wasm ainda e experimental neste projeto por incompatibilidade atual com `flutter_secure_storage_web`.
 
 ---
@@ -138,10 +150,11 @@ Contratos REST consumidos por este app: `delfos-api/docs/api-contracts.md`.
 
 ## Convencoes
 
-- **Conventional Commits** - politica atual; CI minimo ja existe via GitHub Actions e executa
-  `flutter analyze` e `flutter test`. Antes de PR/entrega relevante, rode tambem
-  `flutter build web --release` localmente. `commitlint` e ampliacao do pipeline permanecem
-  planejados.
+- **Conventional Commits** - politica atual; o CI via GitHub Actions executa `flutter analyze`
+  e `flutter test`, mais um workflow separado e opcional de E2E Playwright
+  (`.github/workflows/web-e2e.yml`), ainda nao obrigatorio em branch protection. Antes de
+  PR/entrega relevante, rode tambem `flutter build web --release` localmente. `commitlint` e
+  ampliacao do pipeline permanecem planejados.
 - **Idioma**: codigo em EN, docs e mensagens ao usuario em PT-BR
 - **Branches**: `feat/`, `fix/`, `chore/`, `docs/` -> `develop` -> `main`
 
