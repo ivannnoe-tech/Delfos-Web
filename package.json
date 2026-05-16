@@ -1,0 +1,19 @@
+{
+  "name": "delfos-web-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright browser smoke E2E for the Delfos Analytics web app. Separate from `flutter test`.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "e2e:web": "playwright test",
+    "e2e:web:headed": "playwright test --headed",
+    "e2e:web:install-browsers": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

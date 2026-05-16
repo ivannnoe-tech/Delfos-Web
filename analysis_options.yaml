@@ -6,6 +6,8 @@ analyzer:
   exclude:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
+    - "node_modules/**"
+    - "e2e/**"
 
 linter:
   rules:

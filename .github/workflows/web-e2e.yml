@@ -1,0 +1,64 @@
+name: Web E2E (optional)
+
+# Optional Playwright browser smoke for delfos-web. This workflow is NOT a
+# required status check yet (see docs/e2e-web-testing.md). It still fails on
+# its own if the smoke suite fails - no continue-on-error, no masking.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  web-e2e:
+    name: Playwright Web Smoke
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Flutter dependencies
+        run: flutter pub get
+
+      - name: Build Flutter Web (fake dev placeholders, no real secrets)
+        run: >
+          flutter build web --release
+          --dart-define=API_URL=http://127.0.0.1:3999
+          --dart-define=DELFOS_ADMIN_KEY=e2e-web-fake-admin-key-not-a-real-secret
+          --dart-define=DELFOS_TENANT_ID=e2e-web-fake-tenant
+          --dart-define=DELFOS_ACTOR_ID=e2e-web-fake-actor
+          --dart-define=DELFOS_ACTOR_ROLE=owner
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright Web smoke
+        run: npm run e2e:web
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
