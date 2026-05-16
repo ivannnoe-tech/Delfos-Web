@@ -1,0 +1,92 @@
+import 'package:delfos_web/shared/widgets/catalog/catalog_entity_card.dart';
+import 'package:delfos_web/shared/widgets/catalog/catalog_models.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Widget _host({required Widget child}) {
+  return MaterialApp(
+    home: Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: child,
+      ),
+    ),
+  );
+}
+
+void main() {
+  testWidgets('renders title, subtitle and description', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        child: CatalogEntityCard(
+          title: 'Dataset de vendas',
+          subtitle: 'sales_orders',
+          description: 'Catálogo declarativo de pedidos.',
+          onTap: () {},
+        ),
+      ),
+    );
+
+    expect(find.text('Dataset de vendas'), findsOneWidget);
+    expect(find.text('sales_orders'), findsOneWidget);
+    expect(find.text('Catálogo declarativo de pedidos.'), findsOneWidget);
+  });
+
+  testWidgets('renders metric labels and values', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        child: CatalogEntityCard(
+          title: 'Dataset de vendas',
+          subtitle: 'sales_orders',
+          onTap: () {},
+          metrics: const [
+            CatalogMetric(label: 'Campos', value: '12'),
+            CatalogMetric(label: 'Status', value: 'Ativo'),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text('Campos'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+    expect(find.text('Status'), findsOneWidget);
+    expect(find.text('Ativo'), findsOneWidget);
+  });
+
+  testWidgets('fires onTap when the card is tapped', (tester) async {
+    var taps = 0;
+
+    await tester.pumpWidget(
+      _host(
+        child: CatalogEntityCard(
+          title: 'Dataset de vendas',
+          subtitle: 'sales_orders',
+          onTap: () => taps++,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Dataset de vendas'));
+
+    expect(taps, 1);
+  });
+
+  testWidgets('exposes the trailing action with its tooltip when provided',
+      (tester) async {
+    var actions = 0;
+
+    await tester.pumpWidget(
+      _host(
+        child: CatalogEntityCard(
+          title: 'Dataset de vendas',
+          subtitle: 'sales_orders',
+          onTap: () {},
+          onTrailingAction: () => actions++,
+          trailingActionTooltip: 'Abrir detalhe',
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip('Abrir detalhe'));
+
+    expect(actions, 1);
+  });
+}
