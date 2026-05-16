@@ -126,6 +126,13 @@ Se um widget novo é necessário em mais de uma tela, ele **nasce** em `lib/shar
 
 Catálogo completo em `docs/widget-catalog.md`.
 
+**Baseline Visual v0.1 obrigatório.** Toda tela nova ou alteração visual
+relevante deve seguir o **Baseline Visual v0.1** descrito em
+`docs/layout-base-reference.md` — baseline oficial, refinamento premium ainda
+em consolidação. Tela freestyle — fora do padrão de shell, grid e Design
+System — **exige validação humana explícita**. Alteração profunda do padrão
+visual premium é stop condition (ver seção 13).
+
 ---
 
 ## 7. Gráficos: sempre por trás do ChartRenderer
@@ -148,14 +155,17 @@ Detalhes em `docs/chart-renderer.md`.
 
 ## 9. Estados visuais obrigatórios
 
+Os 5 estados canônicos de UI do produto são: **loading, empty, error, permission, success**.
+
 Toda tela com dados deve prever:
 
-- `DelfosLoadingState`
-- `DelfosEmptyState`
-- `DelfosErrorState`
-- `DelfosPermissionState`
+- `loading` — `DelfosLoadingState`
+- `empty` — `DelfosEmptyState`
+- `error` — `DelfosErrorState`
+- `permission` — `DelfosPermissionState`
+- `success` — estado oficial de sucesso (ex.: resultado de preview/demo-execute concluído); hoje representado inline nas telas, com widget compartilhado dedicado planejado
 
-Páginas que dependem de configuração externa (ex: conexão de cliente) devem prever também o estado **configuração incompleta**.
+Páginas que dependem de configuração externa (ex: conexão de cliente) devem prever também o estado **configuração incompleta** (`DelfosConfigurationState`).
 
 ---
 
@@ -169,12 +179,19 @@ Guards (auth, tenant, permissão) ficam em `lib/core/router/guards.dart`.
 
 ## 11. Tamanho de arquivo
 
-A regra do `delfos-api/AGENTS.md` se aplica também aqui:
+Regra oficial — fonte canônica: `delfos-api/docs/quality-checklist.md` §0.1. **600 linhas é o
+limite máximo absoluto, não uma meta.**
 
-- arquivos > 300 linhas devem ser avaliados
-- arquivos > 500 linhas exigem refatoração ou justificativa documentada
+- **Até 300 linhas**: alvo. Manter arquivos pequenos e coesos.
+- **301–450 linhas**: permitido; avaliar divisão natural por responsabilidade.
+- **451–600 linhas**: permitido somente com justificativa objetiva no relatório final da tarefa.
+- **Acima de 600 linhas**: proibido criar ou aumentar arquivo sem validação humana explícita — o
+  agent deve parar e pedir validação humana.
+- Arquivo já acima de 600 linhas: não adicionar mais lógica; propor extração/refatoração incremental.
+- O relatório final de qualquer tarefa lista e justifica arquivos acima de 450 linhas.
 
-Páginas grandes são quebradas em widgets em uma pasta `presentation/widgets/` da própria feature.
+Preferir sempre criar widgets, componentes e providers menores. Páginas grandes são quebradas em
+widgets em uma pasta `presentation/widgets/` da própria feature.
 
 ---
 
@@ -190,3 +207,22 @@ Além do DoD global do `delfos-api/AGENTS.md`:
 - nenhuma cor hardcoded fora de `tokens.dart`
 - nenhum import direto de `fl_chart` ou `graphic` fora dos adapters
 - nenhum componente visual de uso comum criado dentro de `features/`
+
+---
+
+## 13. Stop conditions e prontidão agent-ready
+
+As **stop conditions** canônicas vivem em `delfos-api/AGENTS.md` seção 9. Um agente que trabalha
+no `delfos-web` **deve parar e pedir validação humana** nas mesmas situações, em especial quando
+precisar:
+
+- ultrapassar **600 linhas** em um arquivo (ver regra de tamanho, seção 11);
+- alterar contratos consumidos da API ou contratos públicos;
+- mexer em secrets, credenciais, tokens ou storage seguro;
+- promover uma ADR `Proposed` para `Accepted`;
+- encontrar divergência entre ADR, `AGENTS.md` e código;
+- não conseguir validar `flutter analyze` / `flutter test` / `flutter build web`;
+- remover arquivo ou executar ação destrutiva.
+
+Os **critérios de entrada para a camada agent-ready** são definidos em `delfos-api/AGENTS.md`
+seção 10 e valem para os dois repositórios.

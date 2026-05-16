@@ -1,7 +1,9 @@
 # Design System — Delfos Web
 
 > Status: documento normativo  
-> Fonte visual principal: `delfos-api/DESIGN.md`.
+> Fonte visual principal: `delfos-api/DESIGN.md`.  
+> Referência de composição das telas: `docs/layout-base-reference.md`
+> (**Baseline Visual v0.1** — baseline oficial, refinamento em consolidação).
 
 ---
 

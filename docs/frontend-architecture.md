@@ -2,20 +2,26 @@
 
 > Status: documento normativo.
 > Stack: Flutter Web + Riverpod + go_router.
+> Baseline visual: `docs/layout-base-reference.md` (Baseline Visual v0.1 —
+> baseline oficial obrigatorio para toda tela nova ou alterada).
 
 ## Estado atual implementado
 
 O `delfos-web` atualmente consome a foundation administrativa/declarativa do `delfos-api`.
 
-Implementado:
+Implementado (features presentes em `lib/features/`):
 
 - home tecnico;
-- status da API via `/health`;
-- catalogos de datasets, query-definitions e dashboard-definitions;
-- paineis de detalhe;
+- status da API via `/health` (`api_status`);
+- catalogo de datasets, query-definitions e dashboard-definitions (`data_catalog`);
+- catalogo de report-definitions (`report_definitions`);
+- telas de catalogo de conexoes (`connections`), credenciais (`credentials`) e mapeamentos De-Para / field mappings (`field_mappings`);
+- requisicoes de execucao de runtime (`runtime`): Runtime Monitor Foundation com dry-run e demo-execute;
+- builders declarativos para query, dashboard e report (composicao declarativa, sem execucao real);
+- paineis de detalhe declarativos;
 - consumo de `execution-preview` demo;
 - headers temporarios via `--dart-define`;
-- tratamento padronizado de erro com `requestId`/`correlationId` quando disponiveis.
+- tratamento padronizado de erro com `requestId`/`correlationId` quando disponiveis;
 - build suportado atualmente: Flutter Web JS (`flutter build web`).
 
 Nao implementado no estado atual:
@@ -24,10 +30,13 @@ Nao implementado no estado atual:
 - refresh token;
 - i18n completo com pipeline ARB/l10n e suporte EN completo;
 - build Wasm suportado oficialmente;
-- dashboard runtime final;
+- dashboard runtime final (renderizacao real de widgets com dados reais);
 - query builder guiado;
 - conector real;
-- execucao real;
+- execucao real (execucao de conector real permanece PROIBIDA);
+- exportacoes;
+- white-label / configuracoes de empresa;
+- preferencias de usuario;
 - chamada direta para banco/API/arquivo de cliente.
 
 ---
@@ -53,10 +62,15 @@ lib/
 `-- features/
     |-- home/
     |-- api_status/
-    `-- data_catalog/
+    |-- data_catalog/        # datasets, query-definitions, dashboard-definitions
+    |-- report_definitions/
+    |-- runtime/             # requisicoes de execucao / Runtime Monitor Foundation
+    |-- connections/
+    |-- credentials/
+    `-- field_mappings/      # mapeamentos De-Para
 ```
 
-Features como `auth`, `dashboards`, `reports`, `white_label` e `preferences` sao planejadas/futuras. Nao criar essas features sem escopo aprovado e alinhamento com o estado do backend.
+Features como `auth`/login real, dashboard runtime, `white_label` e `preferences` sao planejadas/futuras. Nao criar essas features sem escopo aprovado e alinhamento com o estado do backend.
 
 ---
 
@@ -170,6 +184,11 @@ Componentes compartilhados em `lib/shared/widgets/`.
 Ver `docs/design-system.md` e `docs/widget-catalog.md`.
 
 Features devem usar componentes compartilhados para botoes, cards, estados, badges e superficies comuns.
+
+A referencia visual oficial das telas (shell, grid, composicao do layout) e
+`docs/layout-base-reference.md` — referencia em consolidacao: e o padrao que
+toda tela nova/alterada deve seguir, com detalhes finais ainda sendo
+consolidados.
 
 ---
 
