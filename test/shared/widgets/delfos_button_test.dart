@@ -1,0 +1,118 @@
+import 'package:delfos_web/shared/widgets/delfos_button.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Widget _host(Widget child) {
+  return MaterialApp(home: Scaffold(body: Center(child: child)));
+}
+
+void main() {
+  testWidgets('button fires onPressed when tapped', (tester) async {
+    var taps = 0;
+
+    await tester.pumpWidget(
+      _host(
+        DelfosButton(
+          label: 'Salvar',
+          onPressed: () => taps++,
+        ),
+      ),
+    );
+
+    expect(find.text('Salvar'), findsOneWidget);
+
+    await tester.tap(find.text('Salvar'));
+    await tester.pump();
+
+    expect(taps, 1);
+  });
+
+  testWidgets('button with null onPressed is disabled and does not fire',
+      (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const DelfosButton(
+          label: 'Indisponível',
+          onPressed: null,
+        ),
+      ),
+    );
+
+    final button = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
+    expect(button.onPressed, isNull);
+  });
+
+  testWidgets('loading button suppresses onPressed and shows a spinner',
+      (tester) async {
+    var taps = 0;
+
+    await tester.pumpWidget(
+      _host(
+        DelfosButton(
+          label: 'Enviando',
+          isLoading: true,
+          onPressed: () => taps++,
+        ),
+      ),
+    );
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    final button = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
+    expect(button.onPressed, isNull);
+    expect(taps, 0);
+  });
+
+  testWidgets('button renders an icon when provided', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        DelfosButton(
+          label: 'Atualizar',
+          icon: Icons.refresh,
+          onPressed: () {},
+        ),
+      ),
+    );
+
+    expect(find.byIcon(Icons.refresh), findsOneWidget);
+    expect(find.text('Atualizar'), findsOneWidget);
+  });
+
+  testWidgets('variants map to the expected base button widgets',
+      (tester) async {
+    await tester.pumpWidget(
+      _host(
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DelfosButton(
+              label: 'Primary',
+              variant: DelfosButtonVariant.primary,
+              onPressed: () {},
+            ),
+            DelfosButton(
+              label: 'Secondary',
+              variant: DelfosButtonVariant.secondary,
+              onPressed: () {},
+            ),
+            DelfosButton(
+              label: 'Ghost',
+              variant: DelfosButtonVariant.ghost,
+              onPressed: () {},
+            ),
+            DelfosButton(
+              label: 'Destructive',
+              variant: DelfosButtonVariant.destructive,
+              onPressed: () {},
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.byType(ElevatedButton), findsOneWidget);
+    expect(find.byType(TextButton), findsOneWidget);
+    // secondary (FilledButton.tonal) and destructive both build FilledButton.
+    expect(find.byType(FilledButton), findsNWidgets(2));
+  });
+}
