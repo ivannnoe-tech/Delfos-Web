@@ -5,6 +5,18 @@ class DelfosColors {
 
   static const primary = Color(0xFF1D4ED8);
   static const primaryDark = Color(0xFF60A5FA);
+
+  // Primary shade scale (from the canonical visual reference,
+  // docs/visual-reference/). Phase A — defined for later phases to consume.
+  static const primary50 = Color(0xFFEFF6FF);
+  static const primary100 = Color(0xFFDBEAFE);
+  static const primary600 = Color(0xFF2563EB);
+  static const primary700 = Color(0xFF1E40AF);
+  static const primary50Dark = Color(0xFF1E293B);
+  static const primary100Dark = Color(0xFF1E40AF);
+  static const primary600Dark = Color(0xFF93C5FD);
+  static const primary700Dark = Color(0xFF1D4ED8);
+
   static const secondary = Color(0xFF0F766E);
   static const secondaryDark = Color(0xFF2DD4BF);
   static const success = Color(0xFF15803D);
@@ -15,6 +27,10 @@ class DelfosColors {
   static const dangerDark = Color(0xFFF87171);
   static const info = Color(0xFF0369A1);
   static const infoDark = Color(0xFF38BDF8);
+  static const purple = Color(0xFF7C3AED);
+  static const purpleDark = Color(0xFFA78BFA);
+  static const purpleSurface = Color(0xFFEDE9FE);
+  static const purpleSurfaceDark = Color(0xFF4C1D95);
 
   static const lightBackground = Color(0xFFF8FAFC);
   static const lightSurface = Color(0xFFFFFFFF);
@@ -69,6 +85,29 @@ class DelfosShadows {
       color: Color(0x140F172A),
       blurRadius: 18,
       offset: Offset(0, 8),
+    ),
+  ];
+
+  // Elevation scale aligned with the canonical visual reference
+  // (--shadow-sm / --shadow-md in docs/visual-reference/).
+  static const hairline = [
+    BoxShadow(
+      color: Color(0x0A0F172A),
+      blurRadius: 2,
+      offset: Offset(0, 1),
+    ),
+  ];
+
+  static const card = [
+    BoxShadow(
+      color: Color(0x0F0F172A),
+      blurRadius: 12,
+      offset: Offset(0, 4),
+    ),
+    BoxShadow(
+      color: Color(0x080F172A),
+      blurRadius: 2,
+      offset: Offset(0, 1),
     ),
   ];
 }

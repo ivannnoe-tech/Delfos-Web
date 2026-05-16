@@ -7,6 +7,8 @@
 > Fontes canônicas: `docs/design-system.md`, `docs/widget-catalog.md`,
 > `lib/core/theme/tokens.dart`, `docs/responsive-checklist.md`,
 > `docs/accessibility.md`, `DESIGN.md`.
+> Referência visual canônica local: `docs/visual-reference/` — mockups que
+> definem a aparência premium alvo (ver `docs/visual-reference/README.md`).
 
 ---
 
@@ -210,3 +212,27 @@ Pendente para fechar a **v1.0** (refinamento premium):
 
 Promover para v1.0 somente quando todos os itens pendentes estiverem fechados
 e validados por revisão humana.
+
+### 5.2 Plano de aplicação visual (Fases A-G)
+
+Aplicação da referência visual canônica (`docs/visual-reference/`) ao código,
+em fases. Cada fase e um PR proprio com revisao humana — alteracao profunda do
+padrao visual e stop condition (`delfos-api/docs/agent-stop-conditions.md`).
+
+| Fase | Conteudo | Arquivos provaveis | Risco |
+|---|---|---|---|
+| A — Tokens e tema | escala de shades de primary, token `purple`, fonte Inter, shadows | `lib/core/theme/tokens.dart`, `app_theme.dart` | Baixo (aditivo) |
+| B — Shell | sidebar/topbar alinhados ao mockup | `lib/shared/layout/` | Medio |
+| C — Componentes | card, botao, input, dialog, badge | `lib/shared/widgets/` | Medio |
+| D — Telas de catalogo | densidade e espacamento fino | `lib/features/*/presentation/` | Medio |
+| E — Builders | query, dashboard, report | `lib/features/data_catalog/`, `report_definitions/` | Medio |
+| F — Estados e feedback | `DelfosToast`, estado de sucesso dedicado | `lib/shared/widgets/delfos_states*` | Medio |
+| G — Testes visuais/E2E | revalidar smoke + tema claro/escuro | `e2e/`, `test/` | Baixo |
+
+Validacao por fase: `flutter analyze`, `flutter test`, `npm run e2e:web` e
+validacao visual humana de tema claro/escuro. Login e white label do mockup
+sao referencia futura — login depende de auth real (Fase 2, bloqueada).
+
+A base visual nao habilita a promocao a v1.0 por si so: o codigo aplica hoje a
+camada de tokens, nao o acabamento premium. Promover a v1.0 apenas apos as
+Fases A-G aplicadas e validadas.
