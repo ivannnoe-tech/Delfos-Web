@@ -9,6 +9,7 @@ import '../../application/runtime_providers.dart';
 import '../../domain/execution_request.dart';
 import '../../domain/execution_request_dry_run.dart';
 import '../../domain/execution_request_event.dart';
+import 'execution_request_foundation_notice.dart';
 import 'execution_request_readiness_result_widgets.dart';
 
 class ExecutionRequestDryRunSection extends ConsumerStatefulWidget {
@@ -39,7 +40,14 @@ class _ExecutionRequestDryRunSectionState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _DryRunFoundationNotice(),
+        const ExecutionRequestFoundationNotice(
+          title: 'Dry-run administrativo',
+          message:
+              'Valida readiness declarativa a partir dos contratos ja salvos. '
+              'Nao executa runtime real, query, conector, credencial, export, '
+              'worker, fila, cache ou scheduler.',
+          icon: Icons.fact_check_outlined,
+        ),
         const SizedBox(height: DelfosSpacing.sm),
         if (config.canCreateExecutionRequests)
           Wrap(
@@ -174,43 +182,6 @@ class ExecutionRequestDryRunResultView extends StatelessWidget {
           icon: Icons.check_circle_outline,
         ),
       ],
-    );
-  }
-}
-
-class _DryRunFoundationNotice extends StatelessWidget {
-  const _DryRunFoundationNotice();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.primaryContainer.withValues(alpha: 0.32),
-        borderRadius: BorderRadius.circular(DelfosRadius.sm),
-        border: Border.all(color: colors.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(DelfosSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Dry-run administrativo',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: DelfosTypography.titleWeight,
-                  ),
-            ),
-            const SizedBox(height: DelfosSpacing.xs),
-            Text(
-              'Valida readiness declarativa a partir dos contratos ja salvos. Nao executa runtime real, query, conector, credencial, export, worker, fila, cache ou scheduler.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

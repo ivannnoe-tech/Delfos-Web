@@ -5,6 +5,11 @@ import '../../domain/execution_request.dart';
 import 'execution_request_runtime_copy.dart';
 import 'execution_request_status_badges.dart';
 
+/// Execution-requests list aligned to the canonical visual reference
+/// `.entity-row` (`docs/visual-reference/delfos-app.html` `data-page="runtime"`):
+/// a tonal icon-wrap keyed to status, a title with a single status badge, a
+/// mono request id / kind line and an inline meta-line with reference, actor
+/// and timestamp. No logic, no displayed contract change.
 class ExecutionRequestsList extends StatelessWidget {
   const ExecutionRequestsList({
     required this.items,
@@ -33,24 +38,20 @@ class ExecutionRequestsList extends StatelessWidget {
           CatalogEntityCard(
             title: request.requestKey.isEmpty ? request.id : request.requestKey,
             subtitle: request.id,
-            description: primaryExecutionRequestReference(request),
+            keyMono: '${request.id} · kind: ${request.kind}',
+            leadingIcon: executionRequestStatusIcon(request.status),
+            leadingTone: executionRequestStatusTone(request.status),
             isSelected: selected?.id == request.id,
             onTap: () => onSelected(request.id),
-            badges: executionRequestBadges(request),
-            metrics: [
-              CatalogMetric(
-                label: 'Tipo',
-                value: executionRequestKindLabel(request.kind),
-              ),
-              CatalogMetric(
-                label: 'Status',
-                value: executionRequestStatusLabel(request.status),
-              ),
-              CatalogMetric(
-                label: 'Modo',
-                value: executionRequestModeLabel(request.mode),
+            onTrailingAction: () => onSelected(request.id),
+            trailingActionTooltip: 'Abrir solicitação',
+            badges: [
+              CatalogBadge(
+                label: executionRequestStatusLabel(request.status),
+                tone: executionRequestStatusTone(request.status),
               ),
             ],
+            metaItems: executionRequestMetaItems(request),
           ),
       ],
     );

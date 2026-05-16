@@ -51,17 +51,16 @@ class _ExecutionRequestEventsTimelineState
           children: [
             SizedBox(
               width: 260,
-              child: DropdownButtonFormField<String>(
-                initialValue: _selectedEventType,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Event type'),
-                items: [
-                  const DropdownMenuItem(
+              child: DelfosSelect<String>(
+                label: 'Event type',
+                value: _selectedEventType,
+                options: [
+                  const DelfosSelectOption(
                     value: allFilterValue,
-                    child: Text('Todos'),
+                    label: 'Todos',
                   ),
                   for (final type in executionRequestEventTypes)
-                    DropdownMenuItem(value: type, child: Text(type)),
+                    DelfosSelectOption(value: type, label: type),
                 ],
                 onChanged: (value) {
                   setState(() {

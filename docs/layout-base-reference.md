@@ -271,6 +271,21 @@ Progresso de aplicacao:
   no cabecalho). `Execucoes` (`features/runtime`) foi apenas analisada e
   **diferida** para uma proxima fase (D.1) — o alinhamento exigiria refatoracao
   maior. Sem mudanca de contrato, rota, provider ou logica.
+- **Fase D.1 — Execucoes / Runtime Monitor:** aplicada. A area de Execucoes
+  (`features/runtime`) foi alinhada a Base Visual de forma consistente com as
+  telas de catalogo da Fase D, sem mudanca de comportamento, contrato, rota,
+  provider, repository ou logica. Lista de execucoes migrada do strip de
+  `metrics` para o padrao `.entity-row` (icon-wrap tonal por status, chave mono
+  `id · kind`, meta-line inline com referencia/ator/modo, badge de status e
+  acao trailing consistente). Painel de detalhe ganhou `leadingIcon`/`keyMono`
+  no cabecalho. Timeline reinterpretada para o padrao `.rt-timeline`: stepper
+  limpo com marcador tonal em anel, linha conectora hairline, chip mono de
+  `event-type`, horario, mensagem, linha `by` (ator/role) e meta-chips de
+  transicao de status; metadata sanitizada permanece em bloco compacto. Aviso
+  de foundation unificado num componente local tonal (`info`), eliminando tres
+  blocos duplicados. Filtro de event type migrado para `DelfosSelect`. Dados
+  sensiveis continuam sanitizados — nenhum segredo, token, admin key ou
+  connection string e renderizado.
 - Fases E-G: pendentes.
 
 Validacao por fase: `flutter analyze`, `flutter test`, `npm run e2e:web` e

@@ -11,6 +11,7 @@ import '../../domain/execution_request.dart';
 import '../../domain/execution_request_demo_execute.dart';
 import '../../domain/execution_request_event.dart';
 import 'execution_request_demo_result_view.dart';
+import 'execution_request_foundation_notice.dart';
 import 'execution_request_runtime_copy.dart';
 import 'execution_request_status_badges.dart';
 
@@ -52,7 +53,14 @@ class _ExecutionRequestDemoExecuteSectionState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _DemoExecuteFoundationNotice(),
+        const ExecutionRequestFoundationNotice(
+          title: 'Execução demo controlada',
+          message:
+              'Resultado fictício. Não executa query real. Nenhum conector '
+              'será chamado. Nenhuma fonte de cliente será acessada. '
+              'Nenhum PDF/Excel/CSV real será gerado.',
+          icon: Icons.play_circle_outline,
+        ),
         const SizedBox(height: DelfosSpacing.sm),
         if (config.canCreateExecutionRequests)
           Wrap(
@@ -262,43 +270,6 @@ class _DemoExecuteSummary extends StatelessWidget {
                   compact: true,
                 ),
               ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DemoExecuteFoundationNotice extends StatelessWidget {
-  const _DemoExecuteFoundationNotice();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.primaryContainer.withValues(alpha: 0.32),
-        borderRadius: BorderRadius.circular(DelfosRadius.sm),
-        border: Border.all(color: colors.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(DelfosSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Execução demo controlada',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: DelfosTypography.titleWeight,
-                  ),
-            ),
-            const SizedBox(height: DelfosSpacing.xs),
-            Text(
-              'Resultado fictício. Não executa query real. Nenhum conector será chamado. Nenhuma fonte de cliente será acessada. Nenhum PDF/Excel/CSV real será gerado.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
             ),
           ],
         ),

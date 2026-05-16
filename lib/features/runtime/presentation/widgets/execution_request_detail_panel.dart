@@ -92,6 +92,9 @@ class ExecutionRequestDetailPanel extends StatelessWidget {
     return CatalogDetailPanel(
       title: request.requestKey.isEmpty ? request.id : request.requestKey,
       subtitle: request.id,
+      keyMono: request.id,
+      leadingIcon: executionRequestStatusIcon(request.status),
+      leadingTone: executionRequestStatusTone(request.status),
       badges: executionRequestBadges(request),
       sections: [
         CatalogDetailSection(
@@ -251,10 +254,10 @@ class _RuntimeStatusOverview extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              executionRequestStatusIcon(request.status),
-              color: colors.primary,
-              size: 20,
+            CatalogIconWrap(
+              icon: executionRequestStatusIcon(request.status),
+              tone: executionRequestStatusTone(request.status),
+              size: 32,
             ),
             const SizedBox(width: DelfosSpacing.sm),
             Expanded(
