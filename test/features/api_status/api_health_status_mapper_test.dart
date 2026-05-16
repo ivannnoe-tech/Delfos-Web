@@ -29,4 +29,22 @@ void main() {
     expect(status.isHealthy, isFalse);
     expect(status.message, 'API indisponível.');
   });
+
+  test('maps the actual delfos-api /health payload shape', () {
+    // Mirrors HealthResponseDto from delfos-api: { status, timestamp,
+    // uptimeSeconds }. The API never sends message/service/version, so the
+    // mapper must stay healthy and leave those fields null.
+    final dto = ApiHealthStatusDto.fromJson(<String, Object?>{
+      'status': 'ok',
+      'timestamp': '2026-05-15T12:00:00.000Z',
+      'uptimeSeconds': 12.34,
+    });
+
+    final status = dto.toDomain();
+
+    expect(status.isHealthy, isTrue);
+    expect(status.message, 'API disponível.');
+    expect(status.service, isNull);
+    expect(status.version, isNull);
+  });
 }
