@@ -37,10 +37,11 @@ class CatalogEntityCard extends StatelessWidget {
     final backgroundColor =
         isSelected ? colors.primary.withValues(alpha: 0.04) : colors.surface;
 
+    // Flat at rest — reference cards (`.card`, `.report-card`) carry only a
+    // hairline border, no resting shadow. Selection is shown by the border.
     return Material(
       color: backgroundColor,
-      shadowColor: colors.shadow.withValues(alpha: 0.08),
-      elevation: colors.brightness == Brightness.light ? 1 : 0,
+      elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(DelfosRadius.md),
         side: BorderSide(

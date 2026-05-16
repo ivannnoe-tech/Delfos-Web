@@ -28,7 +28,7 @@ class DelfosBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final foreground = _foreground(colors);
-    final background = foreground.withValues(alpha: DelfosOpacity.pressed);
+    final background = _background(colors);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -80,6 +80,27 @@ class DelfosBadge extends StatelessWidget {
         dark ? DelfosColors.warningDark : DelfosColors.warning,
       DelfosBadgeTone.danger => colors.error,
       DelfosBadgeTone.info => colors.tertiary,
+    };
+  }
+
+  /// Solid tonal background from the canonical reference (`.badge.*`), instead
+  /// of a translucent foreground — keeps contrast stable in both themes.
+  Color _background(ColorScheme colors) {
+    final dark = colors.brightness == Brightness.dark;
+
+    return switch (tone) {
+      DelfosBadgeTone.neutral =>
+        dark ? DelfosColors.darkSurfaceMuted : DelfosColors.lightSurfaceMuted,
+      DelfosBadgeTone.primary =>
+        dark ? DelfosColors.primary50Dark : DelfosColors.primary50,
+      DelfosBadgeTone.success =>
+        dark ? DelfosColors.successSurfaceDark : DelfosColors.successSurface,
+      DelfosBadgeTone.warning =>
+        dark ? DelfosColors.warningSurfaceDark : DelfosColors.warningSurface,
+      DelfosBadgeTone.danger =>
+        dark ? DelfosColors.dangerSurfaceDark : DelfosColors.dangerSurface,
+      DelfosBadgeTone.info =>
+        dark ? DelfosColors.infoSurfaceDark : DelfosColors.infoSurface,
     };
   }
 }

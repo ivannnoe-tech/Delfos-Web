@@ -15,14 +15,14 @@ class CatalogStatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
+    // Flat surface card with a hairline border (reference `.kpi`) — no
+    // resting shadow; the tinted icon chip uses a solid tonal surface.
     return Container(
       padding: const EdgeInsets.all(DelfosSpacing.md),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
+        color: colors.surface,
         border: Border.all(color: colors.outlineVariant),
         borderRadius: BorderRadius.circular(DelfosRadius.md),
-        boxShadow:
-            colors.brightness == Brightness.light ? DelfosShadows.subtle : null,
       ),
       child: Row(
         children: [
@@ -31,8 +31,7 @@ class CatalogStatCard extends StatelessWidget {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color:
-                    _toneColor(colors).withValues(alpha: DelfosOpacity.hover),
+                color: _toneSurface(colors),
                 borderRadius: BorderRadius.circular(DelfosRadius.sm),
               ),
               child: Icon(
@@ -96,6 +95,26 @@ class CatalogStatCard extends StatelessWidget {
       CatalogBadgeTone.danger => colors.error,
       CatalogBadgeTone.info => colors.tertiary,
       CatalogBadgeTone.neutral => colors.onSurfaceVariant,
+    };
+  }
+
+  /// Solid tonal surface for the icon chip (reference `.kpi-icon.*`).
+  Color _toneSurface(ColorScheme colors) {
+    final dark = colors.brightness == Brightness.dark;
+
+    return switch (stat.tone) {
+      CatalogBadgeTone.primary =>
+        dark ? DelfosColors.primary50Dark : DelfosColors.primary50,
+      CatalogBadgeTone.success =>
+        dark ? DelfosColors.successSurfaceDark : DelfosColors.successSurface,
+      CatalogBadgeTone.warning =>
+        dark ? DelfosColors.warningSurfaceDark : DelfosColors.warningSurface,
+      CatalogBadgeTone.danger =>
+        dark ? DelfosColors.dangerSurfaceDark : DelfosColors.dangerSurface,
+      CatalogBadgeTone.info =>
+        dark ? DelfosColors.infoSurfaceDark : DelfosColors.infoSurface,
+      CatalogBadgeTone.neutral =>
+        dark ? DelfosColors.darkSurfaceMuted : DelfosColors.lightSurfaceMuted,
     };
   }
 }

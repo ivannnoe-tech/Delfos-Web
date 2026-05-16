@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/tokens.dart';
+
 enum DelfosButtonVariant {
   primary,
   secondary,
@@ -39,6 +41,7 @@ class DelfosButton extends StatelessWidget {
     // text = ghost. See docs/visual-reference/delfos-app.html `.btn-*`.
     return switch (variant) {
       DelfosButtonVariant.primary => FilledButton(
+          style: _primaryStyle(context),
           onPressed: effectiveOnPressed,
           child: child,
         ),
@@ -59,6 +62,30 @@ class DelfosButton extends StatelessWidget {
           child: child,
         ),
     };
+  }
+
+  /// Primary fill darkens to `--primary-700` on hover / focus / press,
+  /// matching the canonical reference (`.btn-primary:hover`). Disabled falls
+  /// back to the [FilledButton] default.
+  ButtonStyle _primaryStyle(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final hovered = colors.brightness == Brightness.dark
+        ? DelfosColors.primary700Dark
+        : DelfosColors.primary700;
+
+    return ButtonStyle(
+      backgroundColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) {
+          return null;
+        }
+        if (states.contains(WidgetState.pressed) ||
+            states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.focused)) {
+          return hovered;
+        }
+        return colors.primary;
+      }),
+    );
   }
 }
 

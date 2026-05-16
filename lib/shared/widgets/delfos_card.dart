@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/tokens.dart';
 
-/// Surface container of the Design System: bordered, rounded surface with an
-/// optional title/subtitle header above the body. Visual identity (border,
-/// radius, surface) comes from the theme — see `docs/visual-reference/`.
+/// Surface container of the Design System: bordered, rounded, flat surface
+/// with an optional header (title/subtitle + trailing) separated from the
+/// body by a hairline divider. Identity follows the canonical visual
+/// reference (`docs/visual-reference/`: `.card`, `.card-head`, `.card-body`).
 class DelfosCard extends StatelessWidget {
   const DelfosCard({
     required this.child,
@@ -69,7 +70,10 @@ class DelfosCard extends StatelessWidget {
                   ],
                 ],
               ),
-              const SizedBox(height: DelfosSpacing.md),
+              // Hairline divider between header and body (reference
+              // `.card-head` border). Occupies the same vertical space the
+              // header/body gap used before, so the card height is unchanged.
+              const Divider(height: DelfosSpacing.md),
             ],
             child,
           ],

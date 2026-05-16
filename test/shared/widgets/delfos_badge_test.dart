@@ -58,4 +58,42 @@ void main() {
 
     expect(find.text('Tenant'), findsOneWidget);
   });
+
+  testWidgets('every tone renders with a solid tonal background', (tester) async {
+    for (final brightness in Brightness.values) {
+      for (final tone in DelfosBadgeTone.values) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(brightness: brightness),
+            home: Scaffold(
+              body: Center(child: DelfosBadge(label: tone.name, tone: tone)),
+            ),
+          ),
+        );
+
+        expect(
+          find.text(tone.name),
+          findsOneWidget,
+          reason: 'tone ${tone.name} ($brightness) should render',
+        );
+
+        // The pill background is opaque (a solid token, not a translucent
+        // foreground), so contrast stays stable in both themes.
+        final decorated = tester.widget<Container>(
+          find
+              .descendant(
+                of: find.byType(DelfosBadge),
+                matching: find.byType(Container),
+              )
+              .first,
+        );
+        final decoration = decorated.decoration! as BoxDecoration;
+        expect(
+          decoration.color!.a,
+          1.0,
+          reason: 'tone ${tone.name} background should be opaque',
+        );
+      }
+    }
+  });
 }

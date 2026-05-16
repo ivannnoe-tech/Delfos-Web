@@ -116,4 +116,25 @@ void main() {
     expect(find.byType(OutlinedButton), findsOneWidget);
     expect(find.byType(TextButton), findsOneWidget);
   });
+
+  testWidgets('primary variant darkens its fill on hover/focus/press',
+      (tester) async {
+    await tester.pumpWidget(
+      _host(DelfosButton(label: 'Salvar', onPressed: () {})),
+    );
+
+    final button = tester.widget<FilledButton>(find.byType(FilledButton));
+    final background = button.style?.backgroundColor;
+    expect(background, isNotNull);
+
+    final resting = background!.resolve(<WidgetState>{});
+    final hovered = background.resolve(<WidgetState>{WidgetState.hovered});
+    expect(resting, isNotNull);
+    expect(hovered, isNotNull);
+    expect(
+      hovered,
+      isNot(resting),
+      reason: 'hovered fill should differ from the resting fill',
+    );
+  });
 }

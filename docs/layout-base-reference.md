@@ -237,7 +237,17 @@ Progresso de aplicacao:
   `selected`/`hover`/`focus` da sidebar alinhados ao mockup (`--primary-50`,
   `--surface-muted`) via token semantico `DelfosShellColors`. A reestruturacao
   do shell foi autorizada por validacao humana explicita (stop-condition §12).
-- Fases C-G: pendentes.
+- **Fase B.1 — Paridade visual do shell:** aplicada. `themeMode` padrao
+  fixado em `light` (o mock canonico e light/clean; o dark continua
+  suportado). Topbar com breadcrumbs, busca visual, tenant/environment pill e
+  acao de notificacao (foundation-safe). Sidebar com `user-card` de rodape
+  (sessao local). Tela de validacao: `/catalog/datasets`.
+- **Fase C — Componentes:** aplicada (Prioridade 1). Cards/badge/botão
+  alinhados à Base Visual: superfícies planas com borda hairline (sem sombra
+  em repouso), badge com fundo tonal sólido (`--*-bg`), card com divisor
+  cabeçalho/corpo, fill primário escurece para `--primary-700` em hover.
+  Prioridade 2 (inputs/select/modal/drawer/estados) fica para a próxima fase.
+- Fases D-G: pendentes.
 
 Validacao por fase: `flutter analyze`, `flutter test`, `npm run e2e:web` e
 validacao visual humana de tema claro/escuro. Login e white label do mockup

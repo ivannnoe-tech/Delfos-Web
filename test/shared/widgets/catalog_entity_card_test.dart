@@ -70,6 +70,28 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('renders flat at rest (no resting elevation)', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        child: CatalogEntityCard(
+          title: 'Dataset de vendas',
+          subtitle: 'sales_orders',
+          onTap: () {},
+        ),
+      ),
+    );
+
+    final material = tester.widget<Material>(
+      find
+          .descendant(
+            of: find.byType(CatalogEntityCard),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(material.elevation, 0);
+  });
+
   testWidgets('exposes the trailing action with its tooltip when provided',
       (tester) async {
     var actions = 0;

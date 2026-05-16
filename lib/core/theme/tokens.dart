@@ -29,6 +29,19 @@ class DelfosColors {
   static const infoDark = Color(0xFF38BDF8);
   static const purple = Color(0xFF7C3AED);
   static const purpleDark = Color(0xFFA78BFA);
+
+  // Tonal surfaces for badges and tinted icon chips, from the canonical
+  // visual reference (`docs/visual-reference/`: `--*-bg`). Each tone resolves
+  // light/dark via [Brightness]. Phase C — consumed by DelfosBadge and the
+  // catalog stat card.
+  static const successSurface = Color(0xFFDCFCE7);
+  static const successSurfaceDark = Color(0xFF14532D);
+  static const warningSurface = Color(0xFFFEF3C7);
+  static const warningSurfaceDark = Color(0xFF78350F);
+  static const dangerSurface = Color(0xFFFEE2E2);
+  static const dangerSurfaceDark = Color(0xFF7F1D1D);
+  static const infoSurface = Color(0xFFE0F2FE);
+  static const infoSurfaceDark = Color(0xFF0C4A6E);
   static const purpleSurface = Color(0xFFEDE9FE);
   static const purpleSurfaceDark = Color(0xFF4C1D95);
 
@@ -62,11 +75,16 @@ class DelfosShellColors {
           ? DelfosColors.primary50Dark
           : DelfosColors.primary50;
 
-  /// Hover / focus background for navigation items (`.nav-item:hover`).
-  static Color navHoverSurface(Brightness brightness) =>
+  /// Muted surface (`--surface-muted`) — search box, tenant pill, hovered
+  /// icon buttons and the user card in the shell chrome.
+  static Color mutedSurface(Brightness brightness) =>
       brightness == Brightness.dark
           ? DelfosColors.darkSurfaceMuted
           : DelfosColors.lightSurfaceMuted;
+
+  /// Hover / focus background for navigation items (`.nav-item:hover`).
+  static Color navHoverSurface(Brightness brightness) =>
+      mutedSurface(brightness);
 }
 
 class DelfosSpacing {
