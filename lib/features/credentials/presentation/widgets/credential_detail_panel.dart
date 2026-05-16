@@ -25,6 +25,9 @@ class CredentialDetailPanel extends StatelessWidget {
     return CatalogDetailPanel(
       title: credential.name,
       subtitle: 'ID ${credential.shortId}',
+      keyMono: 'ID ${credential.shortId}',
+      leadingIcon: Icons.vpn_key_outlined,
+      leadingTone: CatalogBadgeTone.info,
       badges: [
         CatalogBadge(
           label: credential.status,

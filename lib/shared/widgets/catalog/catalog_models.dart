@@ -35,6 +35,21 @@ class CatalogMetric {
   final String value;
 }
 
+/// Single item of the inline meta-line of [CatalogEntityCard].
+///
+/// Mirrors the canonical visual reference (`docs/visual-reference/`
+/// `.entity-row .meta-line > span`): a short, low-emphasis fact with an
+/// optional leading glyph. Items render in a single dot-separated line.
+class CatalogMetaItem {
+  const CatalogMetaItem({
+    required this.label,
+    this.icon,
+  });
+
+  final String label;
+  final IconData? icon;
+}
+
 class CatalogFilterOption {
   const CatalogFilterOption({
     required this.value,

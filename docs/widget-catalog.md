@@ -79,6 +79,14 @@ Widgets não verificáveis no código atual são marcados como `Planejado` com n
 | `CatalogFilterChips` | chips de filtro de catalogo                     | Implementado |
 | `CatalogBadge`       | badge compacto com tom semantico para catalogos | Implementado |
 | `CatalogStatCard`    | contador/resumo compacto de cabecalho           | Implementado |
+| `CatalogIconWrap`    | chip de icone tonal (icon-wrap da referencia)   | Implementado |
+
+> `CatalogEntityCard` aceita, alem de `metrics`, os campos opcionais
+> `leadingIcon`/`leadingTone` (chip `CatalogIconWrap`), `keyMono` (linha de
+> chave em fonte mono, `.key-mono`) e `metaItems` (linha de metadados inline
+> separada por `·`, `.meta-line`) — densidade alinhada ao `.entity-row` da
+> referencia visual. `CatalogDetailPanel` aceita `leadingIcon`/`leadingTone` e
+> `keyMono` (pill mono no cabecalho, `.detail-panel-head .key-mono`).
 
 > Os componentes de detalhe declarativo (`CatalogDetailRow`, `CatalogDetailChips`,
 > `CatalogDetailLabel`, `CatalogDetailTable`, `CatalogMetadataBlock`) também estão

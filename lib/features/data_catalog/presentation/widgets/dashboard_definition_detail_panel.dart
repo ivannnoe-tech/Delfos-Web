@@ -27,6 +27,9 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
     return CatalogDetailPanel(
       title: definition.name,
       subtitle: definition.dashboardKey,
+      keyMono: definition.dashboardKey,
+      leadingIcon: Icons.dashboard_outlined,
+      leadingTone: typeTone(definition.visibility),
       badges: [
         CatalogBadge(
           label: definition.status,

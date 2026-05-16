@@ -151,7 +151,10 @@ class _DatasetsPageState extends ConsumerState<DatasetsPage> {
               CatalogEntityCard(
                 title: dataset.name,
                 subtitle: dataset.datasetKey,
+                keyMono: dataset.datasetKey,
                 description: dataset.description,
+                leadingIcon: Icons.storage_outlined,
+                leadingTone: typeTone(dataset.sourceType),
                 isSelected: selected?.id == dataset.id,
                 onTap: () => setState(() => _selectedId = dataset.id),
                 badges: [
@@ -168,14 +171,14 @@ class _DatasetsPageState extends ConsumerState<DatasetsPage> {
                     tone: typeTone(dataset.schemaMode),
                   ),
                 ],
-                metrics: [
-                  CatalogMetric(
-                    label: 'Campos',
-                    value: '${dataset.fieldCount}',
+                metaItems: [
+                  CatalogMetaItem(
+                    label: '${dataset.fieldCount} campos',
+                    icon: Icons.view_column_outlined,
                   ),
-                  CatalogMetric(
-                    label: 'Tempo',
-                    value: dataset.timeField ?? '-',
+                  CatalogMetaItem(
+                    label: 'Tempo ${dataset.timeField ?? '-'}',
+                    icon: Icons.schedule_outlined,
                   ),
                 ],
                 tags: safeCatalogTags(dataset.tags),

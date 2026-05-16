@@ -40,6 +40,9 @@ class ConnectionDetailPanel extends StatelessWidget {
     return CatalogDetailPanel(
       title: connection.name,
       subtitle: 'ID ${connection.shortId}',
+      keyMono: 'ID ${connection.shortId}',
+      leadingIcon: Icons.hub_outlined,
+      leadingTone: typeTone(connection.type),
       badges: [
         CatalogBadge(
           label: connection.status,

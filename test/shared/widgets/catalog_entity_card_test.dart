@@ -1,4 +1,5 @@
 import 'package:delfos_web/shared/widgets/catalog/catalog_entity_card.dart';
+import 'package:delfos_web/shared/widgets/catalog/catalog_icon_wrap.dart';
 import 'package:delfos_web/shared/widgets/catalog/catalog_models.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -122,6 +123,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(material().elevation, greaterThan(0));
+  });
+
+  testWidgets('renders the mono key line, leading icon-wrap and meta-line',
+      (tester) async {
+    await tester.pumpWidget(
+      _host(
+        child: CatalogEntityCard(
+          title: 'Dataset de vendas',
+          subtitle: 'sales_orders',
+          keyMono: 'delfos.commerce.orders',
+          leadingIcon: Icons.storage_outlined,
+          leadingTone: CatalogBadgeTone.primary,
+          onTap: () {},
+          metaItems: const [
+            CatalogMetaItem(label: '18 campos', icon: Icons.view_column),
+            CatalogMetaItem(label: 'Sync 12s', icon: Icons.schedule),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text('delfos.commerce.orders'), findsOneWidget);
+    expect(find.byType(CatalogIconWrap), findsOneWidget);
+    expect(find.text('18 campos'), findsOneWidget);
+    expect(find.text('Sync 12s'), findsOneWidget);
+  });
+
+  testWidgets('does not render a secret-looking value by default',
+      (tester) async {
+    await tester.pumpWidget(
+      _host(
+        child: CatalogEntityCard(
+          title: 'Credencial Totvs',
+          subtitle: 'ID abc123',
+          keyMono: 'ID abc123',
+          onTap: () {},
+        ),
+      ),
+    );
+
+    expect(find.textContaining('admin-key'), findsNothing);
+    expect(find.textContaining('Bearer '), findsNothing);
   });
 
   testWidgets('exposes the trailing action with its tooltip when provided',

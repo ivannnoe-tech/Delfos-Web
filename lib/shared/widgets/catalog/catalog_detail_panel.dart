@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../delfos_icon_button.dart';
+import 'catalog_icon_wrap.dart';
 import 'catalog_models.dart';
 
 class CatalogDetailPanel extends StatelessWidget {
@@ -10,6 +11,9 @@ class CatalogDetailPanel extends StatelessWidget {
     required this.subtitle,
     required this.sections,
     this.badges = const [],
+    this.keyMono,
+    this.leadingIcon,
+    this.leadingTone = CatalogBadgeTone.neutral,
     this.onClose,
     super.key,
   });
@@ -18,6 +22,15 @@ class CatalogDetailPanel extends StatelessWidget {
   final String subtitle;
   final List<Widget> badges;
   final List<CatalogDetailSection> sections;
+
+  /// Optional mono identifier shown as a pill under the title — mirrors the
+  /// reference `.detail-panel-head .key-mono`.
+  final String? keyMono;
+
+  /// Optional leading tonal icon chip (reference `.detail-panel-head`).
+  final IconData? leadingIcon;
+  final CatalogBadgeTone leadingTone;
+
   final VoidCallback? onClose;
 
   @override
@@ -46,6 +59,14 @@ class CatalogDetailPanel extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (leadingIcon != null) ...[
+                      CatalogIconWrap(
+                        icon: leadingIcon!,
+                        tone: leadingTone,
+                        size: 40,
+                      ),
+                      const SizedBox(width: DelfosSpacing.sm),
+                    ],
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,13 +83,16 @@ class CatalogDetailPanel extends StatelessWidget {
                                 ),
                           ),
                           const SizedBox(height: DelfosSpacing.xxs),
-                          SelectableText(
-                            subtitle,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(color: colors.onSurfaceVariant),
-                          ),
+                          if (keyMono != null && keyMono!.trim().isNotEmpty)
+                            _KeyMonoPill(label: keyMono!)
+                          else
+                            SelectableText(
+                              subtitle,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(color: colors.onSurfaceVariant),
+                            ),
                         ],
                       ),
                     ),
@@ -98,6 +122,36 @@ class CatalogDetailPanel extends StatelessWidget {
               Divider(height: 1, color: colors.outlineVariant),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Mono identifier pill (reference `.detail-panel-head .key-mono`).
+class _KeyMonoPill extends StatelessWidget {
+  const _KeyMonoPill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: DelfosSpacing.xs,
+        vertical: 2,
+      ),
+      decoration: BoxDecoration(
+        color: DelfosShellColors.mutedSurface(colors.brightness),
+        borderRadius: BorderRadius.circular(DelfosRadius.sm),
+      ),
+      child: SelectableText(
+        label,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: colors.onSurfaceVariant,
+              fontFamily: 'monospace',
+            ),
       ),
     );
   }

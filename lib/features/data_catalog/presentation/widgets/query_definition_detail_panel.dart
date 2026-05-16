@@ -38,6 +38,9 @@ class _QueryDefinitionDetailPanelState
     return CatalogDetailPanel(
       title: widget.definition.name,
       subtitle: widget.definition.queryKey,
+      keyMono: widget.definition.queryKey,
+      leadingIcon: Icons.terminal_outlined,
+      leadingTone: typeTone(widget.definition.type),
       badges: [
         CatalogBadge(
           label: widget.definition.status,

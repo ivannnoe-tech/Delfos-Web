@@ -172,7 +172,10 @@ class _DashboardDefinitionsPageState
               CatalogEntityCard(
                 title: definition.name,
                 subtitle: definition.dashboardKey,
+                keyMono: definition.dashboardKey,
                 description: definition.description,
+                leadingIcon: Icons.dashboard_outlined,
+                leadingTone: typeTone(definition.visibility),
                 isSelected: selected?.id == definition.id,
                 onTap: () => setState(() => _selectedId = definition.id),
                 onTrailingAction: () => _openPreview(definition.id),
@@ -187,18 +190,18 @@ class _DashboardDefinitionsPageState
                     tone: typeTone(definition.visibility),
                   ),
                 ],
-                metrics: [
-                  CatalogMetric(
-                    label: 'Seções',
-                    value: '${definition.sectionCount}',
+                metaItems: [
+                  CatalogMetaItem(
+                    label: '${definition.sectionCount} seções',
+                    icon: Icons.view_agenda_outlined,
                   ),
-                  CatalogMetric(
-                    label: 'Widgets',
-                    value: '${definition.widgetCount}',
+                  CatalogMetaItem(
+                    label: '${definition.widgetCount} widgets',
+                    icon: Icons.dashboard_customize_outlined,
                   ),
-                  CatalogMetric(
-                    label: 'Filtros',
-                    value: '${definition.filterCount}',
+                  CatalogMetaItem(
+                    label: '${definition.filterCount} filtros',
+                    icon: Icons.filter_alt_outlined,
                   ),
                 ],
                 tags: safeCatalogTags(definition.tags),

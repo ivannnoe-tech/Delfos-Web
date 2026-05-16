@@ -20,6 +20,9 @@ class CredentialCard extends StatelessWidget {
     return CatalogEntityCard(
       title: credential.name,
       subtitle: 'ID ${credential.shortId}',
+      keyMono: 'ID ${credential.shortId}',
+      leadingIcon: Icons.vpn_key_outlined,
+      leadingTone: CatalogBadgeTone.info,
       isSelected: isSelected,
       onTap: onSelected,
       onTrailingAction: onSelected,
@@ -39,13 +42,19 @@ class CredentialCard extends StatelessWidget {
           icon: Icons.key_outlined,
         ),
       ],
-      metrics: [
-        CatalogMetric(label: 'Provider', value: credential.safeProvider),
-        CatalogMetric(
-          label: 'Preview',
-          value: credential.maskedPreview ?? '-',
+      metaItems: [
+        CatalogMetaItem(
+          label: credential.safeProvider,
+          icon: Icons.dns_outlined,
         ),
-        CatalogMetric(label: 'Ref', value: credential.credentialRef),
+        CatalogMetaItem(
+          label: 'Preview ${credential.maskedPreview ?? '-'}',
+          icon: Icons.visibility_off_outlined,
+        ),
+        CatalogMetaItem(
+          label: credential.credentialRef,
+          icon: Icons.link_outlined,
+        ),
       ],
       tags: [
         if (credential.updatedAt != null) 'Atualizado ${credential.updatedAt}',

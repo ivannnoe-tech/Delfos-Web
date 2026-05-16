@@ -2,8 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
 import 'catalog_badge.dart';
+import 'catalog_icon_wrap.dart';
 import 'catalog_models.dart';
 
+/// Dense list row / card for catalog entities.
+///
+/// Composition follows the canonical visual reference
+/// (`docs/visual-reference/delfos-app.html` `.entity-row`): an optional tonal
+/// [leadingIcon] chip, a title line with badges, a mono [keyMono] code line and
+/// an inline dot-separated [metaItems] line. The legacy [metrics] strip is kept
+/// as a fallback for screens not yet migrated to [metaItems].
 class CatalogEntityCard extends StatelessWidget {
   const CatalogEntityCard({
     required this.title,
@@ -12,7 +20,11 @@ class CatalogEntityCard extends StatelessWidget {
     this.description,
     this.badges = const [],
     this.metrics = const [],
+    this.metaItems = const [],
     this.tags = const [],
+    this.keyMono,
+    this.leadingIcon,
+    this.leadingTone = CatalogBadgeTone.neutral,
     this.isSelected = false,
     this.onTrailingAction,
     this.trailingActionTooltip = 'Abrir',
@@ -24,7 +36,17 @@ class CatalogEntityCard extends StatelessWidget {
   final String? description;
   final List<Widget> badges;
   final List<CatalogMetric> metrics;
+  final List<CatalogMetaItem> metaItems;
   final List<String> tags;
+
+  /// When provided, rendered as a mono code line under the title — mirrors
+  /// the reference `.key-mono`. Use for canonical keys / identifiers.
+  final String? keyMono;
+
+  /// Optional leading tonal icon chip (reference `.icon-wrap`).
+  final IconData? leadingIcon;
+  final CatalogBadgeTone leadingTone;
+
   final bool isSelected;
   final VoidCallback onTap;
   final VoidCallback? onTrailingAction;
@@ -33,79 +55,99 @@ class CatalogEntityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Flat at rest; hover lifts the card with a primary border and a light
-    // shadow (reference `.report-card:hover`). Selection keeps the border.
+    // shadow (reference `.entity-row:hover`). Selection keeps the border.
     return _HoverableSurface(
       selected: isSelected,
       onTap: onTap,
       child: Padding(
-          padding: EdgeInsets.all(
-            MediaQuery.sizeOf(context).width < DelfosBreakpoints.mobile
-                ? DelfosSpacing.sm
-                : DelfosSpacing.md,
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final compact = constraints.maxWidth < 760;
-              final summary = _EntitySummary(
-                title: title,
-                subtitle: subtitle,
-                description: description,
-                badges: badges,
-                tags: tags,
-              );
-              final metricStrip = _MetricStrip(metrics: metrics);
-              final trailingAction = _TrailingAction(
-                tooltip: trailingActionTooltip,
-                onPressed: onTrailingAction,
-                visible: onTrailingAction != null || !compact,
-              );
+        padding: EdgeInsets.symmetric(
+          horizontal:
+              MediaQuery.sizeOf(context).width < DelfosBreakpoints.mobile
+                  ? DelfosSpacing.sm
+                  : DelfosSpacing.md,
+          vertical: DelfosSpacing.sm,
+        ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final compact = constraints.maxWidth < 760;
+            final summary = _EntitySummary(
+              title: title,
+              subtitle: subtitle,
+              keyMono: keyMono,
+              description: description,
+              badges: badges,
+              metaItems: metaItems,
+              tags: tags,
+            );
+            final metricStrip = _MetricStrip(metrics: metrics);
+            final trailingAction = _TrailingAction(
+              tooltip: trailingActionTooltip,
+              onPressed: onTrailingAction,
+              visible: onTrailingAction != null || !compact,
+            );
+            final leading = leadingIcon == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(right: DelfosSpacing.sm),
+                    child: CatalogIconWrap(
+                      icon: leadingIcon!,
+                      tone: leadingTone,
+                    ),
+                  );
 
-              if (compact) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    summary,
-                    if (metrics.isNotEmpty || onTrailingAction != null) ...[
-                      const SizedBox(height: DelfosSpacing.md),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          if (metrics.isNotEmpty)
-                            Expanded(child: metricStrip)
-                          else
-                            const Spacer(),
-                          if (onTrailingAction != null) ...[
-                            const SizedBox(width: DelfosSpacing.xs),
-                            trailingAction,
-                          ],
-                        ],
-                      ),
-                    ],
-                  ],
-                );
-              }
-
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+            if (compact) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: summary),
-                  if (metrics.isNotEmpty) ...[
-                    const SizedBox(width: DelfosSpacing.lg),
-                    SizedBox(width: 300, child: metricStrip),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (leading != null) leading,
+                      Expanded(child: summary),
+                    ],
+                  ),
+                  if (metrics.isNotEmpty || onTrailingAction != null) ...[
+                    const SizedBox(height: DelfosSpacing.md),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        if (metrics.isNotEmpty)
+                          Expanded(child: metricStrip)
+                        else
+                          const Spacer(),
+                        if (onTrailingAction != null) ...[
+                          const SizedBox(width: DelfosSpacing.xs),
+                          trailingAction,
+                        ],
+                      ],
+                    ),
                   ],
-                  const SizedBox(width: DelfosSpacing.sm),
-                  trailingAction,
                 ],
               );
-            },
-          ),
+            }
+
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                if (leading != null) leading,
+                Expanded(child: summary),
+                if (metrics.isNotEmpty) ...[
+                  const SizedBox(width: DelfosSpacing.lg),
+                  SizedBox(width: 300, child: metricStrip),
+                ],
+                const SizedBox(width: DelfosSpacing.sm),
+                trailingAction,
+              ],
+            );
+          },
         ),
+      ),
     );
   }
 }
 
 /// Bordered surface for catalog list cards. Flat at rest; on hover it lifts
-/// with a primary border and a light shadow (reference `.report-card:hover`).
+/// with a primary border and a light shadow (reference `.entity-row:hover`).
 class _HoverableSurface extends StatefulWidget {
   const _HoverableSurface({
     required this.selected,
@@ -178,8 +220,8 @@ class _TrailingAction extends StatelessWidget {
 
     if (onPressed == null) {
       return SizedBox(
-        width: 40,
-        height: 40,
+        width: 36,
+        height: 36,
         child: Icon(
           Icons.chevron_right,
           color: colors.onSurfaceVariant,
@@ -189,13 +231,14 @@ class _TrailingAction extends StatelessWidget {
     }
 
     return SizedBox(
-      width: 40,
-      height: 40,
+      width: 36,
+      height: 36,
       child: IconButton(
         tooltip: tooltip,
         onPressed: onPressed,
         icon: const Icon(Icons.chevron_right),
         color: colors.onSurfaceVariant,
+        padding: EdgeInsets.zero,
       ),
     );
   }
@@ -206,14 +249,18 @@ class _EntitySummary extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.badges,
+    required this.metaItems,
     required this.tags,
+    this.keyMono,
     this.description,
   });
 
   final String title;
   final String subtitle;
+  final String? keyMono;
   final String? description;
   final List<Widget> badges;
+  final List<CatalogMetaItem> metaItems;
   final List<String> tags;
 
   @override
@@ -224,26 +271,42 @@ class _EntitySummary extends StatelessWidget {
       builder: (context, constraints) {
         final stackBadges = constraints.maxWidth < 560;
 
+        final titleText = Text(
+          title,
+          maxLines: stackBadges ? 2 : 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: DelfosTypography.titleWeight,
+              ),
+        );
+
+        // Mono key line (reference `.key-mono`) or, when absent, the plain
+        // subtitle. Either way it is the low-emphasis identifier under title.
+        final keyLine = keyMono != null && keyMono!.trim().isNotEmpty
+            ? SelectableText(
+                keyMono!,
+                maxLines: 2,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                      fontFamily: 'monospace',
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              )
+            : SelectableText(
+                subtitle,
+                maxLines: 2,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              );
+
         final textBlock = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              maxLines: stackBadges ? 2 : 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: DelfosTypography.titleWeight,
-                  ),
-            ),
-            const SizedBox(height: DelfosSpacing.xxs),
-            SelectableText(
-              subtitle,
-              maxLines: 2,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
+            titleText,
+            const SizedBox(height: 2),
+            keyLine,
           ],
         );
 
@@ -274,19 +337,23 @@ class _EntitySummary extends StatelessWidget {
                   ],
                 ],
               ),
+            if (metaItems.isNotEmpty) ...[
+              const SizedBox(height: DelfosSpacing.xs),
+              _MetaLine(items: metaItems),
+            ],
             if (description != null && description!.trim().isNotEmpty) ...[
-              const SizedBox(height: DelfosSpacing.sm),
+              const SizedBox(height: DelfosSpacing.xs),
               Text(
                 description!,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
               ),
             ],
             if (tags.isNotEmpty) ...[
-              const SizedBox(height: DelfosSpacing.sm),
+              const SizedBox(height: DelfosSpacing.xs),
               Wrap(
                 spacing: DelfosSpacing.xs,
                 runSpacing: DelfosSpacing.xs,
@@ -309,6 +376,58 @@ class _EntitySummary extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Inline, dot-separated meta-line (reference `.entity-row .meta-line`).
+class _MetaLine extends StatelessWidget {
+  const _MetaLine({required this.items});
+
+  final List<CatalogMetaItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final style = Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: colors.onSurfaceVariant,
+        );
+
+    final children = <Widget>[];
+    for (var index = 0; index < items.length; index++) {
+      if (index > 0) {
+        children.add(
+          Text('·', style: style?.copyWith(color: colors.outline)),
+        );
+      }
+      final item = items[index];
+      children.add(
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (item.icon != null) ...[
+              Icon(item.icon, size: 13, color: colors.onSurfaceVariant),
+              const SizedBox(width: 3),
+            ],
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 240),
+              child: Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: style,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Wrap(
+      spacing: DelfosSpacing.xs,
+      runSpacing: DelfosSpacing.xxs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: children,
     );
   }
 }

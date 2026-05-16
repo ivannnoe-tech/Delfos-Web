@@ -20,7 +20,9 @@ class FieldMappingCard extends StatelessWidget {
     return CatalogEntityCard(
       title: '${mapping.safeSourcePath} -> ${mapping.safeTargetField}',
       subtitle: 'ID ${mapping.shortId}',
-      description: 'Dataset ${mapping.datasetKey}',
+      keyMono: 'dataset ${mapping.datasetKey}',
+      leadingIcon: Icons.swap_horiz_outlined,
+      leadingTone: typeTone(mapping.targetType),
       isSelected: isSelected,
       onTap: onSelected,
       onTrailingAction: onSelected,
@@ -41,10 +43,19 @@ class FieldMappingCard extends StatelessWidget {
             icon: Icons.priority_high_outlined,
           ),
       ],
-      metrics: [
-        CatalogMetric(label: 'Origem', value: mapping.safeSourcePath),
-        CatalogMetric(label: 'Destino', value: mapping.safeTargetField),
-        CatalogMetric(label: 'Transform', value: mapping.transform ?? '-'),
+      metaItems: [
+        CatalogMetaItem(
+          label: mapping.safeSourcePath,
+          icon: Icons.input_outlined,
+        ),
+        CatalogMetaItem(
+          label: mapping.safeTargetField,
+          icon: Icons.adjust_outlined,
+        ),
+        CatalogMetaItem(
+          label: mapping.transform ?? 'sem transform',
+          icon: Icons.transform_outlined,
+        ),
       ],
       tags: [
         if (mapping.connectionId != null) mapping.connectionId!,

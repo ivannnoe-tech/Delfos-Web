@@ -20,7 +20,10 @@ class ConnectionCard extends StatelessWidget {
     return CatalogEntityCard(
       title: connection.name,
       subtitle: 'ID ${connection.shortId}',
+      keyMono: 'ID ${connection.shortId}',
       description: connection.description,
+      leadingIcon: Icons.hub_outlined,
+      leadingTone: typeTone(connection.type),
       isSelected: isSelected,
       onTap: onSelected,
       onTrailingAction: onSelected,
@@ -41,10 +44,19 @@ class ConnectionCard extends StatelessWidget {
             icon: Icons.key_outlined,
           ),
       ],
-      metrics: [
-        CatalogMetric(label: 'Provider', value: connection.provider),
-        CatalogMetric(label: 'Source', value: connection.sourceType),
-        CatalogMetric(label: 'Auth', value: connection.authType),
+      metaItems: [
+        CatalogMetaItem(
+          label: connection.provider,
+          icon: Icons.dns_outlined,
+        ),
+        CatalogMetaItem(
+          label: connection.sourceType,
+          icon: Icons.cable_outlined,
+        ),
+        CatalogMetaItem(
+          label: connection.authType,
+          icon: Icons.lock_outline,
+        ),
       ],
       tags: [
         if (connection.environment != null) connection.environment!,

@@ -15,6 +15,9 @@ class DatasetDetailPanel extends StatelessWidget {
     return CatalogDetailPanel(
       title: dataset.name,
       subtitle: dataset.datasetKey,
+      keyMono: dataset.datasetKey,
+      leadingIcon: Icons.storage_outlined,
+      leadingTone: typeTone(dataset.sourceType),
       badges: [
         CatalogBadge(label: dataset.status, tone: statusTone(dataset.status)),
         CatalogBadge(

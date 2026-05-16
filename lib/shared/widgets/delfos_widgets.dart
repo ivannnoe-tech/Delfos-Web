@@ -6,6 +6,7 @@ export 'catalog/catalog_entity_list.dart';
 export 'catalog/catalog_error_view.dart';
 export 'catalog/catalog_filter_chips.dart';
 export 'catalog/catalog_formatters.dart';
+export 'catalog/catalog_icon_wrap.dart';
 export 'catalog/catalog_models.dart';
 export 'catalog/catalog_page_header.dart';
 export 'catalog/catalog_page_scaffold.dart';

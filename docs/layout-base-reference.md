@@ -260,7 +260,18 @@ Progresso de aplicacao:
   `.card`/`.drawer` (superfície base, borda hairline, head/body/foot, scroll
   seguro); os 5 estados de `delfos_states.dart` reestilizados com chip de
   ícone tonal, card com borda limpa, texto hierárquico e ação alinhada.
-- Fases D-G: pendentes.
+- **Fase D — Telas de catalogo:** aplicada (parcial). As 7 telas de catalogo
+  (Fontes, Credenciais, De-Para, Datasets, Queries, Dashboards, Relatorios)
+  alinhadas ao `.entity-row`/`.detail-panel` da Base Visual via melhoria dos
+  componentes compartilhados: `CatalogEntityCard` ganhou `leadingIcon`/
+  `leadingTone` (chip tonal `CatalogIconWrap`, `.icon-wrap`), `keyMono` (linha
+  de chave em fonte mono, `.key-mono`) e `metaItems` (linha de metadados inline
+  separada por `·`, `.meta-line`), com densidade vertical reduzida;
+  `CatalogDetailPanel` ganhou `leadingIcon`/`leadingTone` e `keyMono` (pill mono
+  no cabecalho). `Execucoes` (`features/runtime`) foi apenas analisada e
+  **diferida** para uma proxima fase (D.1) — o alinhamento exigiria refatoracao
+  maior. Sem mudanca de contrato, rota, provider ou logica.
+- Fases E-G: pendentes.
 
 Validacao por fase: `flutter analyze`, `flutter test`, `npm run e2e:web` e
 validacao visual humana de tema claro/escuro. Login e white label do mockup

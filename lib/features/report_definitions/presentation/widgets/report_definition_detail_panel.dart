@@ -35,6 +35,9 @@ class ReportDefinitionDetailPanel extends StatelessWidget {
     return CatalogDetailPanel(
       title: definition.name,
       subtitle: definition.reportKey,
+      keyMono: definition.reportKey,
+      leadingIcon: Icons.description_outlined,
+      leadingTone: typeTone(definition.visibility),
       badges: [
         CatalogBadge(
           label: definition.status,

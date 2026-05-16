@@ -174,7 +174,10 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
               CatalogEntityCard(
                 title: definition.name,
                 subtitle: definition.reportKey,
+                keyMono: definition.reportKey,
                 description: definition.description,
+                leadingIcon: Icons.description_outlined,
+                leadingTone: typeTone(definition.visibility),
                 isSelected: selected?.id == definition.id,
                 onTap: () => setState(() => _selectedId = definition.id),
                 badges: [
@@ -187,18 +190,18 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
                     tone: typeTone(definition.visibility),
                   ),
                 ],
-                metrics: [
-                  CatalogMetric(
-                    label: 'Seções',
-                    value: '${definition.sectionCount}',
+                metaItems: [
+                  CatalogMetaItem(
+                    label: '${definition.sectionCount} seções',
+                    icon: Icons.view_agenda_outlined,
                   ),
-                  CatalogMetric(
-                    label: 'Blocos',
-                    value: '${definition.blockCount}',
+                  CatalogMetaItem(
+                    label: '${definition.blockCount} blocos',
+                    icon: Icons.view_quilt_outlined,
                   ),
-                  CatalogMetric(
-                    label: 'Filtros',
-                    value: '${definition.filterCount}',
+                  CatalogMetaItem(
+                    label: '${definition.filterCount} filtros',
+                    icon: Icons.filter_alt_outlined,
                   ),
                 ],
                 tags: safeCatalogTags(definition.tags),

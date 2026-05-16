@@ -165,7 +165,10 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
               CatalogEntityCard(
                 title: definition.name,
                 subtitle: definition.queryKey,
+                keyMono: definition.queryKey,
                 description: definition.description,
+                leadingIcon: Icons.terminal_outlined,
+                leadingTone: typeTone(definition.type),
                 isSelected: selected?.id == definition.id,
                 onTap: () => setState(() => _selectedId = definition.id),
                 badges: [
@@ -178,18 +181,18 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
                     tone: typeTone(definition.type),
                   ),
                 ],
-                metrics: [
-                  CatalogMetric(
-                    label: 'Métricas',
-                    value: '${definition.metricCount}',
+                metaItems: [
+                  CatalogMetaItem(
+                    label: '${definition.metricCount} métricas',
+                    icon: Icons.functions_outlined,
                   ),
-                  CatalogMetric(
-                    label: 'Dimensões',
-                    value: '${definition.dimensionCount}',
+                  CatalogMetaItem(
+                    label: '${definition.dimensionCount} dimensões',
+                    icon: Icons.category_outlined,
                   ),
-                  CatalogMetric(
-                    label: 'Filtros',
-                    value: '${definition.filterCount}',
+                  CatalogMetaItem(
+                    label: '${definition.filterCount} filtros',
+                    icon: Icons.filter_alt_outlined,
                   ),
                 ],
                 tags: safeCatalogTags(definition.tags),

@@ -25,6 +25,9 @@ class FieldMappingDetailPanel extends StatelessWidget {
     return CatalogDetailPanel(
       title: mapping.safeTargetField,
       subtitle: 'ID ${mapping.shortId}',
+      keyMono: 'dataset ${mapping.datasetKey}',
+      leadingIcon: Icons.swap_horiz_outlined,
+      leadingTone: typeTone(mapping.targetType),
       badges: [
         CatalogBadge(
           label: mapping.status,
