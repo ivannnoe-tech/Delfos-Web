@@ -18,6 +18,10 @@ class DelfosApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
+      // The canonical visual reference (`Base Visual/delfos-app.html`) is a
+      // light/clean product. Default to light so the app does not follow a
+      // dark OS setting; the dark theme stays available for future support.
+      themeMode: ThemeMode.light,
       routerConfig: router,
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,

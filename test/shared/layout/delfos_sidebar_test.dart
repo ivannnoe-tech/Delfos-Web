@@ -95,6 +95,22 @@ void main() {
     expect(find.text('page:report-definitions'), findsOneWidget);
   });
 
+  testWidgets('expanded sidebar renders the session footer card',
+      (tester) async {
+    _useTallSurface(tester);
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: _routerWith(
+          DelfosSidebar(collapsed: false, onToggle: () {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sessão local'), findsOneWidget);
+  });
+
   testWidgets('expanded sidebar exposes the collapse toggle action',
       (tester) async {
     _useTallSurface(tester);

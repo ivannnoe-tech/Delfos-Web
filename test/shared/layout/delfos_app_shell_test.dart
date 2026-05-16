@@ -60,11 +60,18 @@ void main() {
     await tester.pumpWidget(MaterialApp.router(routerConfig: _router()));
     await tester.pumpAndSettle();
 
-    // Sidebar brand, topbar environment badge and the routed content.
+    // Sidebar brand, topbar environment pill and the routed content.
     expect(find.text('Delfos Analytics'), findsOneWidget);
     expect(find.text('Local'), findsOneWidget);
     expect(find.text('page:home'), findsOneWidget);
     expect(find.text('Relatórios'), findsOneWidget);
+
+    // Topbar reference chrome: breadcrumbs, visual search.
+    expect(find.text('Workspace'), findsOneWidget);
+    expect(find.text('Buscar na plataforma…'), findsOneWidget);
+
+    // Sidebar footer session card.
+    expect(find.text('Sessão local'), findsOneWidget);
   });
 
   testWidgets('selected sidebar item navigates within the shell',

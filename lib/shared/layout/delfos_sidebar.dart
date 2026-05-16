@@ -123,9 +123,100 @@ class DelfosSidebar extends StatelessWidget {
                 ],
               ),
             ),
+            const Divider(height: 1),
+            _SidebarFooter(collapsed: collapsed),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Sidebar footer with the session/user card (mockup `.sidebar-footer`).
+/// Foundation-safe: it shows the local session, never a secret.
+class _SidebarFooter extends StatelessWidget {
+  const _SidebarFooter({required this.collapsed});
+
+  final bool collapsed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final role = AppConfig.delfosActorRole.trim();
+
+    return Padding(
+      padding: const EdgeInsets.all(DelfosSpacing.sm),
+      child: Container(
+        padding: const EdgeInsets.all(DelfosSpacing.xs),
+        decoration: BoxDecoration(
+          color: DelfosShellColors.mutedSurface(theme.brightness),
+          borderRadius: BorderRadius.circular(DelfosRadius.sm),
+        ),
+        child: Row(
+          mainAxisAlignment: collapsed
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.start,
+          children: [
+            const _SessionAvatar(),
+            if (!collapsed) ...[
+              const SizedBox(width: DelfosSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Sessão local',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colors.onSurface,
+                      ),
+                    ),
+                    Text(
+                      role.isEmpty ? 'Ambiente local' : 'Ambiente local · $role',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.unfold_more,
+                size: 18,
+                color: colors.onSurfaceVariant,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SessionAvatar extends StatelessWidget {
+  const _SessionAvatar();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      width: 32,
+      height: 32,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [colors.primary, colors.secondary],
+        ),
+      ),
+      child: Icon(Icons.person_outline, size: 18, color: colors.onPrimary),
     );
   }
 }
