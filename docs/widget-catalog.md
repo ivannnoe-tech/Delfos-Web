@@ -1,7 +1,7 @@
 # Catálogo de Widgets — Delfos Web
 
 > Status: catálogo inicial. Deve ser atualizado quando novos componentes compartilhados forem criados.
-
+>
 > Como esses widgets compõem o layout base das telas: ver
 > `docs/layout-base-reference.md` (referência visual em consolidação).
 
