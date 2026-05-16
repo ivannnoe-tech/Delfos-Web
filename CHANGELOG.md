@@ -6,6 +6,14 @@ O formato segue a ideia do Keep a Changelog e usa versionamento semântico quand
 
 ## [Unreleased]
 
+> **Marco de estabilização da foundation (2026-05-16).** Foundation estabilizada
+> com documentação agent-ready, testes reforçados e camadas de E2E smoke.
+> Números atuais — `delfos-web`: 262 testes Flutter + 21 Playwright E2E;
+> `delfos-api`: 406 testes + 12 E2E; `delfos-connectors`: 106 testes. O E2E de
+> Web e o E2E de API permanecem em jobs **separados e opcionais**. A execução
+> real de conectores permanece **bloqueada** e ADR-0021/ADR-0022 permanecem
+> `Proposed`.
+
 ### Added
 
 - Documentação inicial de governança do repositório.
@@ -15,6 +23,11 @@ O formato segue a ideia do Keep a Changelog e usa versionamento semântico quand
   visual do produto em consolidação (não 100% concluído), com a camada de
   governança agent-ready definindo que telas novas/alteradas seguem o layout
   base e que telas freestyle exigem validação humana.
+- Camada de E2E smoke de navegador com Playwright (Chromium): 21 testes que
+  rodam contra um build estático servido localmente, cobrindo boot, navegação,
+  segurança visual, runtime foundation e estado de erro seguro. Separada de
+  `flutter test`, sem produção e sem secrets reais. Inclui workflow opcional
+  `.github/workflows/web-e2e.yml` e `docs/e2e-web-testing.md`.
 
 ### Changed
 
