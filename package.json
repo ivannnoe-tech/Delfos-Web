@@ -14,6 +14,8 @@
     "e2e:web:install-browsers": "playwright install chromium"
   },
   "devDependencies": {
+    "@commitlint/cli": "^19.0.0",
+    "@commitlint/config-conventional": "^19.0.0",
     "@playwright/test": "^1.49.0"
   }
 }
