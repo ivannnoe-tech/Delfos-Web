@@ -34,12 +34,15 @@ class DelfosButton extends StatelessWidget {
 
     final effectiveOnPressed = isLoading ? null : onPressed;
 
+    // Variants map to Material 3 base buttons that already match the canonical
+    // visual reference: filled = solid primary, outlined = surface + border,
+    // text = ghost. See docs/visual-reference/delfos-app.html `.btn-*`.
     return switch (variant) {
-      DelfosButtonVariant.primary => ElevatedButton(
+      DelfosButtonVariant.primary => FilledButton(
           onPressed: effectiveOnPressed,
           child: child,
         ),
-      DelfosButtonVariant.secondary => FilledButton.tonal(
+      DelfosButtonVariant.secondary => OutlinedButton(
           onPressed: effectiveOnPressed,
           child: child,
         ),

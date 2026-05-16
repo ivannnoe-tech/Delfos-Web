@@ -163,8 +163,8 @@ void main() {
 
     expect(
       tester
-          .widget<ElevatedButton>(
-            find.widgetWithText(ElevatedButton, 'Nova credencial'),
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Nova credencial'),
           )
           .onPressed,
       isNotNull,

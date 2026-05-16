@@ -5,6 +5,75 @@ import '../../core/config/app_config.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/tokens.dart';
 
+/// A single navigation destination in the sidebar.
+class _NavEntry {
+  const _NavEntry(this.icon, this.label, this.path);
+
+  final IconData icon;
+  final String label;
+  final String path;
+}
+
+/// A labelled group of navigation destinations (mockup `.nav-section`).
+class _NavGroup {
+  const _NavGroup(this.section, this.entries);
+
+  final String section;
+  final List<_NavEntry> entries;
+}
+
+/// Navigation grouped to match the canonical visual reference
+/// (`docs/visual-reference/delfos-app.html`). Only routes that exist today
+/// are listed — administration entries from the mockup are future scope.
+List<_NavGroup> _navGroups() => [
+      _NavGroup('Visão geral', [
+        _NavEntry(Icons.dashboard_outlined, 'Início', AppRoutes.home.path),
+        _NavEntry(
+          Icons.summarize_outlined,
+          'Relatórios',
+          AppRoutes.reportDefinitions.path,
+        ),
+        _NavEntry(
+          Icons.monitor_heart_outlined,
+          'Status da API',
+          AppRoutes.apiStatus.path,
+        ),
+      ]),
+      _NavGroup('Dados', [
+        _NavEntry(Icons.cable_outlined, 'Fontes', AppRoutes.connections.path),
+        _NavEntry(
+          Icons.key_outlined,
+          'Credenciais',
+          AppRoutes.credentials.path,
+        ),
+        _NavEntry(
+          Icons.account_tree_outlined,
+          'De-Para',
+          AppRoutes.fieldMappings.path,
+        ),
+      ]),
+      _NavGroup('Modelagem', [
+        _NavEntry(Icons.storage_outlined, 'Datasets', AppRoutes.datasets.path),
+        _NavEntry(
+          Icons.manage_search_outlined,
+          'Queries',
+          AppRoutes.queryDefinitions.path,
+        ),
+        _NavEntry(
+          Icons.dashboard_customize_outlined,
+          'Dashboards',
+          AppRoutes.dashboardDefinitions.path,
+        ),
+      ]),
+      _NavGroup('Execução', [
+        _NavEntry(
+          Icons.playlist_add_check_circle_outlined,
+          'Execuções',
+          AppRoutes.executionRequests.path,
+        ),
+      ]),
+    ];
+
 class DelfosSidebar extends StatelessWidget {
   const DelfosSidebar({
     required this.collapsed,
@@ -18,12 +87,14 @@ class DelfosSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = collapsed ? 80.0 : 256.0;
+    final colors = Theme.of(context).colorScheme;
 
     return AnimatedContainer(
       width: width,
       duration: DelfosDurations.normal,
+      curve: Curves.easeInOut,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: colors.surface,
         border: Border(
           right: BorderSide(color: Theme.of(context).dividerColor),
         ),
@@ -31,99 +102,24 @@ class DelfosSidebar extends StatelessWidget {
       child: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.all(DelfosSpacing.md),
-              child: Row(
-                children: [
-                  const _BrandMark(),
-                  if (!collapsed) ...[
-                    const SizedBox(width: DelfosSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        AppConfig.appName,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                  ],
-                  IconButton(
-                    tooltip:
-                        collapsed ? 'Expandir navegação' : 'Recolher navegação',
-                    icon: Icon(
-                      collapsed
-                          ? Icons.keyboard_double_arrow_right
-                          : Icons.keyboard_double_arrow_left,
-                    ),
-                    onPressed: onToggle,
-                  ),
-                ],
-              ),
-            ),
+            _SidebarHeader(collapsed: collapsed, onToggle: onToggle),
             const Divider(height: 1),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.all(DelfosSpacing.sm),
+                padding: const EdgeInsets.only(
+                  left: DelfosSpacing.sm,
+                  right: DelfosSpacing.sm,
+                  bottom: DelfosSpacing.md,
+                ),
                 children: [
-                  _SidebarItem(
-                    icon: Icons.dashboard_outlined,
-                    label: 'Início',
-                    path: AppRoutes.home.path,
-                    collapsed: collapsed,
-                  ),
-                  _SidebarItem(
-                    icon: Icons.monitor_heart_outlined,
-                    label: 'Status da API',
-                    path: AppRoutes.apiStatus.path,
-                    collapsed: collapsed,
-                  ),
-                  _SidebarItem(
-                    icon: Icons.cable_outlined,
-                    label: 'Fontes',
-                    path: AppRoutes.connections.path,
-                    collapsed: collapsed,
-                  ),
-                  _SidebarItem(
-                    icon: Icons.key_outlined,
-                    label: 'Credenciais',
-                    path: AppRoutes.credentials.path,
-                    collapsed: collapsed,
-                  ),
-                  _SidebarItem(
-                    icon: Icons.account_tree_outlined,
-                    label: 'De-Para',
-                    path: AppRoutes.fieldMappings.path,
-                    collapsed: collapsed,
-                  ),
-                  _SidebarItem(
-                    icon: Icons.storage_outlined,
-                    label: 'Datasets',
-                    path: AppRoutes.datasets.path,
-                    collapsed: collapsed,
-                  ),
-                  _SidebarItem(
-                    icon: Icons.manage_search_outlined,
-                    label: 'Queries',
-                    path: AppRoutes.queryDefinitions.path,
-                    collapsed: collapsed,
-                  ),
-                  _SidebarItem(
-                    icon: Icons.dashboard_customize_outlined,
-                    label: 'Dashboards',
-                    path: AppRoutes.dashboardDefinitions.path,
-                    collapsed: collapsed,
-                  ),
-                  _SidebarItem(
-                    icon: Icons.description_outlined,
-                    label: 'Relatórios',
-                    path: AppRoutes.reportDefinitions.path,
-                    collapsed: collapsed,
-                  ),
-                  _SidebarItem(
-                    icon: Icons.playlist_add_check_circle_outlined,
-                    label: 'Execuções',
-                    path: AppRoutes.executionRequests.path,
-                    collapsed: collapsed,
-                  ),
+                  for (final group in _navGroups()) ...[
+                    if (collapsed)
+                      const SizedBox(height: DelfosSpacing.md)
+                    else
+                      _NavSectionLabel(group.section),
+                    for (final entry in group.entries)
+                      _SidebarItem(entry: entry, collapsed: collapsed),
+                  ],
                 ],
               ),
             ),
@@ -134,34 +130,133 @@ class DelfosSidebar extends StatelessWidget {
   }
 }
 
-class _SidebarItem extends StatelessWidget {
-  const _SidebarItem({
-    required this.icon,
-    required this.label,
-    required this.path,
-    required this.collapsed,
-  });
+class _SidebarHeader extends StatelessWidget {
+  const _SidebarHeader({required this.collapsed, required this.onToggle});
 
-  final IconData icon;
+  final bool collapsed;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 64,
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: collapsed ? DelfosSpacing.xs : DelfosSpacing.md,
+        ),
+        child: Row(
+          children: [
+            const _BrandMark(),
+            if (!collapsed) ...[
+              const SizedBox(width: DelfosSpacing.sm),
+              Expanded(
+                child: Text(
+                  AppConfig.appName,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ],
+            IconButton(
+              tooltip: collapsed ? 'Expandir navegação' : 'Recolher navegação',
+              visualDensity: VisualDensity.compact,
+              icon: Icon(
+                collapsed
+                    ? Icons.keyboard_double_arrow_right
+                    : Icons.keyboard_double_arrow_left,
+              ),
+              onPressed: onToggle,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NavSectionLabel extends StatelessWidget {
+  const _NavSectionLabel(this.label);
+
   final String label;
-  final String path;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        DelfosSpacing.sm,
+        DelfosSpacing.md,
+        DelfosSpacing.sm,
+        DelfosSpacing.xs,
+      ),
+      child: Text(
+        label.toUpperCase(),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.8,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+class _SidebarItem extends StatelessWidget {
+  const _SidebarItem({required this.entry, required this.collapsed});
+
+  final _NavEntry entry;
   final bool collapsed;
 
   @override
   Widget build(BuildContext context) {
-    final selected = GoRouterState.of(context).uri.path == path;
+    final colors = Theme.of(context).colorScheme;
+    final selected = GoRouterState.of(context).uri.path == entry.path;
+    final foreground = selected ? colors.primary : colors.onSurfaceVariant;
+    final radius = BorderRadius.circular(DelfosRadius.sm);
 
-    return Tooltip(
-      message: collapsed ? label : '',
-      child: ListTile(
-        selected: selected,
-        leading: Icon(icon),
-        title: collapsed ? null : Text(label),
-        minLeadingWidth: 24,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DelfosRadius.sm),
+    final row = Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: collapsed ? 0 : DelfosSpacing.sm,
+        vertical: 9,
+      ),
+      child: Row(
+        mainAxisAlignment:
+            collapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
+        children: [
+          Icon(entry.icon, size: 20, color: foreground),
+          if (!collapsed) ...[
+            const SizedBox(width: DelfosSpacing.sm),
+            Expanded(
+              child: Text(
+                entry.label,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: foreground,
+                      fontWeight:
+                          selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Tooltip(
+        message: collapsed ? entry.label : '',
+        child: Material(
+          color: selected
+              ? colors.primary.withValues(alpha: DelfosOpacity.selected)
+              : Colors.transparent,
+          borderRadius: radius,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: () => context.go(entry.path),
+            child: row,
+          ),
         ),
-        onTap: () => context.go(path),
       ),
     );
   }

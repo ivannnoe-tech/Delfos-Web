@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'tokens.dart';
 
@@ -44,9 +45,20 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: colorScheme,
       visualDensity: VisualDensity.standard,
-      fontFamilyFallback: const ['Arial', 'sans-serif'],
+      fontFamily: GoogleFonts.inter().fontFamily,
+      fontFamilyFallback: const ['Inter', 'Arial', 'sans-serif'],
       focusColor: colorScheme.primary.withValues(alpha: DelfosOpacity.selected),
       textTheme: _textTheme(colorScheme),
+      appBarTheme: AppBarTheme(
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        backgroundColor: colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: colorScheme.onSurface,
+        centerTitle: false,
+        titleTextStyle: _textTheme(colorScheme).titleMedium,
+        shape: Border(bottom: BorderSide(color: colorScheme.outlineVariant)),
+      ),
       cardTheme: CardThemeData(
         elevation: 0,
         margin: EdgeInsets.zero,
@@ -96,6 +108,22 @@ class AppTheme {
             horizontal: DelfosSpacing.md,
             vertical: DelfosSpacing.sm,
           ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(DelfosRadius.sm),
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(44, 44),
+          foregroundColor: colorScheme.onSurface,
+          side: BorderSide(color: colorScheme.outlineVariant),
+          padding: const EdgeInsets.symmetric(
+            horizontal: DelfosSpacing.md,
+            vertical: DelfosSpacing.sm,
+          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(DelfosRadius.sm),
           ),
@@ -104,10 +132,12 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: const Size(44, 44),
+          foregroundColor: colorScheme.onSurfaceVariant,
           padding: const EdgeInsets.symmetric(
             horizontal: DelfosSpacing.sm,
             vertical: DelfosSpacing.xs,
           ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(DelfosRadius.sm),
           ),
@@ -133,52 +163,48 @@ class AppTheme {
         dataTextStyle: TextStyle(color: colorScheme.onSurface),
         dividerThickness: 0.6,
       ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(DelfosRadius.lg),
+          side: BorderSide(color: colorScheme.outlineVariant),
+        ),
+      ),
     );
   }
 
   static TextTheme _textTheme(ColorScheme colorScheme) {
-    return Typography.material2021()
-        .black
+    // Inter is the canonical premium typeface (docs/visual-reference/).
+    // Build on GoogleFonts.interTextTheme so every style carries Inter, then
+    // copyWith on the Inter-backed styles to keep the family on each override.
+    final base = GoogleFonts.interTextTheme(Typography.material2021().black)
         .apply(
           bodyColor: colorScheme.onSurface,
           displayColor: colorScheme.onSurface,
-        )
-        .copyWith(
-          headlineSmall: TextStyle(
-            color: colorScheme.onSurface,
-            fontWeight: DelfosTypography.titleWeight,
-            letterSpacing: DelfosTypography.bodyLetterSpacing,
-          ),
-          titleLarge: TextStyle(
-            color: colorScheme.onSurface,
-            fontWeight: DelfosTypography.titleWeight,
-            letterSpacing: DelfosTypography.bodyLetterSpacing,
-          ),
-          titleMedium: TextStyle(
-            color: colorScheme.onSurface,
-            fontWeight: DelfosTypography.labelWeight,
-            letterSpacing: DelfosTypography.bodyLetterSpacing,
-          ),
-          titleSmall: TextStyle(
-            color: colorScheme.onSurface,
-            fontWeight: DelfosTypography.labelWeight,
-            letterSpacing: DelfosTypography.bodyLetterSpacing,
-          ),
-          labelLarge: TextStyle(
-            color: colorScheme.onSurface,
-            fontWeight: DelfosTypography.labelWeight,
-            letterSpacing: DelfosTypography.bodyLetterSpacing,
-          ),
-          labelMedium: TextStyle(
-            color: colorScheme.onSurfaceVariant,
-            fontWeight: DelfosTypography.labelWeight,
-            letterSpacing: DelfosTypography.bodyLetterSpacing,
-          ),
-          labelSmall: TextStyle(
-            color: colorScheme.onSurfaceVariant,
-            fontWeight: DelfosTypography.labelWeight,
-            letterSpacing: DelfosTypography.bodyLetterSpacing,
-          ),
         );
+
+    TextStyle? title(TextStyle? style) => style?.copyWith(
+          color: colorScheme.onSurface,
+          fontWeight: DelfosTypography.titleWeight,
+          letterSpacing: DelfosTypography.bodyLetterSpacing,
+        );
+
+    TextStyle? label(TextStyle? style, {Color? color}) => style?.copyWith(
+          color: color ?? colorScheme.onSurface,
+          fontWeight: DelfosTypography.labelWeight,
+          letterSpacing: DelfosTypography.bodyLetterSpacing,
+        );
+
+    return base.copyWith(
+      headlineSmall: title(base.headlineSmall),
+      titleLarge: title(base.titleLarge),
+      titleMedium: label(base.titleMedium),
+      titleSmall: label(base.titleSmall),
+      labelLarge: label(base.labelLarge),
+      labelMedium: label(base.labelMedium, color: colorScheme.onSurfaceVariant),
+      labelSmall: label(base.labelSmall, color: colorScheme.onSurfaceVariant),
+    );
   }
 }
