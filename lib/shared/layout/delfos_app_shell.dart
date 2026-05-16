@@ -4,6 +4,13 @@ import '../../core/theme/tokens.dart';
 import 'delfos_sidebar.dart';
 import 'delfos_topbar.dart';
 
+/// Application shell.
+///
+/// Matches the canonical visual reference shell grid
+/// (`docs/visual-reference/delfos-app.html`): the sidebar runs full height on
+/// the left and the top bar sits over the content area only. The content area
+/// is an inner [Scaffold] so the top bar is a real, scoped app bar. On compact
+/// layouts the sidebar collapses into a drawer.
 class DelfosAppShell extends StatefulWidget {
   const DelfosAppShell({
     required this.child,
@@ -26,36 +33,39 @@ class _DelfosAppShellState extends State<DelfosAppShell> {
       builder: (context, constraints) {
         final isCompact = constraints.maxWidth < DelfosBreakpoints.tablet;
 
+        // Content area: the top bar is scoped here as the inner Scaffold's
+        // app bar, so the sidebar can run full height beside it.
+        final contentArea = Scaffold(
+          appBar: DelfosTopbar(
+            showMenuButton: isCompact,
+            onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
+          ),
+          body: widget.child,
+        );
+
         if (isCompact) {
           return Scaffold(
             key: _scaffoldKey,
-            appBar: DelfosTopbar(
-              showMenuButton: true,
-              onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
-            ),
             drawer: Drawer(
               child: DelfosSidebar(
                 collapsed: false,
                 onToggle: () => Navigator.of(context).pop(),
               ),
             ),
-            body: widget.child,
+            body: contentArea,
           );
         }
 
         return Scaffold(
-          appBar: DelfosTopbar(onMenuPressed: () {}),
           body: Row(
             children: [
               DelfosSidebar(
                 collapsed: _sidebarCollapsed,
-                onToggle: () {
-                  setState(() {
-                    _sidebarCollapsed = !_sidebarCollapsed;
-                  });
-                },
+                onToggle: () => setState(
+                  () => _sidebarCollapsed = !_sidebarCollapsed,
+                ),
               ),
-              Expanded(child: widget.child),
+              Expanded(child: contentArea),
             ],
           ),
         );

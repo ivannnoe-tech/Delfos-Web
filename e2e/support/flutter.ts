@@ -55,10 +55,12 @@ export async function enableSemantics(page: Page): Promise<void> {
     });
   }
 
-  // The semantics tree populates over the next post-enable frames.
+  // The semantics tree populates over the next post-enable frames. The shell
+  // top bar exposes a stable, route-agnostic anchor ("Ambiente local"); the
+  // sidebar is painted on canvas but not mirrored into the semantics tree.
   await expect
     .poll(() => accessibleText(page), { timeout: 20_000 })
-    .toContain('Delfos Analytics');
+    .toContain('Ambiente local');
 }
 
 /** Collects all text exposed through the Flutter accessibility tree. */

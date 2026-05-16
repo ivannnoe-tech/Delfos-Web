@@ -209,10 +209,12 @@ class _SidebarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final selected = GoRouterState.of(context).uri.path == entry.path;
     final foreground = selected ? colors.primary : colors.onSurfaceVariant;
     final radius = BorderRadius.circular(DelfosRadius.sm);
+    final hoverSurface = DelfosShellColors.navHoverSurface(theme.brightness);
 
     final row = Padding(
       padding: EdgeInsets.symmetric(
@@ -248,11 +250,13 @@ class _SidebarItem extends StatelessWidget {
         message: collapsed ? entry.label : '',
         child: Material(
           color: selected
-              ? colors.primary.withValues(alpha: DelfosOpacity.selected)
+              ? DelfosShellColors.navSelectedSurface(theme.brightness)
               : Colors.transparent,
           borderRadius: radius,
           child: InkWell(
             borderRadius: radius,
+            hoverColor: hoverSurface,
+            focusColor: hoverSurface,
             onTap: () => context.go(entry.path),
             child: row,
           ),

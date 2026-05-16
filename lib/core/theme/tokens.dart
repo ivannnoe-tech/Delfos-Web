@@ -47,6 +47,28 @@ class DelfosColors {
   static const darkMutedText = Color(0xFFCBD5E1);
 }
 
+/// Theme-aware semantic surfaces for shell components (sidebar / topbar).
+///
+/// These tints come straight from the canonical visual reference
+/// (`docs/visual-reference/delfos-app.html`: `--primary-50`, `--surface-muted`)
+/// and are resolved per [Brightness] because they are not part of
+/// [ColorScheme]. Phase B — consumed by `DelfosSidebar`.
+class DelfosShellColors {
+  const DelfosShellColors._();
+
+  /// Background of the active navigation item (`.nav-item.active`).
+  static Color navSelectedSurface(Brightness brightness) =>
+      brightness == Brightness.dark
+          ? DelfosColors.primary50Dark
+          : DelfosColors.primary50;
+
+  /// Hover / focus background for navigation items (`.nav-item:hover`).
+  static Color navHoverSurface(Brightness brightness) =>
+      brightness == Brightness.dark
+          ? DelfosColors.darkSurfaceMuted
+          : DelfosColors.lightSurfaceMuted;
+}
+
 class DelfosSpacing {
   const DelfosSpacing._();
 

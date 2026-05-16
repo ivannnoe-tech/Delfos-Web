@@ -17,9 +17,10 @@ test.describe('App boot', () => {
       .poll(() => accessibleText(page), { timeout: 20_000 })
       .toContain('Base técnica');
 
-    // The app shell brand (topbar/sidebar) is present.
+    // The app shell top bar is present (its environment badge is the stable
+    // semantics anchor; the sidebar is canvas-painted, not in the a11y tree).
     const text = await accessibleText(page);
-    expect(text, 'shell brand should be rendered').toContain('Delfos Analytics');
+    expect(text, 'shell top bar should be rendered').toContain('Ambiente local');
 
     expect(crashes, 'no uncaught JS errors at boot').toEqual([]);
   });

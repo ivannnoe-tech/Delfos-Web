@@ -229,6 +229,16 @@ padrao visual e stop condition (`delfos-api/docs/agent-stop-conditions.md`).
 | F — Estados e feedback | `DelfosToast`, estado de sucesso dedicado | `lib/shared/widgets/delfos_states*` | Medio |
 | G — Testes visuais/E2E | revalidar smoke + tema claro/escuro | `e2e/`, `test/` | Baixo |
 
+Progresso de aplicacao:
+
+- **Fase A — Tokens e tema:** iniciada (tokens derivados da Base Visual).
+- **Fase B — Shell:** aplicada. Shell reestruturado para a grade da Base
+  Visual (sidebar full-height a esquerda, topbar sobre o conteudo); estados
+  `selected`/`hover`/`focus` da sidebar alinhados ao mockup (`--primary-50`,
+  `--surface-muted`) via token semantico `DelfosShellColors`. A reestruturacao
+  do shell foi autorizada por validacao humana explicita (stop-condition §12).
+- Fases C-G: pendentes.
+
 Validacao por fase: `flutter analyze`, `flutter test`, `npm run e2e:web` e
 validacao visual humana de tema claro/escuro. Login e white label do mockup
 sao referencia futura — login depende de auth real (Fase 2, bloqueada).
