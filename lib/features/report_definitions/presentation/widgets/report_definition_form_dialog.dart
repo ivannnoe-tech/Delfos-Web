@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -154,26 +152,34 @@ class _ReportDefinitionFormDialogState
 
   @override
   Widget build(BuildContext context) {
-    final dialogWidth = math.min(
-      860.0,
-      math.max(280.0, MediaQuery.sizeOf(context).width - 48),
-    );
     final selectedQuery = _selectedQuery();
     final selectedDashboard = _selectedDashboard();
 
-    return AlertDialog(
-      title: Text(widget.title),
-      content: SizedBox(
-        width: dialogWidth,
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const ReportDefinitionScopeNotice(),
-                const SizedBox(height: DelfosSpacing.md),
+    return DelfosModal(
+      title: widget.title,
+      subtitle: 'Definicao declarativa de relatorio — sem geracao real.',
+      maxWidth: 860,
+      onClose: () => Navigator.of(context).pop(),
+      actions: [
+        DelfosButton(
+          label: 'Cancelar',
+          onPressed: () => Navigator.of(context).pop(),
+          variant: DelfosButtonVariant.ghost,
+        ),
+        DelfosButton(
+          label: widget.submitLabel,
+          icon: Icons.check,
+          onPressed: _submit,
+        ),
+      ],
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const ReportDefinitionScopeNotice(),
+            const SizedBox(height: DelfosSpacing.md),
                 _FormBlock(
                   title: 'Identidade',
                   description:
@@ -386,23 +392,9 @@ class _ReportDefinitionFormDialogState
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
+          ],
         ),
       ),
-      actions: [
-        DelfosButton(
-          label: 'Cancelar',
-          onPressed: () => Navigator.of(context).pop(),
-          variant: DelfosButtonVariant.ghost,
-        ),
-        DelfosButton(
-          label: widget.submitLabel,
-          icon: Icons.check,
-          onPressed: _submit,
-        ),
-      ],
     );
   }
 

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -136,24 +134,31 @@ class _DashboardDefinitionFormDialogState
 
   @override
   Widget build(BuildContext context) {
-    final dialogWidth = math.min(
-      840.0,
-      math.max(280.0, MediaQuery.sizeOf(context).width - 48),
-    );
-
-    return AlertDialog(
-      title: Text(widget.title),
-      content: SizedBox(
-        width: dialogWidth,
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const DashboardDefinitionScopeNotice(),
-                const SizedBox(height: DelfosSpacing.md),
+    return DelfosModal(
+      title: widget.title,
+      subtitle: 'Definicao declarativa de dashboard — preview demonstrativo.',
+      maxWidth: 840,
+      onClose: () => Navigator.of(context).pop(),
+      actions: [
+        DelfosButton(
+          label: 'Cancelar',
+          onPressed: () => Navigator.of(context).pop(),
+          variant: DelfosButtonVariant.ghost,
+        ),
+        DelfosButton(
+          label: widget.submitLabel,
+          icon: Icons.check,
+          onPressed: _submit,
+        ),
+      ],
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const DashboardDefinitionScopeNotice(),
+            const SizedBox(height: DelfosSpacing.md),
                 _IdentityFields(
                   dashboardKeyController: _dashboardKeyController,
                   nameController: _nameController,
@@ -191,21 +196,24 @@ class _DashboardDefinitionFormDialogState
                   onChanged: () => setState(() {}),
                 ),
                 const SizedBox(height: DelfosSpacing.md),
-                TextFormField(
-                  controller: _tagsController,
-                  decoration: const InputDecoration(
-                    labelText: 'Tags',
-                    helperText:
-                        'Chaves estaveis separadas por virgula; tags sensiveis sao omitidas.',
-                  ),
-                  validator: validDashboardDefinitionTags,
-                ),
-                const SizedBox(height: DelfosSpacing.sm),
                 DashboardDefinitionFormBlock(
-                  title: 'JSON seguro',
+                  title: 'Tags e JSON seguro',
                   description:
-                      'Filtros, metadata e settings sao declarativos e sanitizados antes de persistir.',
+                      'Tags, filtros, metadata e settings sao declarativos e sanitizados antes de persistir.',
                   children: [
+                    Padding(
+                      padding:
+                          const EdgeInsets.only(bottom: DelfosSpacing.sm),
+                      child: TextFormField(
+                        controller: _tagsController,
+                        decoration: const InputDecoration(
+                          labelText: 'Tags',
+                          helperText:
+                              'Chaves estaveis separadas por virgula; tags sensiveis sao omitidas.',
+                        ),
+                        validator: validDashboardDefinitionTags,
+                      ),
+                    ),
                     DashboardDefinitionJsonField(
                       controller: _filtersController,
                       label: 'Filtros globais JSON',
@@ -227,23 +235,9 @@ class _DashboardDefinitionFormDialogState
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
+          ],
         ),
       ),
-      actions: [
-        DelfosButton(
-          label: 'Cancelar',
-          onPressed: () => Navigator.of(context).pop(),
-          variant: DelfosButtonVariant.ghost,
-        ),
-        DelfosButton(
-          label: widget.submitLabel,
-          icon: Icons.check,
-          onPressed: _submit,
-        ),
-      ],
     );
   }
 

@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/tokens.dart';
 
+/// Builder section surface aligned with the canonical reference `.card`
+/// (`docs/visual-reference/delfos-app.html`: `.card`, `.card-head`,
+/// `.card-actions`, `.card-body`): a hairline-bordered surface, a divided
+/// header carrying the section title, an optional sub line and a trailing
+/// action, and a padded body.
 class DashboardDefinitionFormBlock extends StatelessWidget {
   const DashboardDefinitionFormBlock({
     required this.title,
@@ -18,38 +23,84 @@ class DashboardDefinitionFormBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: DelfosTypography.titleWeight,
-                    ),
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(DelfosRadius.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(
+              DelfosSpacing.md,
+              DelfosSpacing.sm,
+              DelfosSpacing.sm,
+              DelfosSpacing.sm,
+            ),
+            decoration: BoxDecoration(
+              color: DelfosShellColors.mutedSurface(theme.brightness),
+              border: Border(
+                bottom: BorderSide(color: colors.outlineVariant),
+              ),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(DelfosRadius.md),
               ),
             ),
-            if (trailing != null) trailing!,
-          ],
-        ),
-        if (description != null) ...[
-          const SizedBox(height: DelfosSpacing.xs),
-          Text(
-            description!,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: DelfosTypography.titleWeight,
+                        ),
+                      ),
+                      if (description != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          description!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
+                if (trailing != null) ...[
+                  const SizedBox(width: DelfosSpacing.sm),
+                  trailing!,
+                ],
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(DelfosSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: children,
+            ),
           ),
         ],
-        const SizedBox(height: DelfosSpacing.sm),
-        ...children,
-      ],
+      ),
     );
   }
 }
 
+/// Repeatable editor item (section/widget) of a builder list. Mirrors the
+/// canonical reference `.builder-slot.has-items` (`docs/visual-reference/
+/// delfos-app.html`): a solid hairline-bordered surface with a compact
+/// header carrying the item label and a distinct destructive remove action.
 class DashboardDefinitionEditorCard extends StatelessWidget {
   const DashboardDefinitionEditorCard({
     required this.title,
@@ -64,11 +115,11 @@ class DashboardDefinitionEditorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: DelfosSpacing.sm),
-      padding: const EdgeInsets.all(DelfosSpacing.sm),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
         border: Border.all(color: colors.outlineVariant),
@@ -77,25 +128,40 @@ class DashboardDefinitionEditorCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.labelLarge,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              DelfosSpacing.sm,
+              DelfosSpacing.xxs,
+              DelfosSpacing.xxs,
+              DelfosSpacing.xxs,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title.toUpperCase(),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                      fontWeight: DelfosTypography.labelWeight,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Remover',
-                onPressed: onRemove,
-                icon: Icon(
-                  Icons.delete_outline,
-                  color: colors.error,
+                IconButton(
+                  tooltip: 'Remover',
+                  onPressed: onRemove,
+                  iconSize: 18,
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(Icons.delete_outline, color: colors.error),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          child,
+          Divider(height: 1, color: colors.outlineVariant),
+          Padding(
+            padding: const EdgeInsets.all(DelfosSpacing.sm),
+            child: child,
+          ),
         ],
       ),
     );

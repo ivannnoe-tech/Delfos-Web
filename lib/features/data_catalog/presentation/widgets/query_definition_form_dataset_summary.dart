@@ -145,6 +145,10 @@ class QueryDefinitionScopeNotice extends StatelessWidget {
   }
 }
 
+/// Inline notice/summary box aligned with the canonical reference
+/// `.demo-notice` (`docs/visual-reference/delfos-app.html`): a tonal-tinted
+/// surface with a hairline border and a thicker left accent stripe carrying
+/// the tone, plus a leading tonal icon.
 class QueryDefinitionSummaryBox extends StatelessWidget {
   const QueryDefinitionSummaryBox({
     required this.icon,
@@ -163,29 +167,41 @@ class QueryDefinitionSummaryBox extends StatelessWidget {
     final effectiveTone = tone ?? colors.onSurfaceVariant;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(DelfosSpacing.sm),
       decoration: BoxDecoration(
-        color: effectiveTone.withValues(alpha: 0.08),
-        border: Border.all(color: effectiveTone.withValues(alpha: 0.28)),
+        color: effectiveTone.withValues(alpha: DelfosOpacity.hover),
+        border: Border.all(color: effectiveTone.withValues(alpha: 0.24)),
         borderRadius: BorderRadius.circular(DelfosRadius.sm),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: effectiveTone, size: 20),
-          const SizedBox(width: DelfosSpacing.sm),
-          Expanded(
-            child: DefaultTextStyle.merge(
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurface,
-                  ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: children,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(width: 3, color: effectiveTone),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(DelfosSpacing.sm),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(icon, color: effectiveTone, size: 18),
+                    const SizedBox(width: DelfosSpacing.sm),
+                    Expanded(
+                      child: DefaultTextStyle.merge(
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: colors.onSurface,
+                            ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: children,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

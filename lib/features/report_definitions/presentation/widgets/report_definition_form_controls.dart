@@ -1,34 +1,60 @@
 part of 'report_definition_form_dialog.dart';
 
+/// Scope/foundation notice aligned with the canonical reference
+/// `.demo-notice` (`docs/visual-reference/delfos-app.html`): a tonal-tinted
+/// surface with a hairline border and a thicker left accent stripe, plus a
+/// leading tonal icon.
 class ReportDefinitionScopeNotice extends StatelessWidget {
   const ReportDefinitionScopeNotice({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return DecoratedBox(
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final tone = colors.primary;
+    return Container(
+      width: double.infinity,
       decoration: BoxDecoration(
-        color: colors.primaryContainer.withValues(alpha: 0.32),
+        color: tone.withValues(alpha: DelfosOpacity.hover),
+        border: Border.all(color: tone.withValues(alpha: 0.24)),
         borderRadius: BorderRadius.circular(DelfosRadius.sm),
-        border: Border.all(color: colors.outlineVariant),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(DelfosSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Relatório declarativo',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: DelfosTypography.titleWeight,
-                  ),
-            ),
-            const SizedBox(height: DelfosSpacing.xs),
-            Text(
-              'Exportação real será fase futura. PDF/Excel/CSV ainda não são gerados. Query real/runtime real serão fases futuras.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+            Container(width: 3, color: tone),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(DelfosSpacing.sm),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.description_outlined, color: tone, size: 18),
+                    const SizedBox(width: DelfosSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Relatório declarativo',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: DelfosTypography.titleWeight,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Exportação real será fase futura. PDF/Excel/CSV ainda não são gerados. Query real/runtime real serão fases futuras.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurface,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
@@ -64,6 +90,10 @@ class _DeclarativeSourceSummary extends StatelessWidget {
   }
 }
 
+/// Builder section surface aligned with the canonical reference `.card`
+/// (`docs/visual-reference/delfos-app.html`: `.card`, `.card-head`,
+/// `.card-body`): a hairline-bordered surface, a divided header carrying the
+/// section title plus a muted sub line, and a padded body.
 class _FormBlock extends StatelessWidget {
   const _FormBlock({
     required this.title,
@@ -77,26 +107,61 @@ class _FormBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: DelfosTypography.titleWeight,
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(DelfosRadius.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              horizontal: DelfosSpacing.md,
+              vertical: DelfosSpacing.sm,
+            ),
+            decoration: BoxDecoration(
+              color: DelfosShellColors.mutedSurface(theme.brightness),
+              border: Border(
+                bottom: BorderSide(color: colors.outlineVariant),
               ),
-        ),
-        const SizedBox(height: DelfosSpacing.xs),
-        Text(
-          description,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(DelfosRadius.md),
               ),
-        ),
-        const SizedBox(height: DelfosSpacing.sm),
-        ...children,
-      ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: DelfosTypography.titleWeight,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  description,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(DelfosSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: children,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

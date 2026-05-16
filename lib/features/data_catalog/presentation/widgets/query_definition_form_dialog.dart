@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -128,24 +126,32 @@ class _QueryDefinitionFormDialogState
   @override
   Widget build(BuildContext context) {
     final selectedDataset = _selectedDataset();
-    final dialogWidth = math.min(
-      720.0,
-      math.max(280.0, MediaQuery.sizeOf(context).width - 48),
-    );
 
-    return AlertDialog(
-      title: Text(widget.title),
-      content: SizedBox(
-        width: dialogWidth,
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const QueryDefinitionScopeNotice(),
-                const SizedBox(height: DelfosSpacing.md),
+    return DelfosModal(
+      title: widget.title,
+      subtitle: 'Definicao declarativa de query — sem execucao real.',
+      maxWidth: 720,
+      onClose: () => Navigator.of(context).pop(),
+      actions: [
+        DelfosButton(
+          label: 'Cancelar',
+          onPressed: () => Navigator.of(context).pop(),
+          variant: DelfosButtonVariant.ghost,
+        ),
+        DelfosButton(
+          label: widget.submitLabel,
+          icon: Icons.check,
+          onPressed: _submit,
+        ),
+      ],
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const QueryDefinitionScopeNotice(),
+            const SizedBox(height: DelfosSpacing.md),
                 QueryDefinitionDatasetSelector(
                   datasets: widget.datasets,
                   selectedDatasetId: _selectedDatasetId,
@@ -335,23 +341,9 @@ class _QueryDefinitionFormDialogState
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
+          ],
         ),
       ),
-      actions: [
-        DelfosButton(
-          label: 'Cancelar',
-          onPressed: () => Navigator.of(context).pop(),
-          variant: DelfosButtonVariant.ghost,
-        ),
-        DelfosButton(
-          label: widget.submitLabel,
-          icon: Icons.check,
-          onPressed: _submit,
-        ),
-      ],
     );
   }
 
@@ -405,6 +397,10 @@ class _QueryDefinitionFormDialogState
   }
 }
 
+/// Builder section surface aligned with the canonical reference `.card`
+/// (`docs/visual-reference/delfos-app.html`: `.card`, `.card-head`,
+/// `.card-body`): hairline-bordered surface, a divided header carrying the
+/// section title plus a muted sub line, and a padded body.
 class _QueryDefinitionFormBlock extends StatelessWidget {
   const _QueryDefinitionFormBlock({
     required this.title,
@@ -418,26 +414,61 @@ class _QueryDefinitionFormBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: DelfosTypography.titleWeight,
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(DelfosRadius.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              horizontal: DelfosSpacing.md,
+              vertical: DelfosSpacing.sm,
+            ),
+            decoration: BoxDecoration(
+              color: DelfosShellColors.mutedSurface(theme.brightness),
+              border: Border(
+                bottom: BorderSide(color: colors.outlineVariant),
               ),
-        ),
-        const SizedBox(height: DelfosSpacing.xs),
-        Text(
-          description,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(DelfosRadius.md),
               ),
-        ),
-        const SizedBox(height: DelfosSpacing.sm),
-        ...children,
-      ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: DelfosTypography.titleWeight,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  description,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(DelfosSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: children,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

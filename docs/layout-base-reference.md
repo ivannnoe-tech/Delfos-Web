@@ -286,7 +286,28 @@ Progresso de aplicacao:
   blocos duplicados. Filtro de event type migrado para `DelfosSelect`. Dados
   sensiveis continuam sanitizados — nenhum segredo, token, admin key ou
   connection string e renderizado.
-- Fases E-G: pendentes.
+- **Fase E — Builders:** aplicada (total). Os quatro builders (Query
+  Definition, Dashboard Definition, Widget e Report Definition) foram
+  alinhados a Base Visual sem mudanca de comportamento, contrato, validacao,
+  payload, rota, provider, repository ou logica. O shell de cada formulario
+  migrou de `AlertDialog` para `DelfosModal` (cabecalho `head` com titulo +
+  subtitulo + acao de fechar, corpo `body` com scroll seguro, rodape `foot`
+  com acoes alinhadas a direita sobre superficie `--surface-muted`). Os blocos
+  de secao (`_QueryDefinitionFormBlock`, `DashboardDefinitionFormBlock`,
+  `_FormBlock`) passaram a usar a estrutura `.card`/`.card-head`/`.card-body`
+  da referencia: superficie com borda hairline, cabecalho dividido com titulo
+  e sub linha. Os avisos/resumos inline (`QueryDefinitionSummaryBox`,
+  `DashboardDefinitionSummaryBox`, `ReportDefinitionScopeNotice`) adotaram o
+  padrao `.demo-notice` (fundo tonal, borda hairline, faixa de acento a
+  esquerda e icone tonal). Os cards de item repetivel de secao/widget
+  (`DashboardDefinitionEditorCard`) adotaram o padrao `.builder-slot.has-items`
+  (cabecalho compacto com rotulo uppercase e acao destrutiva distinta). O
+  preview do Widget Builder (`DashboardDefinitionWidgetPreview`) foi
+  reinterpretado para o padrao `.preview-stage`: estagio em superficie muted
+  com label-row `PREVIEW` e o preview visual numa superficie interna. Dados
+  sensiveis permanecem sanitizados — nenhum segredo, token, admin key ou
+  connection string e renderizado.
+- Fases F-G: pendentes.
 
 Validacao por fase: `flutter analyze`, `flutter test`, `npm run e2e:web` e
 validacao visual humana de tema claro/escuro. Login e white label do mockup

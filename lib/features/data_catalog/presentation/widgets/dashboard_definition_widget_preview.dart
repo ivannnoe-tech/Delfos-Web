@@ -16,34 +16,36 @@ class DashboardDefinitionWidgetPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final title = sanitizeDeclarativeText(state.titleController.text);
     final presetLabel = dashboardDefinitionWidgetPresetLabel(state.preset);
 
+    // Preview stage aligned with the canonical reference `.preview-stage`
+    // (`docs/visual-reference/delfos-app.html`): a muted-surface stage with
+    // an uppercase label row and the visual preview on an inner surface.
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(DelfosSpacing.sm),
       decoration: BoxDecoration(
-        color: colors.surface,
+        color: DelfosShellColors.mutedSurface(theme.brightness),
         border: Border.all(color: colors.outlineVariant),
-        borderRadius: BorderRadius.circular(DelfosRadius.sm),
+        borderRadius: BorderRadius.circular(DelfosRadius.md),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: DelfosSpacing.xs,
-            runSpacing: DelfosSpacing.xs,
+          Row(
             children: [
-              const CatalogBadge(
-                label: 'Widget declarativo',
-                tone: CatalogBadgeTone.info,
-                compact: true,
-              ),
-              const CatalogBadge(
-                label: 'Preview visual',
-                tone: CatalogBadgeTone.warning,
-                compact: true,
+              Expanded(
+                child: Text(
+                  'PREVIEW',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: DelfosTypography.labelWeight,
+                    letterSpacing: 0.6,
+                  ),
+                ),
               ),
               CatalogBadge(
                 label: presetLabel,
@@ -52,23 +54,54 @@ class DashboardDefinitionWidgetPreview extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: DelfosSpacing.sm),
-          Text(
-            title == '-' ? 'Widget sem titulo' : title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: DelfosTypography.labelWeight,
+          const SizedBox(height: DelfosSpacing.xs),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(DelfosSpacing.sm),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              border: Border.all(color: colors.outlineVariant),
+              borderRadius: BorderRadius.circular(DelfosRadius.sm),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: DelfosSpacing.xs,
+                  runSpacing: DelfosSpacing.xs,
+                  children: const [
+                    CatalogBadge(
+                      label: 'Widget declarativo',
+                      tone: CatalogBadgeTone.info,
+                      compact: true,
+                    ),
+                    CatalogBadge(
+                      label: 'Preview visual',
+                      tone: CatalogBadgeTone.warning,
+                      compact: true,
+                    ),
+                  ],
                 ),
+                const SizedBox(height: DelfosSpacing.sm),
+                Text(
+                  title == '-' ? 'Widget sem titulo' : title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: DelfosTypography.labelWeight,
+                  ),
+                ),
+                const SizedBox(height: DelfosSpacing.sm),
+                _PreviewBody(state: state),
+              ],
+            ),
           ),
-          const SizedBox(height: DelfosSpacing.sm),
-          _PreviewBody(state: state),
-          const SizedBox(height: DelfosSpacing.sm),
+          const SizedBox(height: DelfosSpacing.xs),
           Text(
             'Preview visual nao representa dado real. Nao executa query real. Runtime sera fase futura.',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
           ),
         ],
       ),
