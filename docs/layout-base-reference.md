@@ -249,8 +249,17 @@ Progresso de aplicacao:
   Continuação: `CatalogBadge` com fundo tonal sólido (pill), `CatalogFilterChips`
   com estado ativo `--primary-50`/borda primary, `CatalogEntityCard` com hover
   (borda primary + sombra leve), `CatalogDetailPanel` plano, `DelfosIconButton`
-  criado (`.icon-btn`). Prioridade 2 (inputs/select/modal/drawer/estados) fica
-  para a próxima fase.
+  criado (`.icon-btn`).
+- **Fase C-P2 — Componentes (Prioridade 2):** aplicada. Componentes de
+  formulário e estados alinhados à Base Visual: `DelfosInput` e `DelfosSelect`
+  criados (label em negrito, fill `--surface-muted`, borda hairline, foco
+  primary, helper/error abaixo); `CatalogSearchField` reestilizado para o
+  padrão `.search` (pill 36px em `--surface-muted`, borda transparente que
+  fica primary no foco, ícone de busca e ação de limpar); `DelfosModal` e
+  `DelfosDrawer` criados reutilizando o tratamento de superfície de
+  `.card`/`.drawer` (superfície base, borda hairline, head/body/foot, scroll
+  seguro); os 5 estados de `delfos_states.dart` reestilizados com chip de
+  ícone tonal, card com borda limpa, texto hierárquico e ação alinhada.
 - Fases D-G: pendentes.
 
 Validacao por fase: `flutter analyze`, `flutter test`, `npm run e2e:web` e

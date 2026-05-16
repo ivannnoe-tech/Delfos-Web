@@ -50,8 +50,8 @@ Widgets não verificáveis no código atual são marcados como `Planejado` com n
 
 | Widget                  | Uso                     | Status       |
 | ----------------------- | ----------------------- | ------------ |
-| `DelfosInput`           | texto                   | Planejado    |
-| `DelfosSelect`          | seleção                 | Planejado    |
+| `DelfosInput`           | texto                   | Implementado |
+| `DelfosSelect`          | seleção                 | Implementado |
 | `DelfosMultiSelect`     | seleção múltipla        | Não iniciado |
 | `DelfosCheckbox`        | booleano                | Não iniciado |
 | `DelfosSwitch`          | liga/desliga            | Não iniciado |
@@ -108,8 +108,8 @@ Widgets não verificáveis no código atual são marcados como `Planejado` com n
 
 | Widget          | Uso                       | Status       |
 | --------------- | ------------------------- | ------------ |
-| `DelfosModal`   | decisão focada            | Planejado    |
-| `DelfosDrawer`  | edição lateral/contextual | Planejado    |
+| `DelfosModal`   | decisão focada            | Implementado |
+| `DelfosDrawer`  | edição lateral/contextual | Implementado |
 | `DelfosPopover` | opções curtas             | Não iniciado |
 | `DelfosTooltip` | ajuda contextual          | Não iniciado |
 

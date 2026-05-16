@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 import '../../core/theme/tokens.dart';
 import 'delfos_button.dart';
 
+/// Semantic tone of a state's icon chip, driving the chip background and the
+/// icon foreground. Mirrors the tonal surfaces of the canonical visual
+/// reference (`docs/visual-reference/delfos-app.html`: `--*-bg`).
+enum _StateTone { neutral, primary, danger, success }
+
 class DelfosLoadingState extends StatelessWidget {
   const DelfosLoadingState({
     this.message = 'Carregando informações',
@@ -13,8 +18,17 @@ class DelfosLoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return _StateContainer(
-      icon: const CircularProgressIndicator(),
+      tone: _StateTone.primary,
+      icon: SizedBox.square(
+        dimension: 22,
+        child: CircularProgressIndicator(
+          strokeWidth: 2.4,
+          color: colors.primary,
+        ),
+      ),
       title: message,
     );
   }
@@ -33,9 +47,10 @@ class DelfosEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _StateContainer(
+      tone: _StateTone.neutral,
       icon: Icon(
         Icons.inbox_outlined,
-        size: 40,
+        size: 24,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
       title: title,
@@ -63,9 +78,10 @@ class DelfosErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _StateContainer(
+      tone: _StateTone.danger,
       icon: Icon(
         Icons.error_outline,
-        size: 40,
+        size: 24,
         color: Theme.of(context).colorScheme.error,
       ),
       title: title,
@@ -92,9 +108,10 @@ class DelfosPermissionState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _StateContainer(
+      tone: _StateTone.neutral,
       icon: Icon(
         Icons.lock_outline,
-        size: 40,
+        size: 24,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
       title: 'Acesso indisponível',
@@ -116,9 +133,10 @@ class DelfosConfigurationState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _StateContainer(
+      tone: _StateTone.neutral,
       icon: Icon(
         Icons.tune_outlined,
-        size: 40,
+        size: 24,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
       title: 'Configuração incompleta',
@@ -146,9 +164,10 @@ class DelfosSuccessState extends StatelessWidget {
     final dark = Theme.of(context).colorScheme.brightness == Brightness.dark;
 
     return _StateContainer(
+      tone: _StateTone.success,
       icon: Icon(
         Icons.check_circle_outline,
-        size: 40,
+        size: 24,
         color: dark ? DelfosColors.successDark : DelfosColors.success,
       ),
       title: title,
@@ -158,14 +177,19 @@ class DelfosSuccessState extends StatelessWidget {
   }
 }
 
+/// Clean bordered state card with a tonal icon chip, hierarchical text and a
+/// trailing-aligned optional action. Surface treatment follows the canonical
+/// visual reference (`.card` + `--*-bg` tonal chips).
 class _StateContainer extends StatelessWidget {
   const _StateContainer({
+    required this.tone,
     required this.icon,
     required this.title,
     this.description,
     this.action,
   });
 
+  final _StateTone tone;
   final Widget icon;
   final String title;
   final String? description;
@@ -173,11 +197,12 @@ class _StateContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
+        constraints: const BoxConstraints(maxWidth: 460),
         child: Container(
           padding: const EdgeInsets.all(DelfosSpacing.xl),
           decoration: BoxDecoration(
@@ -188,25 +213,35 @@ class _StateContainer extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              icon,
+              // Tonal icon chip — a soft square that frames the glyph.
+              Container(
+                width: 48,
+                height: 48,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: _chipBackground(theme.brightness),
+                  borderRadius: BorderRadius.circular(DelfosRadius.md),
+                ),
+                child: icon,
+              ),
               const SizedBox(height: DelfosSpacing.md),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
+                style: theme.textTheme.titleMedium,
               ),
-              if (description != null) ...[
+              if (description != null && description!.isNotEmpty) ...[
                 const SizedBox(height: DelfosSpacing.xs),
                 Text(
                   description!,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
               ],
               if (action != null) ...[
-                const SizedBox(height: DelfosSpacing.md),
+                const SizedBox(height: DelfosSpacing.lg),
                 action!,
               ],
             ],
@@ -214,5 +249,19 @@ class _StateContainer extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Color _chipBackground(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+
+    return switch (tone) {
+      _StateTone.neutral => DelfosShellColors.mutedSurface(brightness),
+      _StateTone.primary =>
+        dark ? DelfosColors.primary50Dark : DelfosColors.primary50,
+      _StateTone.danger =>
+        dark ? DelfosColors.dangerSurfaceDark : DelfosColors.dangerSurface,
+      _StateTone.success =>
+        dark ? DelfosColors.successSurfaceDark : DelfosColors.successSurface,
+    };
   }
 }
