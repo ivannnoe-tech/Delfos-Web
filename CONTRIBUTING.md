@@ -57,6 +57,20 @@ refactor(shared): extract DelfosFilterBar from dashboards page
 docs(chart-renderer): document graphic adapter contract
 ```
 
+### 4.1 Quando uma mudança exige ADR
+
+Decisões de arquitetura são registradas como ADRs (Architecture Decision Records):
+
+- **Decisões compartilhadas com o `delfos-api` (cross-repo)** — contratos de API, modelo de
+  dados, fluxo de autenticação, política de execução — são registradas como ADRs em
+  `delfos-api/docs/adr/`.
+- **Decisões específicas de Flutter Web** — estrutura de features, padrão de estado/Riverpod,
+  Design System, roteamento, tema — são registradas como ADRs neste repositório, em
+  `docs/adr/`.
+
+Mudanças de contrato ou arquitetura que tocam **os dois repositórios** exigem uma ADR cross-repo
+(registrada em `delfos-api/docs/adr/`), referenciada por ambos os lados quando relevante.
+
 ---
 
 ## 5. Antes de abrir PR

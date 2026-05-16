@@ -44,6 +44,10 @@ A aplicação deve ter:
 - filtros com altura e alinhamento consistentes
 - ações agrupadas por hierarquia
 
+A referência visual do layout (padrão que toda tela deve seguir) está em
+`docs/layout-base-reference.md` — referência em consolidação, ainda não 100%
+concluída.
+
 ---
 
 ## 4. Componentes

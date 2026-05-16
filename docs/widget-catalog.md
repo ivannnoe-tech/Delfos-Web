@@ -2,97 +2,126 @@
 
 > Status: catálogo inicial. Deve ser atualizado quando novos componentes compartilhados forem criados.
 
+> Como esses widgets compõem o layout base das telas: ver
+> `docs/layout-base-reference.md` (referência visual em consolidação).
+
+---
+
+## Legenda de status
+
+Cada widget do catálogo recebe um status explícito:
+
+- `Implementado` — existe em `lib/shared/widgets/` ou `lib/shared/layout/` / `lib/shared/charts/` e é usado.
+- `Planejado` — previsto e com escopo provável, mas ainda sem código no repositório.
+- `Não iniciado` — aspiracional/idealizado; ainda não há decisão de implementação.
+- `Depreciado` — existiu ou foi planejado, mas não deve mais ser usado.
+
+Widgets não verificáveis no código atual são marcados como `Planejado` com nota.
+
 ---
 
 ## 1. Layout
 
-| Widget | Uso |
-|---|---|
-| `DelfosAppShell` | estrutura geral da aplicação |
-| `DelfosSidebar` | navegação lateral |
-| `DelfosTopbar` | barra superior |
-| `DelfosPageScaffold` | base de página |
-| `DelfosPageHeader` | título, descrição e ações |
-| `DelfosResponsiveGrid` | grid responsivo |
-| `CatalogPageScaffold` | base administrativa compacta para paginas de catalogo |
-| `CatalogTwoPaneLayout` | lista + painel lateral responsivo para detalhes |
+| Widget                 | Uso                                                   | Status       |
+| ---------------------- | ----------------------------------------------------- | ------------ |
+| `DelfosAppShell`       | estrutura geral da aplicação                          | Implementado |
+| `DelfosSidebar`        | navegação lateral                                     | Implementado |
+| `DelfosTopbar`         | barra superior                                        | Implementado |
+| `DelfosPageScaffold`   | base de página                                        | Implementado |
+| `DelfosPageHeader`     | título, descrição e ações                             | Implementado |
+| `DelfosResponsiveGrid` | grid responsivo                                       | Implementado |
+| `CatalogPageScaffold`  | base administrativa compacta para paginas de catalogo | Implementado |
+| `CatalogTwoPaneLayout` | lista + painel lateral responsivo para detalhes       | Implementado |
 
 ---
 
 ## 2. Ações
 
-| Widget | Uso |
-|---|---|
-| `DelfosButton` | botão padrão |
-| `DelfosIconButton` | ação compacta com ícone |
-| `DelfosToolbar` | agrupamento de ações |
-| `DelfosDropdownAction` | menu de ações secundárias |
+| Widget                 | Uso                       | Status       |
+| ---------------------- | ------------------------- | ------------ |
+| `DelfosButton`         | botão padrão              | Implementado |
+| `DelfosIconButton`     | ação compacta com ícone   | Planejado    |
+| `DelfosToolbar`        | agrupamento de ações      | Planejado    |
+| `DelfosDropdownAction` | menu de ações secundárias | Não iniciado |
 
 ---
 
 ## 3. Formulários
 
-| Widget | Uso |
-|---|---|
-| `DelfosInput` | texto |
-| `DelfosSelect` | seleção |
-| `DelfosMultiSelect` | seleção múltipla |
-| `DelfosCheckbox` | booleano |
-| `DelfosSwitch` | liga/desliga |
-| `DelfosDateRangePicker` | período |
-| `DelfosFieldError` | erro de campo |
+| Widget                  | Uso                     | Status       |
+| ----------------------- | ----------------------- | ------------ |
+| `DelfosInput`           | texto                   | Planejado    |
+| `DelfosSelect`          | seleção                 | Planejado    |
+| `DelfosMultiSelect`     | seleção múltipla        | Não iniciado |
+| `DelfosCheckbox`        | booleano                | Não iniciado |
+| `DelfosSwitch`          | liga/desliga            | Não iniciado |
+| `DelfosDateRangePicker` | período                 | Não iniciado |
+| `DelfosFieldError`      | erro de campo           | Planejado    |
+| `CatalogSearchField`    | busca local de catalogo | Implementado |
 
 ---
 
 ## 4. Dados
 
-| Widget | Uso |
-|---|---|
-| `DelfosCard` | bloco de conteúdo |
-| `DelfosKpiCard` | indicador numérico |
-| `DelfosTable` | tabela |
-| `DelfosPagination` | paginação |
-| `DelfosBadge` | status/label |
-| `DelfosFilterBar` | filtros |
-| `CatalogToolbar` | busca local, filtros e resumo de resultados |
-| `CatalogEntityCard` | card/lista hibrido para entidades de catalogo |
-| `CatalogDetailPanel` | painel lateral de detalhes declarativos |
-| `CatalogBadge` | badge compacto com tom semantico para catalogos |
-| `CatalogStatCard` | contador/resumo compacto de cabecalho |
+| Widget               | Uso                                             | Status       |
+| -------------------- | ----------------------------------------------- | ------------ |
+| `DelfosCard`         | bloco de conteúdo                               | Implementado |
+| `DelfosBadge`        | status/label                                    | Implementado |
+| `DelfosKpiCard`      | indicador numérico                              | Planejado    |
+| `DelfosTable`        | tabela                                          | Planejado    |
+| `DelfosPagination`   | paginação                                       | Não iniciado |
+| `DelfosFilterBar`    | filtros                                         | Planejado    |
+| `CatalogToolbar`     | busca local, filtros e resumo de resultados     | Implementado |
+| `CatalogEntityCard`  | card/lista hibrido para entidades de catalogo   | Implementado |
+| `CatalogEntityList`  | listagem de entidades de catalogo               | Implementado |
+| `CatalogDetailPanel` | painel lateral de detalhes declarativos         | Implementado |
+| `CatalogPageHeader`  | cabecalho de pagina de catalogo                 | Implementado |
+| `CatalogFilterChips` | chips de filtro de catalogo                     | Implementado |
+| `CatalogBadge`       | badge compacto com tom semantico para catalogos | Implementado |
+| `CatalogStatCard`    | contador/resumo compacto de cabecalho           | Implementado |
+
+> Os componentes de detalhe declarativo (`CatalogDetailRow`, `CatalogDetailChips`,
+> `CatalogDetailLabel`, `CatalogDetailTable`, `CatalogMetadataBlock`) também estão
+> `Implementado` e vivem em `lib/shared/widgets/catalog/catalog_detail_components.dart`.
 
 ---
 
 ## 5. Feedback
 
-| Widget | Uso |
-|---|---|
-| `DelfosLoadingState` | carregamento |
-| `DelfosEmptyState` | sem dados |
-| `DelfosErrorState` | erro |
-| `DelfosPermissionState` | sem permissão |
-| `DelfosConfigurationState` | configuração incompleta |
-| `DelfosToast` | feedback rápido |
+| Widget                     | Uso                              | Status       |
+| -------------------------- | -------------------------------- | ------------ |
+| `DelfosLoadingState`       | carregamento                     | Implementado |
+| `DelfosEmptyState`         | sem dados                        | Implementado |
+| `DelfosErrorState`         | erro                             | Implementado |
+| `DelfosPermissionState`    | sem permissão                    | Implementado |
+| `DelfosConfigurationState` | configuração incompleta          | Implementado |
+| `CatalogErrorView`         | erro contextualizado de catalogo | Implementado |
+| `DelfosToast`              | feedback rápido                  | Planejado    |
+
+> O estado `success` é oficial no produto (ver `AGENTS.md`). Hoje ele é representado
+> de forma inline nas telas de preview/demo-execute; um widget compartilhado dedicado
+> de estado de sucesso ainda está `Planejado`.
 
 ---
 
 ## 6. Overlays
 
-| Widget | Uso |
-|---|---|
-| `DelfosModal` | decisão focada |
-| `DelfosDrawer` | edição lateral/contextual |
-| `DelfosPopover` | opções curtas |
-| `DelfosTooltip` | ajuda contextual |
+| Widget          | Uso                       | Status       |
+| --------------- | ------------------------- | ------------ |
+| `DelfosModal`   | decisão focada            | Planejado    |
+| `DelfosDrawer`  | edição lateral/contextual | Planejado    |
+| `DelfosPopover` | opções curtas             | Não iniciado |
+| `DelfosTooltip` | ajuda contextual          | Não iniciado |
 
 ---
 
 ## 7. Gráficos
 
-| Widget | Uso |
-|---|---|
-| `DelfosChartCard` | card padrão de gráfico |
-| `ChartRenderer` | abstração central |
-| `DelfosChartLegend` | legenda padronizada |
+| Widget              | Uso                    | Status       |
+| ------------------- | ---------------------- | ------------ |
+| `ChartRenderer`     | abstração central      | Implementado |
+| `DelfosChartCard`   | card padrão de gráfico | Implementado |
+| `DelfosChartLegend` | legenda padronizada    | Planejado    |
 
 ---
 
@@ -100,7 +129,8 @@
 
 Ao criar widget compartilhado:
 
-- adicionar neste catálogo
+- adicionar neste catálogo com o status correto
+- atualizar o status quando o widget sair de `Planejado`/`Não iniciado` para `Implementado`
 - criar exemplo básico
 - testar tema claro/escuro
 - documentar estados suportados
