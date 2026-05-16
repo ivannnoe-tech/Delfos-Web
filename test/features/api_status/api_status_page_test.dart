@@ -24,7 +24,7 @@ void main() {
     expect(find.text('Consultando API'), findsOneWidget);
   });
 
-  testWidgets('shows a healthy status with service and version details',
+  testWidgets('shows a healthy status with the badge and message',
       (tester) async {
     await tester.pumpWidget(
       _TestApp(
@@ -33,8 +33,6 @@ void main() {
             (ref) async => const ApiHealthStatus(
               isHealthy: true,
               message: 'API operacional.',
-              service: 'delfos-api',
-              version: '0.1.0',
             ),
           ),
         ],
@@ -44,8 +42,6 @@ void main() {
 
     expect(find.text('Disponível'), findsOneWidget);
     expect(find.text('API operacional.'), findsOneWidget);
-    expect(find.text('delfos-api'), findsOneWidget);
-    expect(find.text('0.1.0'), findsOneWidget);
   });
 
   testWidgets('shows an unavailable badge when the API is not healthy',

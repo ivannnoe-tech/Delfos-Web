@@ -3,26 +3,17 @@ import 'package:delfos_web/features/api_status/data/mappers/api_health_status_ma
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('maps healthy status payload to domain status', () {
-    const dto = ApiHealthStatusDto(
-      status: 'ok',
-      message: 'ready',
-      service: 'delfos-api',
-      version: '0.1.0',
-    );
+  test('maps a healthy status payload to domain status', () {
+    const dto = ApiHealthStatusDto(status: 'ok');
 
     final status = dto.toDomain();
 
     expect(status.isHealthy, isTrue);
-    expect(status.message, 'ready');
-    expect(status.service, 'delfos-api');
-    expect(status.version, '0.1.0');
+    expect(status.message, 'API disponível.');
   });
 
-  test('maps unhealthy status payload to domain status', () {
-    const dto = ApiHealthStatusDto(
-      status: 'down',
-    );
+  test('maps an unhealthy status payload to domain status', () {
+    const dto = ApiHealthStatusDto(status: 'down');
 
     final status = dto.toDomain();
 
@@ -32,8 +23,8 @@ void main() {
 
   test('maps the actual delfos-api /health payload shape', () {
     // Mirrors HealthResponseDto from delfos-api: { status, timestamp,
-    // uptimeSeconds }. The API never sends message/service/version, so the
-    // mapper must stay healthy and leave those fields null.
+    // uptimeSeconds }. Only status is part of the consumed contract; the
+    // extra fields are ignored without breaking the mapping.
     final dto = ApiHealthStatusDto.fromJson(<String, Object?>{
       'status': 'ok',
       'timestamp': '2026-05-15T12:00:00.000Z',
@@ -44,7 +35,5 @@ void main() {
 
     expect(status.isHealthy, isTrue);
     expect(status.message, 'API disponível.');
-    expect(status.service, isNull);
-    expect(status.version, isNull);
   });
 }

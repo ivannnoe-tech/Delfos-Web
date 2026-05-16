@@ -11,9 +11,7 @@ extension ApiHealthStatusMapper on ApiHealthStatusDto {
 
     return ApiHealthStatus(
       isHealthy: isHealthy,
-      message: message ?? (isHealthy ? 'API disponível.' : 'API indisponível.'),
-      service: service,
-      version: version,
+      message: isHealthy ? 'API disponível.' : 'API indisponível.',
     );
   }
 }

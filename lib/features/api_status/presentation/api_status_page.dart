@@ -71,10 +71,6 @@ class _ApiStatusSuccess extends StatelessWidget {
           const SizedBox(height: 16),
           _StatusRow(label: 'Base URL', value: AppConfig.apiBaseUrl),
           _StatusRow(label: 'Health path', value: AppConfig.apiHealthPath),
-          if (status.service != null)
-            _StatusRow(label: 'Serviço', value: status.service!),
-          if (status.version != null)
-            _StatusRow(label: 'Versão', value: status.version!),
         ],
       ),
     );

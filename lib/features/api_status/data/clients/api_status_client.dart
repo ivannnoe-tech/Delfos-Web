@@ -20,9 +20,6 @@ class ApiStatusClient {
       return ApiHealthStatusDto.fromJson(normalized);
     }
 
-    return const ApiHealthStatusDto(
-      status: 'ok',
-      message: 'API respondeu sem payload de status.',
-    );
+    return const ApiHealthStatusDto(status: 'ok');
   }
 }
