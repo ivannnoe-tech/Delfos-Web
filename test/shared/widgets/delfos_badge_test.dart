@@ -24,11 +24,26 @@ void main() {
     expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
   });
 
-  testWidgets('badge without icon does not render an avatar', (tester) async {
+  testWidgets('badge without icon renders no icon', (tester) async {
     await tester.pumpWidget(_host(const DelfosBadge(label: 'Arquivado')));
 
-    final chip = tester.widget<Chip>(find.byType(Chip));
-    expect(chip.avatar, isNull);
+    expect(find.text('Arquivado'), findsOneWidget);
+    expect(find.byType(Icon), findsNothing);
+  });
+
+  testWidgets('badge with a tone renders its label and optional dot',
+      (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const DelfosBadge(
+          label: 'Ativo',
+          tone: DelfosBadgeTone.success,
+          showDot: true,
+        ),
+      ),
+    );
+
+    expect(find.text('Ativo'), findsOneWidget);
   });
 
   testWidgets('badge adapts to dark theme without crashing', (tester) async {

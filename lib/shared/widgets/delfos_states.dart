@@ -127,6 +127,37 @@ class DelfosConfigurationState extends StatelessWidget {
   }
 }
 
+/// Canonical success state — the dedicated widget for the `success` state
+/// (previously rendered inline). See `docs/layout-base-reference.md` §3.9.
+class DelfosSuccessState extends StatelessWidget {
+  const DelfosSuccessState({
+    required this.title,
+    this.description,
+    this.action,
+    super.key,
+  });
+
+  final String title;
+  final String? description;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).colorScheme.brightness == Brightness.dark;
+
+    return _StateContainer(
+      icon: Icon(
+        Icons.check_circle_outline,
+        size: 40,
+        color: dark ? DelfosColors.successDark : DelfosColors.success,
+      ),
+      title: title,
+      description: description,
+      action: action,
+    );
+  }
+}
+
 class _StateContainer extends StatelessWidget {
   const _StateContainer({
     required this.icon,

@@ -117,6 +117,34 @@ void main() {
     expect(find.textContaining('corr-9'), findsOneWidget);
   });
 
+  testWidgets('success state renders title, description and optional action',
+      (tester) async {
+    var continued = false;
+
+    await tester.pumpWidget(
+      _host(
+        DelfosSuccessState(
+          title: 'Credencial criada',
+          description: 'A credencial protegida foi registrada.',
+          action: TextButton(
+            onPressed: () => continued = true,
+            child: const Text('Continuar'),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
+    expect(find.text('Credencial criada'), findsOneWidget);
+    expect(
+      find.text('A credencial protegida foi registrada.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Continuar'));
+    expect(continued, isTrue);
+  });
+
   testWidgets('canonical states adapt to dark theme without crashing',
       (tester) async {
     await tester.pumpWidget(

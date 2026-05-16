@@ -38,7 +38,7 @@ void main() {
       ),
     );
 
-    final button = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
+    final button = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(button.onPressed, isNull);
   });
 
@@ -58,7 +58,7 @@ void main() {
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-    final button = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
+    final button = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(button.onPressed, isNull);
     expect(taps, 0);
   });
@@ -110,9 +110,10 @@ void main() {
       ),
     );
 
-    expect(find.byType(ElevatedButton), findsOneWidget);
-    expect(find.byType(TextButton), findsOneWidget);
-    // secondary (FilledButton.tonal) and destructive both build FilledButton.
+    // primary and destructive build FilledButton; secondary builds
+    // OutlinedButton; ghost builds TextButton.
     expect(find.byType(FilledButton), findsNWidgets(2));
+    expect(find.byType(OutlinedButton), findsOneWidget);
+    expect(find.byType(TextButton), findsOneWidget);
   });
 }
