@@ -285,9 +285,7 @@ class _ExecutionRequestsPageState extends ConsumerState<ExecutionRequestsPage> {
     if (!mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    DelfosToast.showError(context, message: message);
   }
 }
 

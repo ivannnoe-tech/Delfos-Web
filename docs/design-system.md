@@ -78,11 +78,22 @@ Componentes iniciais:
 
 ## 6. Estados
 
+Os 6 estados compartilhados vivem em `lib/shared/widgets/delfos_states.dart`
+e dividem o mesmo container interno (card de superfície com borda hairline,
+chip de ícone tonal, título e descrição hierárquicos, ação opcional):
+
 - `DelfosLoadingState`
 - `DelfosEmptyState`
 - `DelfosErrorState`
 - `DelfosPermissionState`
 - `DelfosConfigurationState`
+- `DelfosSuccessState`
+
+Feedback transitório usa `DelfosToast` (`lib/shared/widgets/delfos_toast.dart`):
+toast flutuante com tons `success`/`info`/`warning`/`danger`, API auxiliar
+`showSuccess`/`showError`/`showInfo`/`showWarning`. A mensagem deve chegar já
+sanitizada — o toast nunca renderiza segredos, tokens, senhas ou connection
+strings. Detalhes em `docs/widget-catalog.md` §5/§5.1.
 
 ---
 

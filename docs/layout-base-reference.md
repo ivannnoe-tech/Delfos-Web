@@ -307,7 +307,25 @@ Progresso de aplicacao:
   com label-row `PREVIEW` e o preview visual numa superficie interna. Dados
   sensiveis permanecem sanitizados — nenhum segredo, token, admin key ou
   connection string e renderizado.
-- Fases F-G: pendentes.
+- **Fase F — Estados e feedback:** aplicada. `DelfosToast` consolidado como
+  toast/snackbar padrão alinhado à linguagem `.demo-notice` da referência
+  canônica: card de superfície clara, borda hairline, faixa de acento à
+  esquerda, ícone tonal, título opcional, mensagem, ação inline opcional e
+  botão de fechar; tons `success`/`info`/`warning`/`danger`; API auxiliar
+  `showSuccess`/`showError`/`showInfo`/`showWarning`; seguro em tema claro e
+  escuro; duração padrão segura. `DelfosSuccessState` consolidado como o 6º
+  estado compartilhado oficial (`success`), reutilizando o `_StateContainer`
+  comum dos demais estados — card limpo, chip de ícone tonal, título,
+  descrição objetiva e ação opcional. Os 6 estados de `delfos_states.dart`
+  permanecem harmonizados sob o mesmo container (layout, espaçamento, raio,
+  chip e tipografia consistentes). O `SnackBar` genérico foi substituído por
+  `DelfosToast.showError` nas telas de catálogo (Conexões, Credenciais,
+  De-Para, Queries, Dashboards, Relatórios) e no Runtime Monitor (Execuções e
+  timeline) — apenas a apresentação visual do feedback de erro mudou, sem
+  alteração de comportamento, contrato, rota, provider, repository, payload
+  ou regra de sucesso/erro. Feedback continua sanitizado — nenhum segredo,
+  token, admin key ou connection string é renderizado.
+- Fase G: pendente.
 
 Validacao por fase: `flutter analyze`, `flutter test`, `npm run e2e:web` e
 validacao visual humana de tema claro/escuro. Login e white label do mockup

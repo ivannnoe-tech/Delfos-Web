@@ -103,12 +103,48 @@ Widgets não verificáveis no código atual são marcados como `Planejado` com n
 | `DelfosErrorState`         | erro                             | Implementado |
 | `DelfosPermissionState`    | sem permissão                    | Implementado |
 | `DelfosConfigurationState` | configuração incompleta          | Implementado |
+| `DelfosSuccessState`       | sucesso                          | Implementado |
 | `CatalogErrorView`         | erro contextualizado de catalogo | Implementado |
-| `DelfosToast`              | feedback rápido                  | Planejado    |
+| `DelfosToast`              | feedback rápido transitório      | Implementado |
 
-> O estado `success` é oficial no produto (ver `AGENTS.md`). Hoje ele é representado
-> de forma inline nas telas de preview/demo-execute; um widget compartilhado dedicado
-> de estado de sucesso ainda está `Planejado`.
+> Os 6 estados compartilhados (`DelfosLoadingState`, `DelfosEmptyState`,
+> `DelfosErrorState`, `DelfosPermissionState`, `DelfosConfigurationState`,
+> `DelfosSuccessState`) vivem em `lib/shared/widgets/delfos_states.dart` e
+> compartilham o mesmo container interno (`_StateContainer`): card de
+> superfície com borda hairline, chip de ícone tonal, título e descrição
+> hierárquicos e ação opcional alinhada. `DelfosSuccessState` recebe
+> `title`, `description` e `action` opcional — o estado `success` oficial do
+> produto (ex.: resultado de preview/demo-execute concluído).
+
+### 5.1 DelfosToast — feedback transitório
+
+`DelfosToast` (`lib/shared/widgets/delfos_toast.dart`) é o toast/snackbar
+padrão do Design System, renderizado via `ScaffoldMessenger` como card
+flutuante: superfície clara, borda hairline, faixa de acento à esquerda,
+ícone tonal, título opcional, mensagem, ação inline opcional e botão de
+fechar — alinhado à linguagem `.demo-notice` da referência visual canônica.
+Seguro em tema claro e escuro.
+
+Tons suportados (`DelfosToastTone`): `success`, `info`, `warning`, `danger`.
+
+API auxiliar:
+
+```dart
+DelfosToast.showSuccess(context, message: 'Alteração salva');
+DelfosToast.showError(context, message: 'Não foi possível salvar.');
+DelfosToast.showInfo(context, message: 'Item arquivado', actionLabel: 'Desfazer', onAction: ...);
+DelfosToast.showWarning(context, message: 'Revise a configuração.');
+// genérico:
+DelfosToast.show(context, message: '...', tone: DelfosToastTone.info);
+```
+
+Regras de uso:
+
+- usar apenas onde já existe um feedback equivalente — não inventar fluxos novos;
+- a mensagem deve chegar já sanitizada: o toast **nunca** renderiza segredos,
+  tokens, senhas, admin keys, connection strings ou credenciais;
+- duração padrão segura (`DelfosToast.defaultDuration`, 4s); um toast visível
+  é substituído pelo próximo.
 
 ---
 

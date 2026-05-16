@@ -414,9 +414,7 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    DelfosToast.showError(context, message: message);
   }
 }
 

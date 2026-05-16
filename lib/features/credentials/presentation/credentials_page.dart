@@ -285,9 +285,7 @@ class _CredentialsPageState extends ConsumerState<CredentialsPage> {
           'Correlation ID: ${appError!.correlationId}',
       ].join('\n');
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      DelfosToast.showError(context, message: message);
     }
   }
 }

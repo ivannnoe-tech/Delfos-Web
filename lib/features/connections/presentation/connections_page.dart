@@ -303,8 +303,6 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    DelfosToast.showError(context, message: message);
   }
 }

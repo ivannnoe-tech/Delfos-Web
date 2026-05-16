@@ -432,9 +432,7 @@ class _DashboardDefinitionsPageState
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    DelfosToast.showError(context, message: message);
   }
 }
 

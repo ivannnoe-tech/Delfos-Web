@@ -339,8 +339,6 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    DelfosToast.showError(context, message: message);
   }
 }

@@ -442,9 +442,7 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    DelfosToast.showError(context, message: message);
   }
 }
 
