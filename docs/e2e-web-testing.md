@@ -255,7 +255,7 @@ toast/feedback E2E de navegador fica **registrado como pendencia**.
 > mutacao real, que exigiria salvar payload. Como nao ha gatilho seguro e nao
 > fragil, **nenhum** toast/feedback E2E de navegador foi adicionado em G.2; a
 > pendencia permanece honesta e a cobertura fica em `flutter test`.
-
+>
 > **Reavaliado na Fase G.3 — pendencia formalmente aceita.** Os tres caminhos
 > de toast foram revisados de novo contra as regras de escopo:
 >

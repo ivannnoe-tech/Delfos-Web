@@ -87,7 +87,7 @@ Widgets não verificáveis no código atual são marcados como `Planejado` com n
 > separada por `·`, `.meta-line`) — densidade alinhada ao `.entity-row` da
 > referencia visual. `CatalogDetailPanel` aceita `leadingIcon`/`leadingTone` e
 > `keyMono` (pill mono no cabecalho, `.detail-panel-head .key-mono`).
-
+>
 > Os componentes de detalhe declarativo (`CatalogDetailRow`, `CatalogDetailChips`,
 > `CatalogDetailLabel`, `CatalogDetailTable`, `CatalogMetadataBlock`) também estão
 > `Implementado` e vivem em `lib/shared/widgets/catalog/catalog_detail_components.dart`.
