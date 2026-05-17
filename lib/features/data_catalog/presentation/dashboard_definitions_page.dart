@@ -6,6 +6,7 @@ import '../../../core/error/app_error.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/delfos_widgets.dart';
+import '../../../shared/widgets/semantic/governance_status_badge.dart';
 import '../application/data_catalog_config_provider.dart';
 import '../application/data_catalog_providers.dart';
 import '../data/repositories/data_catalog_repository.dart';
@@ -28,6 +29,7 @@ class _DashboardDefinitionsPageState
   final _searchController = TextEditingController();
   String _selectedStatus = allFilterValue;
   String _selectedVisibility = allFilterValue;
+  GovernanceFilter _govFilter = GovernanceFilter.all;
   String? _selectedId;
 
   @override
@@ -70,7 +72,20 @@ class _DashboardDefinitionsPageState
     List<DashboardDefinition> items,
     DataCatalogConfig config,
   ) {
-    final filtered = _filter(items);
+    var filtered = _filter(items);
+
+    // Apply governance filter
+    if (_govFilter != GovernanceFilter.all) {
+      filtered = filtered
+          .where((d) => CatalogGovernanceFilters.matchesFilter(
+                _govFilter,
+                d,
+                getStatus: (d) => d.status,
+                getDescription: (d) => d.description,
+              ),)
+          .toList();
+    }
+
     final implicitSelection =
         MediaQuery.sizeOf(context).width >= DelfosBreakpoints.mobile;
     final selected = _selectedDefinition(
@@ -130,6 +145,17 @@ class _DashboardDefinitionsPageState
             ),
             const SizedBox(height: DelfosSpacing.sm),
           ],
+          CatalogGovernanceFilters(
+            selected: _govFilter,
+            onChanged: (f) => setState(() => _govFilter = f),
+            counts: CatalogGovernanceFilters.computeCounts(
+              items: items,
+              getStatus: (d) => d.status,
+              getDescription: (d) => d.description,
+              getTags: (d) => d.tags,
+            ),
+          ),
+          const SizedBox(height: DelfosSpacing.xs),
           CatalogToolbar(
             searchController: _searchController,
             searchHint: 'Buscar por nome, chave ou tag',
@@ -181,6 +207,10 @@ class _DashboardDefinitionsPageState
                 onTrailingAction: () => _openPreview(definition.id),
                 trailingActionTooltip: 'Abrir preview em tela cheia',
                 badges: [
+                  GovernanceStatusBadge(
+                    status: definition.status,
+                    compact: true,
+                  ),
                   CatalogBadge(
                     label: definition.status,
                     tone: statusTone(definition.status),

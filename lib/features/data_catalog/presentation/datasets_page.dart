@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/delfos_widgets.dart';
+import '../../../shared/widgets/semantic/governance_status_badge.dart';
 import '../application/data_catalog_config_provider.dart';
 import '../application/data_catalog_providers.dart';
 import '../domain/dataset.dart';
@@ -20,6 +21,7 @@ class _DatasetsPageState extends ConsumerState<DatasetsPage> {
   String _selectedStatus = allFilterValue;
   String _selectedSourceType = allFilterValue;
   String _selectedSchemaMode = allFilterValue;
+  GovernanceFilter _govFilter = GovernanceFilter.all;
   String? _selectedId;
 
   @override
@@ -57,7 +59,20 @@ class _DatasetsPageState extends ConsumerState<DatasetsPage> {
   }
 
   Widget _buildContent(List<Dataset> items) {
-    final filtered = _filter(items);
+    var filtered = _filter(items);
+
+    // Apply governance filter
+    if (_govFilter != GovernanceFilter.all) {
+      filtered = filtered
+          .where((d) => CatalogGovernanceFilters.matchesFilter(
+                _govFilter,
+                d,
+                getStatus: (d) => d.status,
+                getDescription: (d) => d.description,
+              ),)
+          .toList();
+    }
+
     final implicitSelection =
         MediaQuery.sizeOf(context).width >= DelfosBreakpoints.mobile;
     final selected = _selectedDataset(
@@ -103,38 +118,56 @@ class _DatasetsPageState extends ConsumerState<DatasetsPage> {
           tone: CatalogBadgeTone.neutral,
         ),
       ],
-      toolbar: CatalogToolbar(
-        searchController: _searchController,
-        searchHint: 'Buscar por nome, chave ou tag',
-        onSearchChanged: (_) => setState(() {}),
-        resultLabel: '${filtered.length} de ${items.length} resultados',
-        filters: [
-          CatalogFilterChips(
-            label: 'Status',
-            selectedValue: _selectedStatus,
-            options: buildFilterOptions(
-              items.map((item) => item.status),
-              allLabel: 'Todos',
+      toolbar: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CatalogGovernanceFilters(
+            selected: _govFilter,
+            onChanged: (f) => setState(() => _govFilter = f),
+            counts: CatalogGovernanceFilters.computeCounts(
+              items: items,
+              getStatus: (d) => d.status,
+              getDescription: (d) => d.description,
+              getTags: (d) => d.tags,
             ),
-            onSelected: (value) => setState(() => _selectedStatus = value),
           ),
-          CatalogFilterChips(
-            label: 'Origem',
-            selectedValue: _selectedSourceType,
-            options: buildFilterOptions(
-              items.map((item) => item.sourceType),
-              allLabel: 'Todas',
-            ),
-            onSelected: (value) => setState(() => _selectedSourceType = value),
-          ),
-          CatalogFilterChips(
-            label: 'Schema',
-            selectedValue: _selectedSchemaMode,
-            options: buildFilterOptions(
-              items.map((item) => item.schemaMode),
-              allLabel: 'Todos',
-            ),
-            onSelected: (value) => setState(() => _selectedSchemaMode = value),
+          const SizedBox(height: DelfosSpacing.xs),
+          CatalogToolbar(
+            searchController: _searchController,
+            searchHint: 'Buscar por nome, chave ou tag',
+            onSearchChanged: (_) => setState(() {}),
+            resultLabel: '${filtered.length} de ${items.length} resultados',
+            filters: [
+              CatalogFilterChips(
+                label: 'Status',
+                selectedValue: _selectedStatus,
+                options: buildFilterOptions(
+                  items.map((item) => item.status),
+                  allLabel: 'Todos',
+                ),
+                onSelected: (value) => setState(() => _selectedStatus = value),
+              ),
+              CatalogFilterChips(
+                label: 'Origem',
+                selectedValue: _selectedSourceType,
+                options: buildFilterOptions(
+                  items.map((item) => item.sourceType),
+                  allLabel: 'Todas',
+                ),
+                onSelected: (value) =>
+                    setState(() => _selectedSourceType = value),
+              ),
+              CatalogFilterChips(
+                label: 'Schema',
+                selectedValue: _selectedSchemaMode,
+                options: buildFilterOptions(
+                  items.map((item) => item.schemaMode),
+                  allLabel: 'Todos',
+                ),
+                onSelected: (value) =>
+                    setState(() => _selectedSchemaMode = value),
+              ),
+            ],
           ),
         ],
       ),
@@ -158,6 +191,10 @@ class _DatasetsPageState extends ConsumerState<DatasetsPage> {
                 isSelected: selected?.id == dataset.id,
                 onTap: () => setState(() => _selectedId = dataset.id),
                 badges: [
+                  GovernanceStatusBadge(
+                    status: dataset.status,
+                    compact: true,
+                  ),
                   CatalogBadge(
                     label: dataset.status,
                     tone: statusTone(dataset.status),

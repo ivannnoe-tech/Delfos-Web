@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../shared/widgets/delfos_widgets.dart';
+import '../../../../shared/widgets/semantic/governance_status_badge.dart';
 import '../../domain/field_mapping.dart';
 
 class FieldMappingCard extends StatelessWidget {
@@ -28,6 +29,7 @@ class FieldMappingCard extends StatelessWidget {
       onTrailingAction: onSelected,
       trailingActionTooltip: 'Abrir detalhes',
       badges: [
+        GovernanceStatusBadge(status: mapping.status, compact: true),
         CatalogBadge(
           label: mapping.status,
           tone: statusTone(mapping.status),

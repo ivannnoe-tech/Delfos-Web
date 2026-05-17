@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../shared/widgets/delfos_widgets.dart';
+import '../../../../shared/widgets/semantic/governance_status_badge.dart';
 import '../../domain/connection.dart';
 
 class ConnectionCard extends StatelessWidget {
@@ -29,6 +30,7 @@ class ConnectionCard extends StatelessWidget {
       onTrailingAction: onSelected,
       trailingActionTooltip: 'Abrir detalhes',
       badges: [
+        GovernanceStatusBadge(status: connection.status, compact: true),
         CatalogBadge(
           label: connection.status,
           tone: statusTone(connection.status),

@@ -30,6 +30,7 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
   String _selectedStatus = allFilterValue;
   String _selectedType = allFilterValue;
   String _selectedAuthType = allFilterValue;
+  GovernanceFilter _govFilter = GovernanceFilter.all;
   String? _selectedId;
 
   @override
@@ -70,13 +71,26 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
     final credentials = ref.watch(connectionCredentialsProvider);
     final associationContractSupported =
         ref.watch(connectionCredentialAssociationContractProvider);
-    final filtered = filterConnections(
+    var filtered = filterConnections(
       items: items,
       query: _searchController.text,
       selectedStatus: _selectedStatus,
       selectedType: _selectedType,
       selectedAuthType: _selectedAuthType,
     );
+
+    // Apply governance filter
+    if (_govFilter != GovernanceFilter.all) {
+      filtered = filtered
+          .where((c) => CatalogGovernanceFilters.matchesFilter(
+                _govFilter,
+                c,
+                getStatus: (c) => c.status,
+                getDescription: (c) => c.description,
+              ),)
+          .toList();
+    }
+
     final implicitSelection =
         MediaQuery.sizeOf(context).width >= DelfosBreakpoints.mobile;
     final selected = selectedConnection(
@@ -107,6 +121,17 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
             ),
             const SizedBox(height: DelfosSpacing.sm),
           ],
+          CatalogGovernanceFilters(
+            selected: _govFilter,
+            onChanged: (f) => setState(() => _govFilter = f),
+            counts: CatalogGovernanceFilters.computeCounts(
+              items: items,
+              getStatus: (c) => c.status,
+              getDescription: (c) => c.description,
+              getTags: (_) => const [],
+            ),
+          ),
+          const SizedBox(height: DelfosSpacing.xs),
           CatalogToolbar(
             searchController: _searchController,
             searchHint: 'Buscar por nome, provider, tipo ou ID',

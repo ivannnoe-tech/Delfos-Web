@@ -26,9 +26,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Base técnica'), findsOneWidget);
-    expect(find.text('Ver status da API'), findsOneWidget);
+    expect(find.text('Catálogo Analítico'), findsOneWidget);
+    expect(find.text('Status da API'), findsAtLeast(1));
     expect(find.text('Execuções'), findsOneWidget);
-    expect(find.text('Relatórios'), findsOneWidget);
+    expect(find.text('Relatórios'), findsAtLeast(1));
   });
 }

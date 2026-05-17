@@ -29,6 +29,7 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
   String _selectedDataset = allFilterValue;
   String _selectedConnection = allFilterValue;
   String _selectedStatus = allFilterValue;
+  GovernanceFilter _govFilter = GovernanceFilter.all;
   String? _selectedId;
   bool _routeFilterApplied = false;
 
@@ -88,13 +89,26 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
   Widget _buildContent(List<FieldMapping> items, FieldMappingsConfig config) {
     final mutationContract = ref.watch(fieldMappingsMutationContractProvider);
     final canMutate = config.canMutateFieldMappings && mutationContract;
-    final filtered = filterFieldMappings(
+    var filtered = filterFieldMappings(
       items: items,
       query: _searchController.text,
       selectedDataset: _selectedDataset,
       selectedConnection: _selectedConnection,
       selectedStatus: _selectedStatus,
     );
+
+    // Apply governance filter
+    if (_govFilter != GovernanceFilter.all) {
+      filtered = filtered
+          .where((m) => CatalogGovernanceFilters.matchesFilter(
+                _govFilter,
+                m,
+                getStatus: (m) => m.status,
+                getDescription: (_) => null,
+              ),)
+          .toList();
+    }
+
     final selected = selectedFieldMapping(
       filtered,
       selectedId: _selectedId,
@@ -124,6 +138,17 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
             ),
             const SizedBox(height: DelfosSpacing.sm),
           ],
+          CatalogGovernanceFilters(
+            selected: _govFilter,
+            onChanged: (f) => setState(() => _govFilter = f),
+            counts: CatalogGovernanceFilters.computeCounts(
+              items: items,
+              getStatus: (m) => m.status,
+              getDescription: (_) => null,
+              getTags: (_) => const [],
+            ),
+          ),
+          const SizedBox(height: DelfosSpacing.xs),
           CatalogToolbar(
             searchController: _searchController,
             searchHint: 'Buscar por dataset, origem, destino ou ID',
