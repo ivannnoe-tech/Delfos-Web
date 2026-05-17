@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/theme_mode_provider.dart';
 import '../../core/theme/tokens.dart';
 
 /// Top bar of the application shell.
@@ -52,6 +54,8 @@ class DelfosTopbar extends StatelessWidget implements PreferredSizeWidget {
         ],
         const _TenantPill(),
         const SizedBox(width: DelfosSpacing.xs),
+        const _ThemeToggle(),
+        const SizedBox(width: DelfosSpacing.xxs),
         const _NotificationBell(),
         const SizedBox(width: DelfosSpacing.lg),
       ],
@@ -232,6 +236,31 @@ class _TenantPill extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Light/dark theme toggle. Switches [themeModeProvider] between light and
+/// dark; the icon reflects the action, not the current state.
+class _ThemeToggle extends ConsumerWidget {
+  const _ThemeToggle();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(themeModeProvider);
+    final isDark = mode == ThemeMode.dark;
+    final colors = Theme.of(context).colorScheme;
+
+    return IconButton(
+      tooltip: isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro',
+      visualDensity: VisualDensity.compact,
+      icon: Icon(
+        isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+        size: 20,
+        color: colors.onSurfaceVariant,
+      ),
+      onPressed: () => ref.read(themeModeProvider.notifier).state =
+          isDark ? ThemeMode.light : ThemeMode.dark,
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/config/app_config.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_mode_provider.dart';
 
 class DelfosApp extends ConsumerWidget {
   const DelfosApp({super.key});
@@ -12,16 +13,16 @@ class DelfosApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
+    final themeMode = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      // The canonical visual reference (`Base Visual/delfos-app.html`) is a
-      // light/clean product. Default to light so the app does not follow a
-      // dark OS setting; the dark theme stays available for future support.
-      themeMode: ThemeMode.light,
+      // Defaults to light (canonical reference is a light product); the user
+      // switches to dark via the topbar theme toggle.
+      themeMode: themeMode,
       routerConfig: router,
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,

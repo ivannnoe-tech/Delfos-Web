@@ -1,6 +1,7 @@
 import 'package:delfos_web/core/router/routes.dart';
 import 'package:delfos_web/shared/layout/delfos_app_shell.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -57,7 +58,9 @@ void main() {
   testWidgets('wide shell renders sidebar, topbar and content', (tester) async {
     _useWideSurface(tester);
 
-    await tester.pumpWidget(MaterialApp.router(routerConfig: _router()));
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp.router(routerConfig: _router())),
+    );
     await tester.pumpAndSettle();
 
     // Sidebar brand, topbar environment pill and the routed content.
@@ -78,7 +81,9 @@ void main() {
       (tester) async {
     _useWideSurface(tester);
 
-    await tester.pumpWidget(MaterialApp.router(routerConfig: _router()));
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp.router(routerConfig: _router())),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Relatórios'));
@@ -91,7 +96,9 @@ void main() {
       (tester) async {
     _useCompactSurface(tester);
 
-    await tester.pumpWidget(MaterialApp.router(routerConfig: _router()));
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp.router(routerConfig: _router())),
+    );
     await tester.pumpAndSettle();
 
     // Drawer is closed: the topbar exposes the menu toggle.
@@ -108,7 +115,9 @@ void main() {
       (tester) async {
     _useWideSurface(tester);
 
-    await tester.pumpWidget(MaterialApp.router(routerConfig: _router()));
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp.router(routerConfig: _router())),
+    );
     await tester.pumpAndSettle();
 
     expect(find.textContaining('x-delfos-admin-key'), findsNothing);
