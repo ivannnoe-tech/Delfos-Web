@@ -337,19 +337,27 @@ class _SidebarItem extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 1),
-      child: Tooltip(
-        message: collapsed ? entry.label : '',
-        child: Material(
-          color: selected
-              ? DelfosShellColors.navSelectedSurface(theme.brightness)
-              : Colors.transparent,
-          borderRadius: radius,
-          child: InkWell(
+      child: Semantics(
+        // The sidebar is canvas-painted; an explicit button + selected state
+        // keeps the active route announced to assistive technology even when
+        // the label is collapsed away.
+        button: true,
+        selected: selected,
+        label: entry.label,
+        child: Tooltip(
+          message: collapsed ? entry.label : '',
+          child: Material(
+            color: selected
+                ? DelfosShellColors.navSelectedSurface(theme.brightness)
+                : Colors.transparent,
             borderRadius: radius,
-            hoverColor: hoverSurface,
-            focusColor: hoverSurface,
-            onTap: () => context.go(entry.path),
-            child: row,
+            child: InkWell(
+              borderRadius: radius,
+              hoverColor: hoverSurface,
+              focusColor: hoverSurface,
+              onTap: () => context.go(entry.path),
+              child: row,
+            ),
           ),
         ),
       ),

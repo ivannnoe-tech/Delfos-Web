@@ -110,4 +110,29 @@ void main() {
 
     expect(find.byIcon(Icons.search), findsOneWidget);
   });
+
+  testWidgets('clear action exposes accessible button semantics',
+      (tester) async {
+    final controller = TextEditingController(text: 'orders');
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      _host(
+        CatalogSearchField(
+          controller: controller,
+          onChanged: (_) {},
+          hintText: 'Buscar',
+        ),
+      ),
+    );
+
+    // The clear glyph must be reachable as a labelled button, not just by
+    // pointer — the focus/a11y fix from Phase G.
+    final clearSemantics = tester
+        .widgetList<Semantics>(find.byType(Semantics))
+        .where((s) => s.properties.label == 'Limpar busca')
+        .toList();
+    expect(clearSemantics, isNotEmpty);
+    expect(clearSemantics.first.properties.button, isTrue);
+  });
 }

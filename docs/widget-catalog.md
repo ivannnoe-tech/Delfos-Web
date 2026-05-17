@@ -179,3 +179,26 @@ Ao criar widget compartilhado:
 - testar tema claro/escuro
 - documentar estados suportados
 - evitar acoplamento com feature específica
+
+---
+
+## 9. Acessibilidade dos componentes (Fase G)
+
+Hardening defensivo aplicado na Fase G (sem refatoração ampla de a11y):
+
+- `DelfosSidebar`: cada item de navegação expõe `Semantics(button + selected)`
+  — a rota ativa é anunciada para tecnologia assistiva mesmo com a sidebar
+  pintada em canvas.
+- `CatalogSearchField`: a ação de limpar é um botão acessível
+  (`Semantics(button)` + `Tooltip`), alcançável por foco e leitor de tela.
+- `DelfosModal` / `DelfosDrawer`: botão de fechar com `tooltip` (`Fechar`).
+- `DelfosToast`: botão de fechar com ícone padrão; mensagem renderizada
+  verbatim — o widget nunca injeta segredo.
+
+Cobertura de teste dark-theme adicionada/confirmada na Fase G para
+`DelfosModal`, `DelfosDrawer`, `DelfosSidebar`, `CatalogEntityCard`,
+`CatalogDetailPanel`, `CatalogIconWrap`, `CatalogSearchField`, `DelfosInput`,
+`DelfosSelect`, `DelfosToast`, estados canônicos e o item de timeline do
+Runtime Monitor.
+
+Pendências de a11y maiores (redesenho) ficam para a Fase G.1.

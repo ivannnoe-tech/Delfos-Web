@@ -325,7 +325,34 @@ Progresso de aplicacao:
   alteração de comportamento, contrato, rota, provider, repository, payload
   ou regra de sucesso/erro. Feedback continua sanitizado — nenhum segredo,
   token, admin key ou connection string é renderizado.
-- Fase G: pendente.
+- **Fase G — Testes visuais/E2E:** aplicada (hardening defensivo, sem
+  refatoracao). A base visual aplicada foi endurecida em tres frentes:
+  - **Cobertura E2E ampliada.** Novo spec de smoke `e2e/tests/visual-base.spec.ts`
+    (boot limpo do shell, presenca da chrome da topbar, sobrevivencia do shell
+    numa rota de catalogo sem vazar segredo). O smoke integrado
+    (`e2e/integrated/integrated-smoke.spec.ts`) ganhou um caso de corpo
+    coerente da tela de catalogo (entity-row OU estado canonico, sem assertar
+    linha de seed). Assercoes mantidas em texto semantico estavel — nao
+    pixel-perfect, sem dependencia de animacao.
+  - **Revalidacao claro/escuro.** Testes de widget dark-theme adicionados onde
+    faltava: `DelfosModal`, `DelfosSidebar`, `CatalogEntityCard`,
+    `CatalogDetailPanel` e o item de timeline do Runtime Monitor. Os demais
+    (`DelfosToast`, `DelfosDrawer`, `DelfosInput`, `DelfosSelect`,
+    `CatalogIconWrap`, `CatalogSearchField`, estados canonicos) ja possuiam
+    cobertura dark e foram confirmados.
+  - **Acessibilidade/foco — correcoes pequenas e seguras.** Itens da
+    `DelfosSidebar` agora expoem `Semantics(button + selected)` (rota ativa
+    anunciada para tecnologia assistiva, mesmo com o canvas). A acao de limpar
+    do `CatalogSearchField` virou botao acessivel (`Semantics(button)` +
+    `Tooltip`, alcancavel por foco/leitor de tela). Sem refatoracao ampla de
+    a11y.
+  - **Limitacoes conhecidas / Fase G.1.** O tema claro/escuro do shell vive em
+    canvas (Flutter Web); a confirmacao visual de claro/escuro permanece um
+    check humano — o E2E nao amostra pixel. Topbar (`_NotificationBell`,
+    `_TenantPill`) sao decorativos foundation-safe e mantem apenas
+    `Semantics(label)` (correto, nao sao botoes). Cobertura E2E de abrir
+    builder/modal e de toast de feedback nao foi adicionada: depende de dado
+    vivo + jornada e seria fragil no smoke — registrada para G.1.
 
 Validacao por fase: `flutter analyze`, `flutter test`, `npm run e2e:web` e
 validacao visual humana de tema claro/escuro. Login e white label do mockup

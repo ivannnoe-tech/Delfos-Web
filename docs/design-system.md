@@ -168,3 +168,12 @@ Componentes compartilhados devem ter widget tests para:
 - tema claro
 - tema escuro
 - estado disabled/loading/error quando aplicável
+
+A Fase G (testes visuais/E2E — hardening defensivo) reforçou esta cobertura:
+testes dark-theme adicionados onde faltava (`DelfosModal`, `DelfosSidebar`,
+`CatalogEntityCard`, `CatalogDetailPanel`, item de timeline do Runtime
+Monitor) e correções pequenas de acessibilidade/foco (estado `selected` da
+sidebar e ação de limpar do `CatalogSearchField` como botão acessível). O
+tema claro permanece primário; o claro/escuro do shell vive em canvas, então
+a confirmação visual de claro/escuro continua um check humano. Detalhes em
+`docs/layout-base-reference.md` §5.2 (Fase G) e `docs/widget-catalog.md` §9.

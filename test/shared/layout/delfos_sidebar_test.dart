@@ -130,4 +130,63 @@ void main() {
 
     expect(toggled, isTrue);
   });
+
+  testWidgets('sidebar renders in dark theme without crashing',
+      (tester) async {
+    _useTallSurface(tester);
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: ThemeData.dark(),
+        routerConfig: _routerWith(
+          DelfosSidebar(collapsed: false, onToggle: () {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Foundation navigation stays intact under the dark theme.
+    expect(find.text('Início'), findsOneWidget);
+    expect(find.text('Execuções'), findsOneWidget);
+    expect(find.text('Sessão local'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('active sidebar item exposes a selected semantics flag',
+      (tester) async {
+    _useTallSurface(tester);
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: _routerWith(
+          DelfosSidebar(collapsed: false, onToggle: () {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // The initial route is home: exactly one sidebar entry must announce a
+    // selected state to assistive technology (the sidebar is canvas-painted
+    // otherwise). The explicit Semantics nodes carry button + selected.
+    Iterable<Semantics> sidebarSemantics() => tester
+        .widgetList<Semantics>(find.byType(Semantics))
+        .where((s) => s.properties.button == true);
+
+    final selectedEntries = sidebarSemantics()
+        .where((s) => s.properties.selected == true)
+        .toList();
+    expect(
+      selectedEntries.length,
+      1,
+      reason: 'exactly one nav entry should be flagged selected',
+    );
+    expect(selectedEntries.single.properties.label, 'Início');
+
+    // Non-active entries expose a button but no selected flag.
+    final unselected = sidebarSemantics()
+        .where((s) => s.properties.label == 'Relatórios')
+        .toList();
+    expect(unselected, isNotEmpty);
+    expect(unselected.single.properties.selected, isNot(true));
+  });
 }

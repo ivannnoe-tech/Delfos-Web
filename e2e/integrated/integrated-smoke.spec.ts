@@ -79,4 +79,36 @@ test.describe('Integrated API + Web smoke', () => {
       ).not.toMatch(pattern);
     }
   });
+
+  test('a catalog screen renders a coherent body below the page header', async ({
+    page,
+  }) => {
+    // Datasets is the canonical catalog screen (entity rows / detail panel).
+    // Against the live seeded API it should render either the demo entity
+    // rows or one of the canonical states — never a blank body. Specific
+    // seed rows are NOT asserted (that would be brittle); only the presence
+    // of coherent content beyond the page title.
+    await openApp(page, ROUTES.datasets);
+    await enableSemantics(page);
+    await expect
+      .poll(() => accessibleText(page), { timeout: 20_000 })
+      .toMatch(/datasets/i);
+
+    const text = await accessibleText(page);
+    // A coherent screen surfaces entity content OR a canonical state phrase;
+    // any of these is a valid integrated outcome.
+    const hasCoherentBody =
+      /campos|sync|dataset[^s]|nenhum|sem resultados|carregando|falha|n[aã]o foi poss[ií]vel/i.test(
+        text,
+      );
+    expect(
+      hasCoherentBody,
+      'catalog screen should render entity content or a canonical state',
+    ).toBe(true);
+
+    // No secret ever leaks regardless of the seed content.
+    for (const { name, pattern } of FORBIDDEN_PATTERNS) {
+      expect(text, `datasets screen must not expose ${name}`).not.toMatch(pattern);
+    }
+  });
 });

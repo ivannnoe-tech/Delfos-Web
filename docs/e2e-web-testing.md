@@ -30,6 +30,7 @@ delfos-web/
       app-boot.spec.ts
       navigation.spec.ts
       visual-security.spec.ts
+      visual-base.spec.ts
       runtime-foundation.spec.ts
       error-state.spec.ts
 ```
@@ -84,6 +85,10 @@ producao:
   Queries, Dashboards, Relatorios, Execucoes) carregam sem quebrar.
 - **visual-security**: nenhuma rota renderiza admin key, bearer token, JWT,
   connection string, bloco de chave privada ou atribuicao de senha.
+- **visual-base** (Fase G): boot limpo do shell, presenca da chrome da topbar
+  (pill de ambiente + busca visual) e sobrevivencia do shell numa rota de
+  catalogo sem vazar segredo. Assercoes em texto semantico estavel — nao
+  pixel-perfect.
 - **runtime-foundation**: a tela de Execucoes nao sugere execucao real de
   conector.
 - **error-state**: com API inalcancavel, a tela mostra erro seguro, mantem o
@@ -93,7 +98,11 @@ producao:
 
 - Fluxos com dados reais de catalogo (precisa de `delfos-api` + seed).
 - Formularios, modais, filtros e jornadas completas de CRUD.
-- Tema claro/escuro e regressao visual pixel-perfect.
+- Tema claro/escuro e regressao visual pixel-perfect. O tema padrao e fixado
+  em `ThemeMode.light` (`lib/app.dart`) e coberto por `flutter test`; o
+  Flutter Web pinta o fundo do scaffold no `<canvas>`, entao o tema nao e
+  observavel pelo DOM sem amostragem fragil de pixel — a confirmacao visual
+  de claro/escuro permanece um check humano.
 - Firefox e WebKit (apenas Chromium nesta fase).
 - Execucao real de conector, dispatch real e descriptografia real - seguem
   bloqueados e fora de escopo.
@@ -157,6 +166,9 @@ npm run e2e:web:integrated
 - Rotas principais (Fontes, Credenciais, De-Para, Datasets, Queries,
   Dashboards, Relatorios, Execucoes) carregam um estado coerente — dados demo,
   lista vazia ou erro seguro, todos validos.
+- Uma tela de catalogo (Datasets) renderiza um corpo coerente abaixo do
+  cabecalho — entity-row de dados demo OU um estado canonico — nunca um corpo
+  em branco. Linhas especificas do seed nao sao assertadas.
 - Nenhuma rota vaza admin key, token, JWT ou connection string.
 - A tela de Execucoes nao sugere execucao real de conector.
 

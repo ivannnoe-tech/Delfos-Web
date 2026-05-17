@@ -5,8 +5,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _host({required Widget child}) {
+Widget _host({required Widget child, Brightness brightness = Brightness.light}) {
   return MaterialApp(
+    theme: ThemeData(brightness: brightness),
     home: Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -185,5 +186,30 @@ void main() {
     await tester.tap(find.byTooltip('Abrir detalhe'));
 
     expect(actions, 1);
+  });
+
+  testWidgets('renders in dark theme without crashing', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        brightness: Brightness.dark,
+        child: CatalogEntityCard(
+          title: 'Dataset de vendas',
+          subtitle: 'sales_orders',
+          keyMono: 'delfos.commerce.orders',
+          leadingIcon: Icons.storage_outlined,
+          leadingTone: CatalogBadgeTone.primary,
+          description: 'Catálogo declarativo de pedidos.',
+          onTap: () {},
+          metaItems: const [
+            CatalogMetaItem(label: '18 campos', icon: Icons.view_column),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text('Dataset de vendas'), findsOneWidget);
+    expect(find.text('delfos.commerce.orders'), findsOneWidget);
+    expect(find.byType(CatalogIconWrap), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

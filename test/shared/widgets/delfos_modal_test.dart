@@ -112,4 +112,28 @@ void main() {
     expect(find.textContaining('admin-key'), findsNothing);
     expect(find.textContaining('DELFOS_ADMIN_KEY'), findsNothing);
   });
+
+  testWidgets('modal renders in dark theme without crashing', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.dark(),
+        home: Scaffold(
+          body: DelfosModal(
+            title: 'Modal escuro',
+            subtitle: 'Subtítulo no tema escuro',
+            onClose: () {},
+            actions: [
+              TextButton(onPressed: () {}, child: const Text('Cancelar')),
+            ],
+            child: const Text('Corpo no tema escuro'),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Modal escuro'), findsOneWidget);
+    expect(find.text('Corpo no tema escuro'), findsOneWidget);
+    expect(find.byIcon(Icons.close), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

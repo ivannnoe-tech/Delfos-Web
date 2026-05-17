@@ -10,9 +10,11 @@ void main() {
     WidgetTester tester,
     ExecutionRequestEvent event, {
     bool isLast = true,
+    Brightness brightness = Brightness.light,
   }) {
     return tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(brightness: brightness),
         home: Scaffold(
           body: SingleChildScrollView(
             child: ExecutionRequestTimelineItem(event: event, isLast: isLast),
@@ -75,5 +77,30 @@ void main() {
     expect(find.text('note_added'), findsOneWidget);
     expect(find.textContaining('real-secret-value'), findsNothing);
     expect(find.textContaining('another-secret'), findsNothing);
+  });
+
+  testWidgets('renders the timeline stepper in dark theme without crashing',
+      (tester) async {
+    const event = ExecutionRequestEvent(
+      id: 'event-3',
+      tenantId: 'tenant-1',
+      executionRequestId: 'exec-1',
+      requestKey: 'exec_req_1',
+      eventType: 'status_changed',
+      previousStatus: 'accepted',
+      nextStatus: 'completed',
+      message: 'Transição declarativa concluída.',
+      reason: 'runtime_foundation_only',
+      actorId: 'operator-1',
+      actorRole: 'operator',
+      metadata: {'origin': 'admin_console'},
+      createdAt: '2026-05-02T12:10:00.000Z',
+    );
+
+    await pumpItem(tester, event, brightness: Brightness.dark);
+
+    expect(find.text('status_changed'), findsOneWidget);
+    expect(find.text('accepted → completed'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

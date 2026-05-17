@@ -100,19 +100,26 @@ class _CatalogSearchFieldState extends State<CatalogSearchField> {
             ),
           ),
           if (hasText)
-            InkResponse(
-              radius: 16,
-              onTap: () {
-                widget.controller.clear();
-                widget.onChanged('');
-                setState(() {});
-              },
+            Semantics(
+              // The clear glyph is a real action: expose it as a focusable,
+              // labelled button so it is reachable by keyboard and screen
+              // readers, not just by pointer.
+              button: true,
+              label: 'Limpar busca',
               child: Tooltip(
                 message: 'Limpar busca',
-                child: Icon(
-                  Icons.close,
-                  size: 16,
-                  color: colors.onSurfaceVariant,
+                child: InkResponse(
+                  radius: 16,
+                  onTap: () {
+                    widget.controller.clear();
+                    widget.onChanged('');
+                    setState(() {});
+                  },
+                  child: Icon(
+                    Icons.close,
+                    size: 16,
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
