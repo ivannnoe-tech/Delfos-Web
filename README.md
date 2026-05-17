@@ -142,6 +142,15 @@ lib/
 
 Features como `auth`, report runtime/export real, `white_label` e `preferences` são planejadas/futuras e não devem ser criadas sem escopo aprovado. Detalhes em [`docs/frontend-architecture.md`](./docs/frontend-architecture.md).
 
+### O que NÃO existe (foundation-phase)
+
+- Login/auth real (JWT, OAuth, bcrypt) — planejado, não iniciado
+- Dashboard builder interativo ou runtime real de widgets
+- Report runtime/export real
+- White-label, preferências de usuário
+- Execução real de query ou dados de clientes
+- Integração real com `delfos-connectors`
+
 ---
 
 ## Regras invioláveis
@@ -168,8 +177,8 @@ Contratos REST consumidos por este app: `delfos-api/docs/api-contracts.md`.
 - **Conventional Commits** — política atual; o CI via GitHub Actions executa `flutter analyze`
   e `flutter test`, mais um workflow separado e opcional de E2E Playwright
   (`.github/workflows/web-e2e.yml`), ainda não obrigatório em branch protection. Antes de
-  PR/entrega relevante, rode também `flutter build web --release` localmente. `commitlint` e
-  ampliação do pipeline permanecem planejados.
+  PR/entrega relevante, rode também `flutter build web --release` localmente. `commitlint` já roda no CI como job dedicado em PRs (ver `.github/workflows/ci.yml`).
+  Ampliação do pipeline (ex.: `flutter build web` no CI) permanece planejada.
 - **Idioma**: código em EN, docs e mensagens ao usuário em PT-BR
 - **Branches**: `feat/`, `fix/`, `chore/`, `docs/` -> `main` (não há branch `develop` em uso)
 

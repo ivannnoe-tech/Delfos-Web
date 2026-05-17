@@ -463,8 +463,9 @@ Opcoes futuras, sem decisao de implementacao neste checkpoint:
 - Login/Auth real.
 - UI premium baseada nos mockups.
 - Responsividade mobile avancada.
-- CI minimo configurado com `flutter analyze` e `flutter test`; build web no CI e commitlint
-  permanecem como evolucao futura.
+- CI configurado com `flutter analyze`, `flutter test`, `commitlint` (job dedicado em PRs)
+  e markdown lint (ver `.github/workflows/ci.yml`). `flutter build web` no CI permanece
+  como evolucao futura. E2E Playwright (`.github/workflows/web-e2e.yml`) e opcional.
 
 ## 11. Validacao atual esperada
 

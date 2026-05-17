@@ -22,7 +22,7 @@ Para regras compartilhadas entre os dois repositórios (princípios, proibiçõe
 - `delfos-api/docs/security-checklist.md`
 - `.agents/skills/` quando a tarefa tiver skill específica
 
-Os arquivos `AGENTS.md` e `DESIGN.md` deste repositório só adicionam regras **específicas de Flutter Web** sobre as do `delfos-api`.
+Os arquivos `AGENTS.md` e `DESIGN.md` deste repositório só adicionam regras **específicas de Flutter Web** sobre as do `delfos-api`. Em caso de divergência, prevalecem as regras de `delfos-api/AGENTS.md`.
 
 ---
 

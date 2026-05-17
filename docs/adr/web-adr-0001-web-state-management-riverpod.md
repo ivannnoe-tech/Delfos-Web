@@ -2,6 +2,7 @@
 
 - **Status**: Accepted
 - **Data**: 2026-05-03
+- **Repositório**: delfos-web
 - **Fase impactada**: Frontend foundation
 
 ---
