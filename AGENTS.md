@@ -14,6 +14,8 @@ Para regras compartilhadas entre os dois repositórios (princípios, proibiçõe
 - `delfos-api/DESIGN.md`
 - `delfos-api/docs/architecture.md`
 - `delfos-api/docs/phase-1-scope.md`
+- `delfos-api/docs/phase-2-vision.md`
+- `delfos-api/docs/adr/adr-0024-phase-1-and-phase-2-definition.md`
 - `delfos-api/docs/data-access-policy.md`
 - `delfos-api/docs/components-strategy.md`
 - `delfos-api/docs/libraries-policy.md`
@@ -103,6 +105,14 @@ Detalhes em `docs/frontend-architecture.md`.
 | data_catalog / datasets | `features/data_catalog/` | Implementado — lista, busca, filtro, painel de detalhe |
 | data_catalog / query_definitions | `features/data_catalog/` | Implementado — lista, busca, filtro, painel com preview demo |
 | data_catalog / dashboard_definitions | `features/data_catalog/` | Implementado — lista, busca, filtro, painel com preview demo |
+| report_definitions | `features/report_definitions/` | Implementado — catálogo declarativo de report-definitions + builder declarativo |
+| runtime | `features/runtime/` | Implementado — Runtime Monitor Foundation (requisições de execução, dry-run, demo-execute; sem conector real) |
+| connections | `features/connections/` | Implementado — catálogo de fontes de dados declarativas |
+| credentials | `features/credentials/` | Implementado — catálogo de credenciais protegidas (referências, nunca o segredo) |
+| field_mappings | `features/field_mappings/` | Implementado — catálogo De-Para de campos declarativo |
+
+> Todas as features acima são declarativas/administrativas — não há execução
+> real de conector, query ou chamada a banco/API de cliente.
 
 ### Não implementado ainda
 
@@ -110,8 +120,7 @@ Detalhes em `docs/frontend-architecture.md`.
 
 - Tela de login / autenticação real (depende de JWT real no backend)
 - Dashboard runtime (renderização real de widgets com dados reais)
-- Report builder
-- Gestão de conexões, credenciais, datasets pela UI
+- Report runtime / execução real de relatório
 - White label / configurações de empresa
 - Exportações
 - Preferências de usuário
@@ -126,10 +135,11 @@ Se um widget novo é necessário em mais de uma tela, ele **nasce** em `lib/shar
 
 Catálogo completo em `docs/widget-catalog.md`.
 
-**Baseline Visual v0.1 obrigatório.** Toda tela nova ou alteração visual
-relevante deve seguir o **Baseline Visual v0.1** descrito em
-`docs/layout-base-reference.md` — baseline oficial, refinamento premium ainda
-em consolidação. Tela freestyle — fora do padrão de shell, grid e Design
+**Baseline Visual v1.0 obrigatório.** Toda tela nova ou alteração visual
+relevante deve seguir o **Baseline Visual v1.0** descrito em
+`docs/layout-base-reference.md` — baseline oficial, promovido de v0.1 para
+v1.0 em 2026-05-16; o refinamento premium fino segue como evolução pós-v1.0
+via tokens. Tela freestyle — fora do padrão de shell, grid e Design
 System — **exige validação humana explícita**. Alteração profunda do padrão
 visual premium é stop condition (ver seção 13).
 
@@ -155,17 +165,29 @@ Detalhes em `docs/chart-renderer.md`.
 
 ## 9. Estados visuais obrigatórios
 
-Os 5 estados canônicos de UI do produto são: **loading, empty, error, permission, success**.
-
-Toda tela com dados deve prever:
+**Mínimo obrigatório por tela de dados — 4 estados:** toda tela que consome
+dados deve implementar `loading`, `empty`, `error` e `permission`. Esses
+quatro são o piso inviolável (igual ao descrito em `CLAUDE.md`, `README.md` e
+`CONTRIBUTING.md`):
 
 - `loading` — `DelfosLoadingState`
 - `empty` — `DelfosEmptyState`
 - `error` — `DelfosErrorState`
 - `permission` — `DelfosPermissionState`
-- `success` — estado oficial de sucesso (ex.: resultado de preview/demo-execute concluído); hoje representado inline nas telas, com widget compartilhado dedicado planejado
 
-Páginas que dependem de configuração externa (ex: conexão de cliente) devem prever também o estado **configuração incompleta** (`DelfosConfigurationState`).
+**Existem 6 widgets de estado compartilhados** em
+`lib/shared/widgets/delfos_states.dart` — os 4 obrigatórios acima mais dois
+adicionais, aplicados quando o contexto pede:
+
+- `success` — `DelfosSuccessState`: estado oficial de sucesso (ex.: resultado
+  de preview/demo-execute concluído).
+- `configuração incompleta` — `DelfosConfigurationState`: para páginas que
+  dependem de configuração externa (ex.: conexão de cliente).
+
+Resumo: **4 estados são o mínimo obrigatório por tela de dados; 6 widgets de
+estado compartilhados existem** (os 4 + `DelfosSuccessState` +
+`DelfosConfigurationState`). Catálogo em `docs/widget-catalog.md` §5;
+descrição visual em `docs/design-system.md` §6.
 
 ---
 
