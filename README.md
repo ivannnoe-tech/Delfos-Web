@@ -4,18 +4,19 @@ Frontend do **Delfos Analytics** — aplicação Flutter Web que atualmente cons
 
 ## Estado atual
 
-O app usa `API_URL` e headers temporários (`DELFOS_ADMIN_KEY`, `DELFOS_TENANT_ID`, `DELFOS_ACTOR_ID`, `DELFOS_ACTOR_ROLE`) via `--dart-define` e lista catálogos foundation.
+O app usa `API_URL` e headers temporários (`DELFOS_ADMIN_KEY`, `DELFOS_TENANT_ID`, `DELFOS_ACTOR_ID`, `DELFOS_ACTOR_ROLE`) via `--dart-define` e consome a foundation administrativa/declarativa do `delfos-api`.
 
-Telas disponíveis:
+Após a **Execution Phase** a UX é uma foundation premium declarativa — toda metadata-only, sem runtime real. Resumo consolidado em [`docs/web-execution-phase-checkpoint.md`](./docs/web-execution-phase-checkpoint.md).
 
-- Fontes de dados declarativas em `/catalog/connections`.
-- Credenciais protegidas em `/catalog/credentials`.
-- De-Para declarativo em `/catalog/field-mappings`.
-- Builders declarativos de query/dashboard/report.
+- Catálogos declarativos: datasets, queries, dashboards, relatórios, conexões, credenciais, De-Para.
+- Catalog Hub (`/`) com health summary governado.
+- Builders declarativos interativos (drawers em abas) de query, dashboard e report — composição declarativa, sem execução real.
+- Semantic Foundation UX, Explainability UX e Template UX nos painéis de detalhe (governança, qualidade semântica, lineage declarativa, trust/readiness, preview e prontidão de template).
+- Premium States: skeleton de loading, empty/filtered-empty, error, permission e notices phase-safe.
 - Runtime Monitor Foundation com dry-run administrativo e demo-execute controlado em `/runtime/execution-requests`.
-- Consumo de previews demo.
+- Design System consolidado (`lib/shared/widgets/`), tema claro/escuro com toggle no topbar.
 
-**Não implementado** (foundation-phase): login/JWT/OAuth real, dashboard/report runtime final, exportação real, execução real, conector real ou chamada direta para banco/API de cliente.
+**Não implementado** (foundation-phase): login/JWT/OAuth real, runtime real de dashboard/report, renderização de widgets com dados reais, exportação real, execução real de query/SQL runtime, IA real, semantic/lineage/template engine real, connector dispatch real ou chamada direta para banco/API de cliente.
 
 ---
 
@@ -59,8 +60,10 @@ Pré-requisito: o `delfos-api` deve estar rodando localmente.
 
 Para o fluxo local validado no Windows com Flutter local em `.local-tools`, veja [`docs/local-development.md`](./docs/local-development.md).
 
-Para um checkpoint curto do estado atual da foundation web (catálogos, previews
-demo, responsividade e Design System Foundation), veja
+Para o checkpoint consolidado da Execution Phase (fases concluídas, garantias
+Phase 1 safe, validação e dívidas conhecidas), veja
+[`docs/web-execution-phase-checkpoint.md`](./docs/web-execution-phase-checkpoint.md).
+O checkpoint anterior da foundation permanece como registro histórico em
 [`docs/web-foundation-checkpoint.md`](./docs/web-foundation-checkpoint.md).
 
 ---
@@ -144,12 +147,17 @@ Features como `auth`, report runtime/export real, `white_label` e `preferences` 
 
 ### O que NÃO existe (foundation-phase)
 
+Os builders declarativos interativos, a UX semântica/explainability/template e os
+premium states **existem** (ver "Estado atual"). O que permanece **fora de escopo**
+da Fase 1:
+
 - Login/auth real (JWT, OAuth, bcrypt) — planejado, não iniciado
-- Dashboard builder interativo ou runtime real de widgets
-- Report runtime/export real
+- Runtime real de dashboard/report — renderização de widgets com dados reais
+- Report runtime / exportação real (PDF/Excel/CSV)
+- Execução real de query, SQL runtime ou dados de clientes
+- IA real, semantic engine real, lineage engine real, template engine real
+- Connector dispatch real / integração real com `delfos-connectors`
 - White-label, preferências de usuário
-- Execução real de query ou dados de clientes
-- Integração real com `delfos-connectors`
 
 ---
 

@@ -1,5 +1,11 @@
 # Web Foundation Checkpoint
 
+> **Registro histórico.** Este checkpoint descreve a foundation do `delfos-web`
+> *antes* da Execution Phase. O estado atual (UX premium declarativa: builders
+> interativos, semantic/explainability/template UX, premium states, theme
+> toggle) está em [`web-execution-phase-checkpoint.md`](./web-execution-phase-checkpoint.md).
+> Mantido como histórico do ponto de partida.
+>
 > Checkpoint curto do estado atual do `delfos-web` apos as melhorias de
 > catalogos, vinculos declarativos, readiness foundation, builders
 > declarativos, previews demo, responsividade e Design System Foundation.

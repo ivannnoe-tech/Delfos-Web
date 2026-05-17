@@ -91,22 +91,24 @@ Detalhes em `docs/frontend-architecture.md`.
 
 ## 5. Estado atual da UI
 
-> A interface atual é uma foundation técnica funcional — não o design visual final do produto.  
-> Tokens, cores e layout base estão definidos em `DESIGN.md`, mas a experiência visual completa  
-> (tipografia, espaçamentos, micro-interações, telas de onboarding, etc.) será refinada em ciclos  
-> posteriores. Não tomar decisões de design como definitivas com base no estado atual da tela.
+> Após a **Execution Phase** a interface é uma foundation premium declarativa —
+> Design System consolidado, builders interativos, UX semântica/explainability/
+> template e premium states. Tudo permanece **metadata-only / Phase 1 safe**:
+> nenhuma execução real, runtime real, SQL, dispatch, decrypt, IA ou template
+> engine. Checkpoint consolidado: `docs/web-execution-phase-checkpoint.md`.
 
 ### Telas e features implementadas
 
 | Feature | Tela / Caminho | Status |
 |---|---|---|
-| home | `features/home/` | Implementado — placeholder |
+| home | `features/home/` | Implementado — Catalog Hub com health summary governado |
 | api_status | `features/api_status/` | Implementado — healthcheck da API |
 | data_catalog / datasets | `features/data_catalog/` | Implementado — lista, busca, filtro, painel de detalhe |
-| data_catalog / query_definitions | `features/data_catalog/` | Implementado — lista, busca, filtro, painel com preview demo |
-| data_catalog / dashboard_definitions | `features/data_catalog/` | Implementado — lista, busca, filtro, painel com preview demo |
-| report_definitions | `features/report_definitions/` | Implementado — catálogo declarativo de report-definitions + builder declarativo |
-| runtime | `features/runtime/` | Implementado — Runtime Monitor Foundation (requisições de execução, dry-run, demo-execute; sem conector real) |
+| data_catalog / query_definitions | `features/data_catalog/` | Implementado — catálogo + builder declarativo em abas + preview demo |
+| data_catalog / dashboard_definitions | `features/data_catalog/` | Implementado — catálogo + builder declarativo em abas + preview demo |
+| report_definitions | `features/report_definitions/` | Implementado — catálogo + builder declarativo |
+| templates | `features/templates/` | Implementado — Template UX (readiness/preview/badges/domínio); seções compostas nos detail panels |
+| runtime | `features/runtime/` | Implementado — Runtime Monitor Foundation (dry-run, demo-execute; sem conector real) |
 | connections | `features/connections/` | Implementado — catálogo de fontes de dados declarativas |
 | credentials | `features/credentials/` | Implementado — catálogo de credenciais protegidas (referências, nunca o segredo) |
 | field_mappings | `features/field_mappings/` | Implementado — catálogo De-Para de campos declarativo |
@@ -114,16 +116,33 @@ Detalhes em `docs/frontend-architecture.md`.
 > Todas as features acima são declarativas/administrativas — não há execução
 > real de conector, query ou chamada a banco/API de cliente.
 
+### Camadas compartilhadas da Execution Phase (não recriar)
+
+Estas famílias de widgets já existem em `lib/shared/widgets/` — agentes **não
+devem recriá-las**; evoluir as existentes:
+
+- `semantic/` — governança, qualidade semântica, lineage declarativa, badges.
+- `explainability/` — trust checklist, review readiness, risco, relacionamentos.
+- `template/` — readiness, preview, badges, domínio, blocos reutilizáveis.
+- `states/` — premium empty, filtered-empty, phase-safe notice, future-ready,
+  onboarding hint, catalog skeleton, permission explanation.
+- Theme toggle (light/dark) via `themeModeProvider` + topbar — já existe.
+
+> Nota: `OnboardingHintCard`, `FutureReadyState` e `PermissionExplanationState`
+> existem e estão exportados, mas ainda não foram aplicados em telas — reservados
+> para uma iteração de UX dedicada. Não recriar; aplicar quando houver ponto
+> seguro e validação visual.
+
 ### Não implementado ainda
 
 **Não criar sem autorização explícita:**
 
 - Tela de login / autenticação real (depende de JWT real no backend)
 - Dashboard runtime (renderização real de widgets com dados reais)
-- Report runtime / execução real de relatório
+- Report runtime / execução real de relatório / exportação real
 - White label / configurações de empresa
-- Exportações
 - Preferências de usuário
+- IA real, semantic/lineage/template engine real, connector dispatch real
 
 ---
 

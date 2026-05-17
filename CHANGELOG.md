@@ -43,10 +43,37 @@ O formato segue a ideia do Keep a Changelog e usa versionamento semântico quand
   `docs/e2e-web-testing.md`.
 - Suíte E2E integrada `e2e:web:integrated` (API + Web) com smoke de boot,
   rotas, runtime e abertura/fechamento de builder/modal.
+- **Execution Phase — UX foundation premium (declarativa, metadata-only).**
+  Conjunto de fases de evolução de UX concluídas sobre o Baseline Visual v1.0,
+  todas Phase 1 safe: sem runtime real, execução real, SQL runtime, connector
+  dispatch, decrypt, IA real ou template engine real. ADR-0021/ADR-0022
+  permanecem `Proposed`. Checkpoint consolidado:
+  `docs/web-execution-phase-checkpoint.md`.
+  - Design System Consolidation — primitivas, skeletons e tokens consolidados.
+  - Dashboard Builder Evolution — builder em drawer com abas.
+  - Semantic Analytics / Query Builder — builder semântico declarativo.
+  - Semantic Foundation UX — `lib/shared/widgets/semantic/` (governança,
+    qualidade semântica, lineage declarativa, badges).
+  - Catalog Experience — Catalog Hub com health summary governado.
+  - Explainability UX — `lib/shared/widgets/explainability/` (trust checklist,
+    review readiness, risco semântico, relacionamentos).
+  - Template UX — `lib/features/templates/` + `lib/shared/widgets/template/`
+    (readiness, preview, badges, domínio, blocos reutilizáveis); seções
+    compostas nos detail panels.
+  - Premium States — `lib/shared/widgets/states/` (premium empty,
+    filtered-empty, phase-safe notice, future-ready, onboarding hint, catalog
+    skeleton, permission explanation, inline loader).
+  - Theme toggle light/dark via `themeModeProvider` + botão no topbar.
 
 ### Changed
 
-- N/A
+- Maintenance Checkpoint: `report_definition_detail_panel`,
+  `query_definition_form_drawer` e `dashboard_definition_form_drawer` quebrados
+  em sub-widgets de seção/aba — todos abaixo de 450 linhas, nenhum arquivo
+  acima de 600. Overflow de ~13px no header da sidebar colapsada corrigido.
+- Visual QA Checkpoint: varredura visual light/dark das telas de catálogo,
+  builders, sidebar (expandida/colapsada) e premium states — sem overflow,
+  contraste aprovado nos dois temas.
 
 ### Fixed
 
