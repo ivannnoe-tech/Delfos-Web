@@ -3,7 +3,7 @@
 > Status: catálogo inicial. Deve ser atualizado quando novos componentes compartilhados forem criados.
 >
 > Como esses widgets compõem o layout base das telas: ver
-> `docs/layout-base-reference.md` (referência visual em consolidação).
+> `docs/layout-base-reference.md` (**Baseline Visual v1.0**, oficial).
 
 ---
 

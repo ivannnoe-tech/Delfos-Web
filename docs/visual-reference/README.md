@@ -41,7 +41,9 @@ aplicação.
 
 ## Plano de aplicação
 
-A aplicação visual segue as Fases A-G descritas em
-[`../layout-base-reference.md`](../layout-base-reference.md) §5.2. Cada fase é
-PR próprio, com revisão humana — alteração profunda do padrão visual é stop
-condition (`delfos-api/docs/agent-stop-conditions.md`).
+A aplicação visual ocorreu nas Fases A-G, concluídas e revisadas pela
+Baseline Visual v1.0 Review (2026-05-16). O resumo está em
+[`../layout-base-reference.md`](../layout-base-reference.md) §5.2 e o registro
+histórico detalhado fase a fase, no [`../../CHANGELOG.md`](../../CHANGELOG.md).
+Cada fase foi um PR próprio, com revisão humana — alteração profunda do padrão
+visual é stop condition (`delfos-api/docs/agent-stop-conditions.md`).

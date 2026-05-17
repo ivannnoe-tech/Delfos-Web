@@ -188,8 +188,10 @@ explícita antes do Review v1.0:
 
 ## 16. Dívidas técnicas / divergências
 
-- [ ] Arquivos grandes inventariados: > 500 linhas exigem refatoração ou
-      justificativa documentada; > 300 linhas (web) revisados.
+- [ ] Arquivos grandes inventariados conforme `AGENTS.md` §11 / canônico
+      `delfos-api/docs/quality-checklist.md` §0.1: 451–600 linhas exigem
+      justificativa documentada; acima de 600 é proibido sem validação humana;
+      > 300 linhas (web) revisados.
 - [ ] Dialogs grandes (builders) — avaliar se Phase E.1 (refatoração de
       dialogs) deve preceder o Review v1.0.
 - [ ] Divergências conhecidas contra `delfos-app.html` listadas e classificadas

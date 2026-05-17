@@ -186,9 +186,9 @@ Ver `docs/design-system.md` e `docs/widget-catalog.md`.
 Features devem usar componentes compartilhados para botoes, cards, estados, badges e superficies comuns.
 
 A referencia visual oficial das telas (shell, grid, composicao do layout) e
-`docs/layout-base-reference.md` — referencia em consolidacao: e o padrao que
-toda tela nova/alterada deve seguir, com detalhes finais ainda sendo
-consolidados.
+`docs/layout-base-reference.md` — **Baseline Visual v1.0** (promovido em
+2026-05-16): e o padrao oficial que toda tela nova/alterada deve seguir. O
+refinamento premium fino evolui como pos-v1.0 via tokens.
 
 ---
 
@@ -244,7 +244,13 @@ O alvo operacional atual e Flutter Web JS. Wasm fica planejado/futuro e experime
 
 ## 12. Arquivos grandes
 
-- > 300 linhas: avaliar extracao.
-- > 500 linhas: refatorar ou justificar.
+Fonte canonica da regra: `delfos-api/docs/quality-checklist.md` §0.1 (ver
+tambem `AGENTS.md` §11 deste repositorio). **600 linhas e o limite maximo
+absoluto, nao uma meta.**
+
+- ate 300 linhas: alvo.
+- 301-450 linhas: permitido; avaliar extracao por responsabilidade.
+- 451-600 linhas: permitido com justificativa objetiva no relatorio da tarefa.
+- acima de 600 linhas: proibido criar/aumentar sem validacao humana explicita.
 
 Quebrar paginas grandes em `presentation/widgets/`.

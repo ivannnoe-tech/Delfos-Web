@@ -78,22 +78,16 @@ Componentes iniciais:
 
 ## 6. Estados
 
-Os 6 estados compartilhados vivem em `lib/shared/widgets/delfos_states.dart`
-e dividem o mesmo container interno (card de superfície com borda hairline,
-chip de ícone tonal, título e descrição hierárquicos, ação opcional):
+**4 estados são o mínimo obrigatório por tela de dados** (`loading`, `empty`,
+`error`, `permission`); **existem 6 widgets de estado compartilhados** — os 4
+obrigatórios mais `DelfosSuccessState` e `DelfosConfigurationState`. Todos
+vivem em `lib/shared/widgets/delfos_states.dart` e dividem o mesmo container
+interno.
 
-- `DelfosLoadingState`
-- `DelfosEmptyState`
-- `DelfosErrorState`
-- `DelfosPermissionState`
-- `DelfosConfigurationState`
-- `DelfosSuccessState`
-
-Feedback transitório usa `DelfosToast` (`lib/shared/widgets/delfos_toast.dart`):
-toast flutuante com tons `success`/`info`/`warning`/`danger`, API auxiliar
-`showSuccess`/`showError`/`showInfo`/`showWarning`. A mensagem deve chegar já
-sanitizada — o toast nunca renderiza segredos, tokens, senhas ou connection
-strings. Detalhes em `docs/widget-catalog.md` §5/§5.1.
+A descrição completa dos 6 widgets de estado e de `DelfosToast` (feedback
+transitório) é mantida em **`docs/widget-catalog.md` §5/§5.1** — esta seção é
+apenas um ponteiro para evitar duplicação. Ver também `AGENTS.md` §9 para a
+regra de obrigatoriedade.
 
 ---
 
@@ -176,12 +170,13 @@ Monitor) e correções pequenas de acessibilidade/foco (estado `selected` da
 sidebar e ação de limpar do `CatalogSearchField` como botão acessível). O
 tema claro permanece primário; o claro/escuro do shell vive em canvas, então
 a confirmação visual de claro/escuro continua um check humano. Detalhes em
-`docs/layout-base-reference.md` §5.2 (Fase G) e `docs/widget-catalog.md` §9.
+`docs/widget-catalog.md` §9 e no registro histórico das Fases A–G.3 do
+`CHANGELOG.md`.
 
 A Fase G.1 reforçou a semântica de overlays: `DelfosModal`/`DelfosDrawer`
 expõem o título como cabeçalho acessível (`Semantics(header: true)`),
 `DelfosToast` virou live region (`Semantics(liveRegion: true)`) com a faixa
 de acento decorativa fora da árvore de semântica (`ExcludeSemantics`), e a
 cobertura de feedback/builder foi ampliada em `flutter test` e E2E. Sem
-mudança de API pública. Detalhes em `docs/layout-base-reference.md` §5.2
-(Fase G.1), `docs/widget-catalog.md` §9.1 e `docs/e2e-web-testing.md` §9.3-9.4.
+mudança de API pública. Detalhes em `docs/widget-catalog.md` §9.1,
+`docs/e2e-web-testing.md` §9.3-9.4 e no `CHANGELOG.md` (Fases A–G.3).
