@@ -12,10 +12,12 @@ test.describe('App boot', () => {
 
     await enableSemantics(page);
 
-    // The home page content rendered inside the base layout.
+    // The home page content rendered inside the base layout. The catalog
+    // hub title is the stable anchor — present even when the API is
+    // unavailable (the page still renders its scaffold + error state).
     await expect
       .poll(() => accessibleText(page), { timeout: 20_000 })
-      .toContain('Base técnica');
+      .toContain('Catálogo Analítico');
 
     // The app shell top bar is present (its environment badge is the stable
     // semantics anchor; the sidebar is canvas-painted, not in the a11y tree).
