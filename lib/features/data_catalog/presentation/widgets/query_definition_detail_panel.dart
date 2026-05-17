@@ -8,6 +8,12 @@ import '../../../../shared/widgets/semantic/certification_badge.dart';
 import '../../../../shared/widgets/semantic/governance_status_badge.dart';
 import '../../../../shared/widgets/semantic/ownership_badge.dart';
 import '../../../../shared/widgets/semantic/semantic_quality_indicator.dart';
+import '../../../../shared/widgets/explainability/asset_explanation_text.dart';
+import '../../../../shared/widgets/explainability/asset_relationship_chips.dart';
+import '../../../../shared/widgets/explainability/asset_trust_checklist.dart';
+import '../../../../shared/widgets/explainability/governance_status_help.dart';
+import '../../../../shared/widgets/explainability/review_readiness_card.dart';
+import '../../../../shared/widgets/explainability/semantic_risk_explanation.dart';
 import '../../../../shared/widgets/semantic/semantic_warning_card.dart';
 import '../../domain/query_definition.dart';
 import 'query_definition_preview_section.dart';
@@ -175,6 +181,64 @@ class _QueryDefinitionDetailPanelState
               description: widget.definition.description,
               status: widget.definition.status,
               tags: widget.definition.tags,
+            ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Explicabilidade',
+          children: [
+            AssetExplanationText(
+              text: AssetExplanationText.forQuery(
+                name: widget.definition.name,
+                status: widget.definition.status,
+                metricCount: widget.definition.metricCount,
+                dimensionCount: widget.definition.dimensionCount,
+                filterCount: widget.definition.filterCount,
+                description: widget.definition.description,
+              ),
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            AssetRelationshipChips(
+              dependsOn: [
+                AssetRelationshipChips.datasetDep(widget.definition.datasetId),
+              ],
+              usedBy: [
+                AssetRelationshipChips.dashboardUsage(0),
+                AssetRelationshipChips.reportUsage(0),
+              ],
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            GovernanceStatusHelp(status: widget.definition.status),
+            const SizedBox(height: DelfosSpacing.md),
+            AssetTrustChecklist(
+              assetName: widget.definition.name,
+              criteria: AssetTrustChecklist.forQuery(
+                description: widget.definition.description,
+                status: widget.definition.status,
+                metricCount: widget.definition.metricCount,
+                dimensionCount: widget.definition.dimensionCount,
+                datasetId: widget.definition.datasetId,
+                tags: widget.definition.tags,
+              ),
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            ReviewReadinessCard(
+              criteria: ReviewReadinessCard.forQuery(
+                description: widget.definition.description,
+                status: widget.definition.status,
+                metricCount: widget.definition.metricCount,
+                dimensionCount: widget.definition.dimensionCount,
+                datasetId: widget.definition.datasetId,
+                tags: widget.definition.tags,
+              ),
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            SemanticRiskExplanation(
+              risks: SemanticRiskExplanation.forEntity(
+                description: widget.definition.description,
+                status: widget.definition.status,
+                tags: widget.definition.tags,
+              ),
             ),
           ],
         ),

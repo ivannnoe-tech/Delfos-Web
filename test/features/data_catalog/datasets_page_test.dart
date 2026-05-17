@@ -104,7 +104,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Sem mapeamentos'), findsOneWidget);
+    expect(find.text('Sem mapeamentos'), findsAtLeast(1));
     expect(
       find.text('Sem mapeamentos para este dataset no contrato atual.'),
       findsOneWidget,

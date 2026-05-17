@@ -7,6 +7,12 @@ import '../../../../shared/widgets/semantic/ownership_badge.dart';
 import '../../../../shared/widgets/semantic/certification_badge.dart';
 import '../../../../shared/widgets/semantic/semantic_quality_indicator.dart';
 import '../../../../shared/widgets/semantic/semantic_warning_card.dart';
+import '../../../../shared/widgets/explainability/asset_explanation_text.dart';
+import '../../../../shared/widgets/explainability/asset_relationship_chips.dart';
+import '../../../../shared/widgets/explainability/asset_trust_checklist.dart';
+import '../../../../shared/widgets/explainability/governance_status_help.dart';
+import '../../../../shared/widgets/explainability/review_readiness_card.dart';
+import '../../../../shared/widgets/explainability/semantic_risk_explanation.dart';
 import '../../domain/dashboard_definition.dart';
 import 'dashboard_definition_readiness_sections.dart';
 import 'dashboard_preview_demo_panel.dart';
@@ -148,6 +154,61 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
               description: definition.description,
               status: definition.status,
               tags: definition.tags,
+            ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Explicabilidade',
+          children: [
+            AssetExplanationText(
+              text: AssetExplanationText.forDashboard(
+                name: definition.name,
+                status: definition.status,
+                widgetCount: definition.widgetCount,
+                sectionCount: definition.sectionCount,
+                description: definition.description,
+              ),
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            AssetRelationshipChips(
+              dependsOn: [
+                AssetRelationshipChips.queryUsage(definition.widgetCount),
+              ],
+              usedBy: [
+                AssetRelationshipChips.reportUsage(0),
+              ],
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            GovernanceStatusHelp(status: definition.status),
+            const SizedBox(height: DelfosSpacing.md),
+            AssetTrustChecklist(
+              assetName: definition.name,
+              criteria: [
+                TrustCriterion(label: 'Descrição definida', met: definition.description != null && definition.description!.isNotEmpty),
+                TrustCriterion(label: 'Status ativo', met: definition.status == 'active'),
+                TrustCriterion(label: 'Widgets declarados', met: definition.widgetCount > 0),
+                TrustCriterion(label: 'Seções definidas', met: definition.sectionCount > 0),
+                TrustCriterion(label: 'Tags definidas', met: definition.tags.isNotEmpty),
+                TrustCriterion(label: 'Não deprecado', met: definition.status != 'deprecated' && definition.status != 'archived'),
+              ],
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            ReviewReadinessCard(
+              criteria: [
+                ReadinessCriterion(label: 'Descrição preenchida', met: definition.description != null && definition.description!.isNotEmpty, action: 'Adicione uma descrição'),
+                ReadinessCriterion(label: 'Status definido', met: definition.status != 'draft', action: 'Altere o status'),
+                ReadinessCriterion(label: 'Widgets declarados', met: definition.widgetCount > 0, action: 'Adicione widgets'),
+                ReadinessCriterion(label: 'Seções definidas', met: definition.sectionCount > 0, action: 'Defina seções'),
+                ReadinessCriterion(label: 'Tags definidas', met: definition.tags.isNotEmpty, action: 'Adicione tags'),
+              ],
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            SemanticRiskExplanation(
+              risks: SemanticRiskExplanation.forEntity(
+                description: definition.description,
+                status: definition.status,
+                tags: definition.tags,
+              ),
             ),
           ],
         ),

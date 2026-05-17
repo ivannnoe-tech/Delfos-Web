@@ -8,6 +8,12 @@ import '../../../../shared/widgets/semantic/governance_status_badge.dart';
 import '../../../../shared/widgets/semantic/ownership_badge.dart';
 import '../../../../shared/widgets/semantic/semantic_quality_indicator.dart';
 import '../../../../shared/widgets/semantic/semantic_type_badge.dart';
+import '../../../../shared/widgets/explainability/asset_explanation_text.dart';
+import '../../../../shared/widgets/explainability/asset_relationship_chips.dart';
+import '../../../../shared/widgets/explainability/asset_trust_checklist.dart';
+import '../../../../shared/widgets/explainability/governance_status_help.dart';
+import '../../../../shared/widgets/explainability/review_readiness_card.dart';
+import '../../../../shared/widgets/explainability/semantic_risk_explanation.dart';
 import '../../../../shared/widgets/semantic/semantic_warning_card.dart';
 import '../../domain/dataset.dart';
 import 'dataset_field_mappings_section.dart';
@@ -136,6 +142,63 @@ class DatasetDetailPanel extends StatelessWidget {
               const SizedBox(height: DelfosSpacing.md),
             ],
             ..._buildSemanticWarnings(dataset),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Explicabilidade',
+          children: [
+            AssetExplanationText(
+              text: AssetExplanationText.forDataset(
+                name: dataset.name,
+                status: dataset.status,
+                fieldCount: dataset.fieldCount,
+                tags: dataset.tags,
+                description: dataset.description,
+                sourceType: dataset.sourceType,
+                connectionId: dataset.connectionId,
+              ),
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            AssetRelationshipChips(
+              dependsOn: [
+                AssetRelationshipChips.connectionDep(dataset.connectionId),
+              ],
+              usedBy: [
+                AssetRelationshipChips.fieldMappingUsage(0),
+                AssetRelationshipChips.queryUsage(0),
+              ],
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            GovernanceStatusHelp(status: dataset.status),
+            const SizedBox(height: DelfosSpacing.md),
+            AssetTrustChecklist(
+              assetName: dataset.name,
+              criteria: AssetTrustChecklist.forDataset(
+                description: dataset.description,
+                status: dataset.status,
+                fieldCount: dataset.fieldCount,
+                tags: dataset.tags,
+                connectionId: dataset.connectionId,
+              ),
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            ReviewReadinessCard(
+              criteria: ReviewReadinessCard.forDataset(
+                description: dataset.description,
+                status: dataset.status,
+                fieldCount: dataset.fieldCount,
+                tags: dataset.tags,
+                connectionId: dataset.connectionId,
+              ),
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            SemanticRiskExplanation(
+              risks: SemanticRiskExplanation.forEntity(
+                description: dataset.description,
+                status: dataset.status,
+                tags: dataset.tags,
+              ),
+            ),
           ],
         ),
         CatalogDetailSection(

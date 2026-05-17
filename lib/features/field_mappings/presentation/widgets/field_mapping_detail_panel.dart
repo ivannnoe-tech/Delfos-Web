@@ -5,6 +5,10 @@ import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../../../shared/widgets/semantic/semantic_type_badge.dart';
 import '../../../../shared/widgets/semantic/governance_status_badge.dart';
 import '../../../../shared/widgets/semantic/semantic_warning_card.dart';
+import '../../../../shared/widgets/explainability/asset_explanation_text.dart';
+import '../../../../shared/widgets/explainability/asset_relationship_chips.dart';
+import '../../../../shared/widgets/explainability/governance_status_help.dart';
+import '../../../../shared/widgets/explainability/semantic_risk_explanation.dart';
 import '../../domain/field_mapping.dart';
 
 class FieldMappingDetailPanel extends StatelessWidget {
@@ -137,6 +141,31 @@ class FieldMappingDetailPanel extends StatelessWidget {
             ...SemanticWarningCard.forEntity(
               status: mapping.status,
               tags: const [],
+            ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Explicabilidade',
+          children: [
+            AssetExplanationText(
+              text: '${mapping.safeTargetField} é um mapeamento de campo ${mapping.status == 'active' ? 'ativo' : 'inativo'} do dataset ${mapping.datasetKey}. Tipo destino: ${mapping.targetType}.${mapping.transform != null ? ' Transform: ${mapping.transform}.' : ''}',
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            AssetRelationshipChips(
+              dependsOn: [
+                AssetRelationshipChips.datasetDep(mapping.datasetKey),
+                AssetRelationshipChips.connectionDep(mapping.connectionId),
+              ],
+              usedBy: const [],
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            GovernanceStatusHelp(status: mapping.status),
+            const SizedBox(height: DelfosSpacing.md),
+            SemanticRiskExplanation(
+              risks: SemanticRiskExplanation.forEntity(
+                status: mapping.status,
+                tags: const [],
+              ),
             ),
           ],
         ),
