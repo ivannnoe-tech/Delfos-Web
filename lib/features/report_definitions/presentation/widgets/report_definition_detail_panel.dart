@@ -17,6 +17,7 @@ import '../../../../shared/widgets/explainability/review_readiness_card.dart';
 import '../../../../shared/widgets/explainability/semantic_risk_explanation.dart';
 import '../../../data_catalog/domain/dashboard_definition.dart';
 import '../../../data_catalog/domain/query_definition.dart';
+import '../../../templates/presentation/widgets/report_template_section.dart';
 import '../../domain/report_definition.dart';
 
 class ReportDefinitionDetailPanel extends StatelessWidget {
@@ -238,7 +239,9 @@ class ReportDefinitionDetailPanel extends StatelessWidget {
             AssetRelationshipChips(
               dependsOn: [
                 AssetRelationshipChips.queryUsage(query != null ? 1 : 0),
-                AssetRelationshipChips.dashboardUsage(dashboard != null ? 1 : 0),
+                AssetRelationshipChips.dashboardUsage(
+                  dashboard != null ? 1 : 0,
+                ),
               ],
               usedBy: const [],
             ),
@@ -248,24 +251,72 @@ class ReportDefinitionDetailPanel extends StatelessWidget {
             AssetTrustChecklist(
               assetName: definition.name,
               criteria: [
-                TrustCriterion(label: 'Descrição definida', met: definition.description != null && definition.description!.isNotEmpty),
-                TrustCriterion(label: 'Status ativo', met: definition.status == 'active'),
-                TrustCriterion(label: 'Query vinculada', met: definition.queryDefinitionId != null),
-                TrustCriterion(label: 'Seções declaradas', met: definition.sectionCount > 0),
-                TrustCriterion(label: 'Blocos declarados', met: definition.blockCount > 0),
-                TrustCriterion(label: 'Tags definidas', met: definition.tags.isNotEmpty),
-                TrustCriterion(label: 'Não deprecado', met: definition.status != 'deprecated' && definition.status != 'archived'),
+                TrustCriterion(
+                  label: 'Descrição definida',
+                  met: definition.description != null &&
+                      definition.description!.isNotEmpty,
+                ),
+                TrustCriterion(
+                  label: 'Status ativo',
+                  met: definition.status == 'active',
+                ),
+                TrustCriterion(
+                  label: 'Query vinculada',
+                  met: definition.queryDefinitionId != null,
+                ),
+                TrustCriterion(
+                  label: 'Seções declaradas',
+                  met: definition.sectionCount > 0,
+                ),
+                TrustCriterion(
+                  label: 'Blocos declarados',
+                  met: definition.blockCount > 0,
+                ),
+                TrustCriterion(
+                  label: 'Tags definidas',
+                  met: definition.tags.isNotEmpty,
+                ),
+                TrustCriterion(
+                  label: 'Não deprecado',
+                  met: definition.status != 'deprecated' &&
+                      definition.status != 'archived',
+                ),
               ],
             ),
             const SizedBox(height: DelfosSpacing.md),
             ReviewReadinessCard(
               criteria: [
-                ReadinessCriterion(label: 'Descrição preenchida', met: definition.description != null && definition.description!.isNotEmpty, action: 'Adicione uma descrição'),
-                ReadinessCriterion(label: 'Status definido', met: definition.status != 'draft', action: 'Altere o status'),
-                ReadinessCriterion(label: 'Query vinculada', met: definition.queryDefinitionId != null, action: 'Vincule uma query'),
-                ReadinessCriterion(label: 'Seções declaradas', met: definition.sectionCount > 0, action: 'Defina seções'),
-                ReadinessCriterion(label: 'Blocos declarados', met: definition.blockCount > 0, action: 'Adicione blocos'),
-                ReadinessCriterion(label: 'Tags definidas', met: definition.tags.isNotEmpty, action: 'Adicione tags'),
+                ReadinessCriterion(
+                  label: 'Descrição preenchida',
+                  met: definition.description != null &&
+                      definition.description!.isNotEmpty,
+                  action: 'Adicione uma descrição',
+                ),
+                ReadinessCriterion(
+                  label: 'Status definido',
+                  met: definition.status != 'draft',
+                  action: 'Altere o status',
+                ),
+                ReadinessCriterion(
+                  label: 'Query vinculada',
+                  met: definition.queryDefinitionId != null,
+                  action: 'Vincule uma query',
+                ),
+                ReadinessCriterion(
+                  label: 'Seções declaradas',
+                  met: definition.sectionCount > 0,
+                  action: 'Defina seções',
+                ),
+                ReadinessCriterion(
+                  label: 'Blocos declarados',
+                  met: definition.blockCount > 0,
+                  action: 'Adicione blocos',
+                ),
+                ReadinessCriterion(
+                  label: 'Tags definidas',
+                  met: definition.tags.isNotEmpty,
+                  action: 'Adicione tags',
+                ),
               ],
             ),
             const SizedBox(height: DelfosSpacing.md),
@@ -275,6 +326,16 @@ class ReportDefinitionDetailPanel extends StatelessWidget {
                 status: definition.status,
                 tags: definition.tags,
               ),
+            ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Templates',
+          children: [
+            ReportTemplateSection(
+              definition: definition,
+              query: query,
+              dashboard: dashboard,
             ),
           ],
         ),

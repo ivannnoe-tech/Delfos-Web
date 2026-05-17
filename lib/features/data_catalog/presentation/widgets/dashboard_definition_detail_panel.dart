@@ -13,6 +13,7 @@ import '../../../../shared/widgets/explainability/asset_trust_checklist.dart';
 import '../../../../shared/widgets/explainability/governance_status_help.dart';
 import '../../../../shared/widgets/explainability/review_readiness_card.dart';
 import '../../../../shared/widgets/explainability/semantic_risk_explanation.dart';
+import '../../../templates/presentation/widgets/dashboard_template_section.dart';
 import '../../domain/dashboard_definition.dart';
 import 'dashboard_definition_readiness_sections.dart';
 import 'dashboard_preview_demo_panel.dart';
@@ -140,12 +141,31 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
             const SizedBox(height: DelfosSpacing.md),
             SemanticQualityIndicator(
               criteria: [
-                QualityCriterion(label: 'Nome definido', met: definition.name.isNotEmpty),
-                QualityCriterion(label: 'Descrição preenchida', met: definition.description != null && definition.description!.isNotEmpty),
-                QualityCriterion(label: 'Status ativo', met: definition.status == 'active'),
-                QualityCriterion(label: 'Widgets declarados', met: definition.widgetCount > 0),
-                QualityCriterion(label: 'Seções definidas', met: definition.sectionCount > 0),
-                QualityCriterion(label: 'Tags definidas', met: definition.tags.isNotEmpty),
+                QualityCriterion(
+                  label: 'Nome definido',
+                  met: definition.name.isNotEmpty,
+                ),
+                QualityCriterion(
+                  label: 'Descrição preenchida',
+                  met: definition.description != null &&
+                      definition.description!.isNotEmpty,
+                ),
+                QualityCriterion(
+                  label: 'Status ativo',
+                  met: definition.status == 'active',
+                ),
+                QualityCriterion(
+                  label: 'Widgets declarados',
+                  met: definition.widgetCount > 0,
+                ),
+                QualityCriterion(
+                  label: 'Seções definidas',
+                  met: definition.sectionCount > 0,
+                ),
+                QualityCriterion(
+                  label: 'Tags definidas',
+                  met: definition.tags.isNotEmpty,
+                ),
               ],
               showChecklist: true,
             ),
@@ -184,22 +204,63 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
             AssetTrustChecklist(
               assetName: definition.name,
               criteria: [
-                TrustCriterion(label: 'Descrição definida', met: definition.description != null && definition.description!.isNotEmpty),
-                TrustCriterion(label: 'Status ativo', met: definition.status == 'active'),
-                TrustCriterion(label: 'Widgets declarados', met: definition.widgetCount > 0),
-                TrustCriterion(label: 'Seções definidas', met: definition.sectionCount > 0),
-                TrustCriterion(label: 'Tags definidas', met: definition.tags.isNotEmpty),
-                TrustCriterion(label: 'Não deprecado', met: definition.status != 'deprecated' && definition.status != 'archived'),
+                TrustCriterion(
+                  label: 'Descrição definida',
+                  met: definition.description != null &&
+                      definition.description!.isNotEmpty,
+                ),
+                TrustCriterion(
+                  label: 'Status ativo',
+                  met: definition.status == 'active',
+                ),
+                TrustCriterion(
+                  label: 'Widgets declarados',
+                  met: definition.widgetCount > 0,
+                ),
+                TrustCriterion(
+                  label: 'Seções definidas',
+                  met: definition.sectionCount > 0,
+                ),
+                TrustCriterion(
+                  label: 'Tags definidas',
+                  met: definition.tags.isNotEmpty,
+                ),
+                TrustCriterion(
+                  label: 'Não deprecado',
+                  met: definition.status != 'deprecated' &&
+                      definition.status != 'archived',
+                ),
               ],
             ),
             const SizedBox(height: DelfosSpacing.md),
             ReviewReadinessCard(
               criteria: [
-                ReadinessCriterion(label: 'Descrição preenchida', met: definition.description != null && definition.description!.isNotEmpty, action: 'Adicione uma descrição'),
-                ReadinessCriterion(label: 'Status definido', met: definition.status != 'draft', action: 'Altere o status'),
-                ReadinessCriterion(label: 'Widgets declarados', met: definition.widgetCount > 0, action: 'Adicione widgets'),
-                ReadinessCriterion(label: 'Seções definidas', met: definition.sectionCount > 0, action: 'Defina seções'),
-                ReadinessCriterion(label: 'Tags definidas', met: definition.tags.isNotEmpty, action: 'Adicione tags'),
+                ReadinessCriterion(
+                  label: 'Descrição preenchida',
+                  met: definition.description != null &&
+                      definition.description!.isNotEmpty,
+                  action: 'Adicione uma descrição',
+                ),
+                ReadinessCriterion(
+                  label: 'Status definido',
+                  met: definition.status != 'draft',
+                  action: 'Altere o status',
+                ),
+                ReadinessCriterion(
+                  label: 'Widgets declarados',
+                  met: definition.widgetCount > 0,
+                  action: 'Adicione widgets',
+                ),
+                ReadinessCriterion(
+                  label: 'Seções definidas',
+                  met: definition.sectionCount > 0,
+                  action: 'Defina seções',
+                ),
+                ReadinessCriterion(
+                  label: 'Tags definidas',
+                  met: definition.tags.isNotEmpty,
+                  action: 'Adicione tags',
+                ),
               ],
             ),
             const SizedBox(height: DelfosSpacing.md),
@@ -210,6 +271,12 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
                 tags: definition.tags,
               ),
             ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Templates',
+          children: [
+            DashboardTemplateSection(definition: definition),
           ],
         ),
         CatalogDetailSection(

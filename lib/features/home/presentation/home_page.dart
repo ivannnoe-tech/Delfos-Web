@@ -6,6 +6,7 @@ import '../../../core/router/routes.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/layout/delfos_page_scaffold.dart';
 import '../../../shared/widgets/delfos_widgets.dart';
+import '../../../shared/widgets/template/template_future_catalog_card.dart';
 import '../../connections/application/connections_providers.dart';
 import '../../connections/domain/connection.dart';
 import '../../data_catalog/application/data_catalog_providers.dart';
@@ -152,20 +153,17 @@ class HomePage extends ConsumerWidget {
                   totalCount: datasets.length,
                   activeCount:
                       datasets.where((d) => d.status == 'active').length,
-                  draftCount:
-                      datasets.where((d) => d.status == 'draft').length,
+                  draftCount: datasets.where((d) => d.status == 'draft').length,
                   description: 'Fontes de dados declarativas',
                   warningCount: datasets
                       .where(
-                        (d) =>
-                            d.description == null || d.description!.isEmpty,
+                        (d) => d.description == null || d.description!.isEmpty,
                       )
                       .length,
                   withDescriptionCount: datasets
                       .where(
                         (d) =>
-                            d.description != null &&
-                            d.description!.isNotEmpty,
+                            d.description != null && d.description!.isNotEmpty,
                       )
                       .length,
                   onViewAll: () => context.go(AppRoutes.datasets.path),
@@ -179,24 +177,20 @@ class HomePage extends ConsumerWidget {
                   totalCount: queries.length,
                   activeCount:
                       queries.where((q) => q.status == 'active').length,
-                  draftCount:
-                      queries.where((q) => q.status == 'draft').length,
+                  draftCount: queries.where((q) => q.status == 'draft').length,
                   description: 'Definições de consulta semântica',
                   warningCount: queries
                       .where(
-                        (q) =>
-                            q.description == null || q.description!.isEmpty,
+                        (q) => q.description == null || q.description!.isEmpty,
                       )
                       .length,
                   withDescriptionCount: queries
                       .where(
                         (q) =>
-                            q.description != null &&
-                            q.description!.isNotEmpty,
+                            q.description != null && q.description!.isNotEmpty,
                       )
                       .length,
-                  onViewAll: () =>
-                      context.go(AppRoutes.queryDefinitions.path),
+                  onViewAll: () => context.go(AppRoutes.queryDefinitions.path),
                 ),
               ),
               _constrainedCard(
@@ -212,15 +206,13 @@ class HomePage extends ConsumerWidget {
                   description: 'Painéis visuais declarativos',
                   warningCount: dashboards
                       .where(
-                        (d) =>
-                            d.description == null || d.description!.isEmpty,
+                        (d) => d.description == null || d.description!.isEmpty,
                       )
                       .length,
                   withDescriptionCount: dashboards
                       .where(
                         (d) =>
-                            d.description != null &&
-                            d.description!.isNotEmpty,
+                            d.description != null && d.description!.isNotEmpty,
                       )
                       .length,
                   onViewAll: () =>
@@ -233,13 +225,11 @@ class HomePage extends ConsumerWidget {
                   icon: Icons.swap_horiz,
                   tone: CatalogBadgeTone.warning,
                   totalCount: fieldMappings.length,
-                  activeCount: fieldMappings
-                      .where((f) => f.status == 'active')
-                      .length,
+                  activeCount:
+                      fieldMappings.where((f) => f.status == 'active').length,
                   draftCount: 0,
                   description: 'De-Para de campos',
-                  onViewAll: () =>
-                      context.go(AppRoutes.fieldMappings.path),
+                  onViewAll: () => context.go(AppRoutes.fieldMappings.path),
                 ),
               ),
               _constrainedCard(
@@ -250,24 +240,20 @@ class HomePage extends ConsumerWidget {
                   totalCount: reports.length,
                   activeCount:
                       reports.where((r) => r.status == 'active').length,
-                  draftCount:
-                      reports.where((r) => r.status == 'draft').length,
+                  draftCount: reports.where((r) => r.status == 'draft').length,
                   description: 'Definições de relatório',
                   warningCount: reports
                       .where(
-                        (r) =>
-                            r.description == null || r.description!.isEmpty,
+                        (r) => r.description == null || r.description!.isEmpty,
                       )
                       .length,
                   withDescriptionCount: reports
                       .where(
                         (r) =>
-                            r.description != null &&
-                            r.description!.isNotEmpty,
+                            r.description != null && r.description!.isNotEmpty,
                       )
                       .length,
-                  onViewAll: () =>
-                      context.go(AppRoutes.reportDefinitions.path),
+                  onViewAll: () => context.go(AppRoutes.reportDefinitions.path),
                 ),
               ),
               _constrainedCard(
@@ -276,17 +262,35 @@ class HomePage extends ConsumerWidget {
                   icon: Icons.cable,
                   tone: CatalogBadgeTone.info,
                   totalCount: connections.length,
-                  activeCount: connections
-                      .where((c) => c.status == 'active')
-                      .length,
+                  activeCount:
+                      connections.where((c) => c.status == 'active').length,
                   draftCount: 0,
                   description: 'Fontes de dados configuradas',
-                  onViewAll: () =>
-                      context.go(AppRoutes.connections.path),
+                  onViewAll: () => context.go(AppRoutes.connections.path),
                 ),
               ),
             ],
           ),
+          const SizedBox(height: DelfosSpacing.xl),
+          Row(
+            children: [
+              Icon(
+                Icons.auto_awesome_mosaic_outlined,
+                size: DelfosIconSizes.md,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(width: DelfosSpacing.xs),
+              Text(
+                'Reutilização e templates',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: DelfosSpacing.md),
+          _constrainedCard(child: const TemplateFutureCatalogCard()),
           const SizedBox(height: DelfosSpacing.lg),
           Text(
             'Visão declarativa — sem execução real nesta fase.',
@@ -408,48 +412,42 @@ class HomePage extends ConsumerWidget {
           label: 'Datasets',
           icon: Icons.storage,
           count: datasets.length,
-          activeCount:
-              datasets.where((d) => d.status == 'active').length,
+          activeCount: datasets.where((d) => d.status == 'active').length,
           route: AppRoutes.datasets.path,
         ),
         CatalogTypeCount(
           label: 'Consultas',
           icon: Icons.query_stats,
           count: queries.length,
-          activeCount:
-              queries.where((q) => q.status == 'active').length,
+          activeCount: queries.where((q) => q.status == 'active').length,
           route: AppRoutes.queryDefinitions.path,
         ),
         CatalogTypeCount(
           label: 'Dashboards',
           icon: Icons.dashboard,
           count: dashboards.length,
-          activeCount:
-              dashboards.where((d) => d.status == 'active').length,
+          activeCount: dashboards.where((d) => d.status == 'active').length,
           route: AppRoutes.dashboardDefinitions.path,
         ),
         CatalogTypeCount(
           label: 'Mapeamentos',
           icon: Icons.swap_horiz,
           count: fieldMappings.length,
-          activeCount:
-              fieldMappings.where((f) => f.status == 'active').length,
+          activeCount: fieldMappings.where((f) => f.status == 'active').length,
           route: AppRoutes.fieldMappings.path,
         ),
         CatalogTypeCount(
           label: 'Relatórios',
           icon: Icons.description,
           count: reports.length,
-          activeCount:
-              reports.where((r) => r.status == 'active').length,
+          activeCount: reports.where((r) => r.status == 'active').length,
           route: AppRoutes.reportDefinitions.path,
         ),
         CatalogTypeCount(
           label: 'Conexões',
           icon: Icons.cable,
           count: connections.length,
-          activeCount:
-              connections.where((c) => c.status == 'active').length,
+          activeCount: connections.where((c) => c.status == 'active').length,
           route: AppRoutes.connections.path,
         ),
       ],

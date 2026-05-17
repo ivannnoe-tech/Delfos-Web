@@ -15,6 +15,7 @@ import '../../../../shared/widgets/explainability/governance_status_help.dart';
 import '../../../../shared/widgets/explainability/review_readiness_card.dart';
 import '../../../../shared/widgets/explainability/semantic_risk_explanation.dart';
 import '../../../../shared/widgets/semantic/semantic_warning_card.dart';
+import '../../../templates/presentation/widgets/query_template_section.dart';
 import '../../domain/query_definition.dart';
 import 'query_definition_preview_section.dart';
 import 'query_definition_readiness_sections.dart';
@@ -166,13 +167,35 @@ class _QueryDefinitionDetailPanelState
             const SizedBox(height: DelfosSpacing.md),
             SemanticQualityIndicator(
               criteria: [
-                QualityCriterion(label: 'Nome definido', met: widget.definition.name.isNotEmpty),
-                QualityCriterion(label: 'Descrição preenchida', met: widget.definition.description != null && widget.definition.description!.isNotEmpty),
-                QualityCriterion(label: 'Status ativo', met: widget.definition.status == 'active'),
-                QualityCriterion(label: 'Métricas declaradas', met: widget.definition.metricCount > 0),
-                QualityCriterion(label: 'Dimensões declaradas', met: widget.definition.dimensionCount > 0),
-                QualityCriterion(label: 'Dataset vinculado', met: widget.definition.datasetId.isNotEmpty),
-                QualityCriterion(label: 'Tags definidas', met: widget.definition.tags.isNotEmpty),
+                QualityCriterion(
+                  label: 'Nome definido',
+                  met: widget.definition.name.isNotEmpty,
+                ),
+                QualityCriterion(
+                  label: 'Descrição preenchida',
+                  met: widget.definition.description != null &&
+                      widget.definition.description!.isNotEmpty,
+                ),
+                QualityCriterion(
+                  label: 'Status ativo',
+                  met: widget.definition.status == 'active',
+                ),
+                QualityCriterion(
+                  label: 'Métricas declaradas',
+                  met: widget.definition.metricCount > 0,
+                ),
+                QualityCriterion(
+                  label: 'Dimensões declaradas',
+                  met: widget.definition.dimensionCount > 0,
+                ),
+                QualityCriterion(
+                  label: 'Dataset vinculado',
+                  met: widget.definition.datasetId.isNotEmpty,
+                ),
+                QualityCriterion(
+                  label: 'Tags definidas',
+                  met: widget.definition.tags.isNotEmpty,
+                ),
               ],
               showChecklist: true,
             ),
@@ -240,6 +263,12 @@ class _QueryDefinitionDetailPanelState
                 tags: widget.definition.tags,
               ),
             ),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Templates',
+          children: [
+            QueryTemplateSection(definition: widget.definition),
           ],
         ),
         CatalogDetailSection(

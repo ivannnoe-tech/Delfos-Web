@@ -5,6 +5,8 @@ import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../../../shared/widgets/semantic/governance_status_badge.dart';
 import '../../../../shared/widgets/semantic/semantic_lineage_view.dart';
 import '../../../../shared/widgets/semantic/semantic_quality_indicator.dart';
+import '../../../../shared/widgets/template/template_readiness_card.dart';
+import '../../../../shared/widgets/template/template_status_badge.dart';
 import 'dashboard_definition_form_controls.dart';
 
 /// Visual summary of a query definition being built. Renders at the
@@ -49,6 +51,24 @@ class QueryDefinitionSummaryCard extends StatelessWidget {
     final colors = theme.colorScheme;
     final muted = colors.onSurfaceVariant;
 
+    final templateCriteria = TemplateReadinessCard.forQuery(
+      name: name,
+      description: null,
+      status: status,
+      metricCount: metricCount,
+      dimensionCount: dimensionCount,
+      datasetId: hasDataset ? (datasetKey ?? 'dataset') : '',
+      tags: const [],
+    );
+    final templateLevel = TemplateReadinessCard.computeLevel(templateCriteria);
+    final templateBadge = switch (templateLevel) {
+      TemplateReadinessLevel.notRecommended => TemplateBadgeKind.needsReview,
+      TemplateReadinessLevel.almostReady => TemplateBadgeKind.draftTemplate,
+      TemplateReadinessLevel.templateReady ||
+      TemplateReadinessLevel.templatePremium =>
+        TemplateBadgeKind.templateReady,
+    };
+
     return DashboardDefinitionFormBlock(
       title: 'Resumo da definicao',
       children: [
@@ -92,9 +112,18 @@ class QueryDefinitionSummaryCard extends StatelessWidget {
           spacing: DelfosSpacing.xs,
           runSpacing: DelfosSpacing.xs,
           children: [
-            CatalogBadge(label: status, tone: statusTone(status), compact: true),
-            CatalogBadge(label: type, tone: CatalogBadgeTone.info, compact: true),
+            CatalogBadge(
+              label: status,
+              tone: statusTone(status),
+              compact: true,
+            ),
+            CatalogBadge(
+              label: type,
+              tone: CatalogBadgeTone.info,
+              compact: true,
+            ),
             GovernanceStatusBadge(status: status, compact: true),
+            TemplateStatusBadge(kind: templateBadge, compact: true),
           ],
         ),
 
@@ -108,7 +137,10 @@ class QueryDefinitionSummaryCard extends StatelessWidget {
           runSpacing: DelfosSpacing.xs,
           children: [
             _StatItem(icon: Icons.bar_chart, label: '$metricCount metricas'),
-            _StatItem(icon: Icons.straighten, label: '$dimensionCount dimensoes'),
+            _StatItem(
+              icon: Icons.straighten,
+              label: '$dimensionCount dimensoes',
+            ),
             _StatItem(icon: Icons.filter_list, label: '$filterCount filtros'),
             _StatItem(icon: Icons.sort, label: '$sortCount ordenacoes'),
           ],
@@ -205,9 +237,22 @@ class QueryDefinitionSummaryCard extends StatelessWidget {
           criteria: [
             QualityCriterion(label: 'Nome definido', met: name.isNotEmpty),
             QualityCriterion(label: 'Dataset vinculado', met: hasDataset),
-            QualityCriterion(label: 'Métricas declaradas', met: metricCount > 0),
-            QualityCriterion(label: 'Dimensões declaradas', met: dimensionCount > 0),
+            QualityCriterion(
+              label: 'Métricas declaradas',
+              met: metricCount > 0,
+            ),
+            QualityCriterion(
+              label: 'Dimensões declaradas',
+              met: dimensionCount > 0,
+            ),
           ],
+          compact: true,
+        ),
+
+        const SizedBox(height: DelfosSpacing.sm),
+        TemplateReadinessCard(
+          criteria: templateCriteria,
+          assetLabel: 'query',
           compact: true,
         ),
 
@@ -277,4 +322,3 @@ class _InfoRow extends StatelessWidget {
     );
   }
 }
-

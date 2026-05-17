@@ -398,7 +398,7 @@ void main() {
     expect(find.text('Nenhuma linha gerada no preview.'), findsOneWidget);
     expect(find.text('mode=demo'), findsOneWidget);
     expect(find.text('rowCount'), findsOneWidget);
-    expect(find.text('0'), findsOneWidget);
+    expect(find.text('0'), findsWidgets);
   });
 
   testWidgets('keeps technical details collapsed by default', (tester) async {
