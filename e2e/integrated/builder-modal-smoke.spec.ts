@@ -9,8 +9,9 @@
  * It runs in the integrated suite because the "Nova ..." action only appears
  * once the catalog screen has loaded from a live, seeded delfos-api (see
  * docs/e2e-web-testing.md §9). Assertions stay on stable semantic text, never
- * on canvas-only details. If the live API is unreachable the catalog never
- * exposes the create action and the test is skipped, not failed.
+ * on canvas-only details. The integrated CORS whitelist now allows the
+ * static-server origin (Phase G.2), so the catalog reliably loads from the
+ * live API and the create journey is deterministic — no conditional skip.
  */
 import { test, expect } from '@playwright/test';
 
@@ -37,14 +38,14 @@ test.describe('Builder modal smoke (integrated)', () => {
       .poll(() => accessibleText(page), { timeout: 20_000 })
       .toMatch(/queries/i);
 
-    // The "Nova query" action only renders when the catalog loaded from the
-    // live API. Without it the create journey cannot be exercised — skip
-    // rather than force a fragile assertion.
+    // The "Nova query" action renders once the catalog has loaded from the
+    // live API. With the integrated CORS whitelist in place (Phase G.2) the
+    // catalog loads deterministically, so the create action must be present.
     const opened = await clickSemanticByText(page, 'Nova query');
-    test.skip(
-      !opened,
-      'create action not available — needs a reachable seeded API',
-    );
+    expect(
+      opened,
+      'create action "Nova query" is reachable on the catalog screen',
+    ).toBe(true);
 
     // The modal shell must surface a title and the primary builder actions.
     await expect

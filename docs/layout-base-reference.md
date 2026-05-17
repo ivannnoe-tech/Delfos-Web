@@ -389,6 +389,19 @@ Progresso de aplicacao:
     confirmacao visual claro/escuro ainda manual (canvas); (4) acabamento
     premium de tipografia/espacamento/micro-interacoes ainda nao aplicado.
     Promover a v1.0 so apos esses itens e validacao humana explicita.
+- **Fase G.2 — Desbloqueio do E2E integrado:** aplicada (somente CORS e codigo
+  de E2E, sem refatoracao). A causa raiz era configuracao de CORS no
+  `delfos-api`: o servidor estatico do E2E integrado serve o build em
+  `http://127.0.0.1:4174`, origem ausente da whitelist `CORS_ORIGIN` (e
+  `localhost` nao equivale a `127.0.0.1`). A Fase G.2 adicionou
+  `http://127.0.0.1:4174` e `http://localhost:4174` a whitelist exata de CORS
+  (sem coringa, producao inalterada). Com o catalogo carregando de forma
+  deterministica, o `test.skip` condicional de `builder-modal-smoke.spec.ts`
+  foi **removido** — a acao "Nova query" passou a ser assercao obrigatoria. O
+  toast/feedback E2E de navegador segue pendencia honesta: submit invalido do
+  builder so dispara validacao inline, nao toast (ver §9.4 de
+  `e2e-web-testing.md`). Pendencia (2) do criterio Baseline Visual v1.0 acima
+  fica resolvida; (1), (3) e (4) permanecem.
 
 Validacao por fase: `flutter analyze`, `flutter test`, `npm run e2e:web` e
 validacao visual humana de tema claro/escuro. Login e white label do mockup

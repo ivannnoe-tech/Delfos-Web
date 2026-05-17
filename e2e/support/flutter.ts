@@ -64,10 +64,16 @@ export async function enableSemantics(page: Page): Promise<void> {
 }
 
 /**
- * Clicks the first node in the Flutter semantics tree whose accessible text
- * (inner text or aria-label) contains [text]. Flutter Web mirrors interactive
- * widgets into <flt-semantics> nodes, so this drives real buttons by their
- * stable, human-readable label rather than fragile canvas coordinates.
+ * Clicks a node in the Flutter semantics tree whose accessible text (inner
+ * text or aria-label) contains [text]. Flutter Web mirrors interactive widgets
+ * into <flt-semantics> nodes, so this drives real buttons by their stable,
+ * human-readable label rather than fragile canvas coordinates.
+ *
+ * It deliberately prefers an *interactive* node (`role="button"`, an anchor or
+ * a focusable/tappable node) over a plain text container: clicking a non-
+ * interactive ancestor that merely contains the label does not reach Flutter's
+ * hit-test. When several interactive nodes match it picks the most specific
+ * one (the fewest descendants), then falls back to any matching node.
  *
  * Returns true when a matching node was found and clicked.
  */
@@ -82,15 +88,36 @@ export async function clickSemanticByText(
     }
     const lowered = needle.toLowerCase();
     const nodes = Array.from(host.querySelectorAll<HTMLElement>('*'));
-    for (const node of nodes) {
+
+    const matches = nodes.filter((node) => {
       const label = (node.getAttribute('aria-label') ?? '').toLowerCase();
       const own = (node.innerText ?? '').toLowerCase();
-      if (label.includes(lowered) || own.includes(lowered)) {
-        node.click();
-        return true;
-      }
+      return label.includes(lowered) || own.includes(lowered);
+    });
+    if (matches.length === 0) {
+      return false;
     }
-    return false;
+
+    const isInteractive = (node: HTMLElement): boolean =>
+      node.getAttribute('role') === 'button' ||
+      node.tagName === 'A' ||
+      node.tagName === 'BUTTON' ||
+      node.hasAttribute('tabindex') ||
+      node.hasAttribute('flt-tappable');
+
+    // Prefer the most specific interactive node (fewest descendants); fall
+    // back to the most specific matching node of any kind.
+    const specificity = (node: HTMLElement): number =>
+      node.querySelectorAll('*').length;
+    const interactive = matches
+      .filter(isInteractive)
+      .sort((a, b) => specificity(a) - specificity(b));
+    const target =
+      interactive[0] ??
+      [...matches].sort((a, b) => specificity(a) - specificity(b))[0];
+
+    target.click();
+    return true;
   }, text);
 }
 

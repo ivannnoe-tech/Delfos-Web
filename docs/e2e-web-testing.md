@@ -147,6 +147,13 @@ npm run seed:dev                     # popula dados ficticios da foundation
 npm run start:dev                    # API em http://localhost:3000
 ```
 
+> **CORS.** O `.env.example` do `delfos-api` ja inclui `http://127.0.0.1:4174` e
+> `http://localhost:4174` em `CORS_ORIGIN` — as origens do servidor estatico do
+> E2E integrado. Se o `.env` local foi criado antes da Fase G.2, adicione essas
+> duas origens a `CORS_ORIGIN` e **reinicie a API** para o build integrado
+> conseguir consumir o catalogo. A whitelist e exata: `localhost` nao equivale a
+> `127.0.0.1`. Sem coringa em nenhum ambiente.
+
 2. Buildar o Flutter Web apontando para a API local (valores fake/dev; os
    `DELFOS_TENANT_ID`/`DELFOS_ACTOR_ID` devem corresponder ao seed local):
 
@@ -177,6 +184,8 @@ npm run e2e:web:integrated
   em branco. Linhas especificas do seed nao sao assertadas.
 - Nenhuma rota vaza admin key, token, JWT ou connection string.
 - A tela de Execucoes nao sugere execucao real de conector.
+- O builder/modal de Query (ver §9.3) abre, expoe o shell e fecha — sem skip
+  condicional desde a Fase G.2.
 
 Nao asserta linhas especificas do seed (seria fragil) nem habilita execucao
 real, dispatch ou descriptografia — tudo isso segue bloqueado e fora de escopo.
@@ -196,19 +205,24 @@ fragil, a jornada de abrir um builder declarativo:
 - confirma que a tela de catalogo continua funcional depois.
 
 O caso depende de a tela de catalogo ter carregado dados da API viva — a acao
-"Nova query" so existe nesse estado. Quando a API nao entrega dados ao
-navegador (ver limitacao de CORS abaixo), o teste faz `test.skip` em vez de
-falhar: e uma cobertura nao fragil por design.
+"Nova query" so existe nesse estado.
 
-> **Limitacao conhecida — CORS.** O build integrado e servido por
-> `static-server.mjs` em `127.0.0.1`, enquanto a API local responde em
-> `localhost:3000` sem header `Access-Control-Allow-Origin` para essa origem.
-> O navegador bloqueia o fetch do catalogo, a tela cai no estado de erro
-> seguro e a acao "Nova query" nao e renderizada — por isso o builder/modal
-> smoke aparece como `skipped` neste ambiente. Resolver isso depende de
-> configuracao de CORS no `delfos-api` (fora do escopo do `delfos-web`). A
-> cobertura deterministica equivalente de builder -> modal -> fechar e de
-> feedback de erro vive em `flutter test`
+> **CORS resolvido (Fase G.2).** Antes, o build integrado era servido por
+> `static-server.mjs` em `http://127.0.0.1:4174`, enquanto a API local
+> respondia sem `Access-Control-Allow-Origin` para essa origem (a `CORS_ORIGIN`
+> nao a incluia e `localhost` nao equivale a `127.0.0.1`). O navegador
+> bloqueava o fetch do catalogo, a tela caia no estado de erro seguro, a acao
+> "Nova query" nao renderizava e o builder/modal smoke ficava `skipped`.
+>
+> A causa raiz era **somente configuracao de CORS** no `delfos-api`. A Fase G.2
+> adicionou `http://127.0.0.1:4174` e `http://localhost:4174` a whitelist de
+> `CORS_ORIGIN` (`.env.example` e workflow integrado de CI). Com isso o catalogo
+> carrega de forma deterministica e o `test.skip` condicional foi **removido** —
+> a presenca da acao "Nova query" passou a ser assercao obrigatoria. A whitelist
+> permanece exata, sem coringa, em todos os ambientes (inclusive producao).
+>
+> A cobertura deterministica equivalente de builder -> modal -> fechar e de
+> feedback de erro continua tambem em `flutter test`
 > (`test/features/data_catalog/query_definition_builder_test.dart`).
 
 ### 9.4 Toast/feedback E2E — pendencia registrada
@@ -218,8 +232,17 @@ navegador: falhas de carga de catalogo caem em estado inline
 (`CatalogErrorView`), nao em toast; e o unico caminho de toast
 (`DelfosToast.showError`) parte de uma falha de mutacao, que nao pode ser
 forcada sem salvar/alterar payload — proibido nesta fase. Por isso o
-toast/feedback E2E de navegador fica **registrado como pendencia**. A
-cobertura de feedback existe hoje, deterministica, em `flutter test`:
+toast/feedback E2E de navegador fica **registrado como pendencia**.
+
+> **Reavaliado na Fase G.2.** O `_submit` do `query_definition_form_dialog.dart`
+> apenas roda `Form.validate()` em submit invalido: o feedback e **inline**
+> (`FormField` validators), nao um toast — abrir o builder e submeter vazio nao
+> dispara `DelfosToast`. O unico caminho de toast continua sendo uma falha de
+> mutacao real, que exigiria salvar payload. Como nao ha gatilho seguro e nao
+> fragil, **nenhum** toast/feedback E2E de navegador foi adicionado em G.2; a
+> pendencia permanece honesta e a cobertura fica em `flutter test`.
+
+A cobertura de feedback existe hoje, deterministica, em `flutter test`:
 `delfos_toast_test.dart` (tons, live region, botao de fechar acessivel,
 anti-segredo) e `query_definition_builder_test.dart` (jornada builder ->
 submit -> toast de erro sanitizado -> fechar, com scan de padroes proibidos).
