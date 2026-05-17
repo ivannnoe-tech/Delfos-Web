@@ -27,8 +27,12 @@ canônica) e contra o padrão consolidado das Fases A–G.
 | Claro / escuro | aprovado com ressalva — validação humana (canvas) |
 | A11y / foco mínimo | aprovado |
 | Anti-secret visual | aprovado |
-| `flutter analyze` / `flutter test` | aprovado (0 issues / 349 verdes) |
-| `e2e:web` / `e2e:web:integrated` | aprovado (24/24 / 12/12 sem skip) |
+| `flutter analyze` / `flutter test` | aprovado (0 issues; suíte verde) |
+| `e2e:web` / `e2e:web:integrated` | aprovado (suítes verdes, sem skip) |
+
+> Contagem exata de testes (Flutter / `e2e:web` / `e2e:web:integrated`): a
+> fonte única de verdade é o [`CHANGELOG.md`](../CHANGELOG.md), seção
+> `[Unreleased]`. Este checklist não repete números próprios.
 
 **Pendências aceitas (não bloqueiam v1.0):** ver §6 abaixo — refinamento
 premium fino, validação humana claro/escuro, toast E2E de navegador, dialogs
@@ -205,8 +209,9 @@ do gate atendidos:
 1. ✅ Seções 2–14 e 16 deste checklist revisadas — ver §0.
 2. ✅ Seção 15 (validação humana): registrada como **requisito operacional
    recorrente** (canvas do Flutter Web) — pendência aceita, ver §6.
-3. ✅ `flutter analyze` (0 issues), `flutter test` (349 verdes),
-   `npm run e2e:web` (24/24), `npm run e2e:web:integrated` (12/12 sem skip).
+3. ✅ `flutter analyze` (0 issues), `flutter test`, `npm run e2e:web` e
+   `npm run e2e:web:integrated` verdes (sem skip) — contagem exata em
+   `CHANGELOG.md`.
 4. ✅ Pendências restantes formalmente aceitas e registradas — ver §6 e §0.
 5. ✅ `docs/layout-base-reference.md` atualizado para **Baseline Visual v1.0**
    no mesmo PR de promoção (título, status, §1, §5, §5.2).
