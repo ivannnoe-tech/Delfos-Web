@@ -1,4 +1,4 @@
-# ADR-0005 - Declarative builders foundation
+# WEB-ADR-0005 - Declarative builders foundation
 
 - **Status**: Accepted
 - **Data**: 2026-05-03

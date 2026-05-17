@@ -1,9 +1,12 @@
-# ADR-0000 — Template de decisão arquitetural
+# WEB-ADR-0000 — Template de decisão arquitetural
 
-- **Status**: Proposed | Accepted | Deprecated | Superseded by ADR-XXXX
+> Template para ADRs específicas de `delfos-web`. Use o esquema
+> `WEB-ADR-NNNN`; o nome de arquivo é `web-adr-NNNN-kebab-case-titulo.md`.
+
+- **Status**: Proposed | Accepted | Deprecated | Superseded by WEB-ADR-XXXX
 - **Data**: YYYY-MM-DD
 - **Autores**: [nome]
-- **Repositório**: delfos-api | delfos-web | ambos
+- **Repositório**: delfos-web
 - **Fase impactada**: Fase 1 | Fase 2 | ambas
 
 ## Contexto

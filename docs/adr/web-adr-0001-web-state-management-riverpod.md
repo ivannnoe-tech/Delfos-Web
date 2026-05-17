@@ -1,4 +1,4 @@
-# ADR-0001 - Web state management with Riverpod
+# WEB-ADR-0001 - Web state management with Riverpod
 
 - **Status**: Accepted
 - **Data**: 2026-05-03

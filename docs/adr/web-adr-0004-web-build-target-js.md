@@ -1,4 +1,4 @@
-# ADR-0004 - Flutter Web JS as supported build target
+# WEB-ADR-0004 - Flutter Web JS as supported build target
 
 - **Status**: Accepted
 - **Data**: 2026-05-03

@@ -66,10 +66,14 @@ Decisões de arquitetura são registradas como ADRs (Architecture Decision Recor
   `delfos-api/docs/adr/`.
 - **Decisões específicas de Flutter Web** — estrutura de features, padrão de estado/Riverpod,
   Design System, roteamento, tema — são registradas como ADRs neste repositório, em
-  `docs/adr/`.
+  `docs/adr/`, sob o esquema **`WEB-ADR-NNNN`** (arquivo `web-adr-NNNN-kebab-case-titulo.md`).
 
 Mudanças de contrato ou arquitetura que tocam **os dois repositórios** exigem uma ADR cross-repo
-(registrada em `delfos-api/docs/adr/`), referenciada por ambos os lados quando relevante.
+(registrada em `delfos-api/docs/adr/`, série `ADR-NNNN`), referenciada por ambos os lados quando
+relevante.
+
+O esquema `WEB-ADR-` evita colisão de números com a série `ADR-NNNN` do `delfos-api`. Detalhes e
+índice em [`docs/adr/README.md`](./docs/adr/README.md).
 
 ---
 

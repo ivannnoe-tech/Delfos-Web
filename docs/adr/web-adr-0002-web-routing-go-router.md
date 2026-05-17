@@ -1,4 +1,4 @@
-# ADR-0002 - Web routing with go_router
+# WEB-ADR-0002 - Web routing with go_router
 
 - **Status**: Accepted
 - **Data**: 2026-05-03
