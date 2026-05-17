@@ -10,7 +10,7 @@ import '../data/repositories/data_catalog_repository.dart';
 import '../domain/dataset.dart';
 import '../domain/query_definition.dart';
 import 'widgets/query_definition_detail_panel.dart';
-import 'widgets/query_definition_form_dialog.dart';
+import 'widgets/query_definition_form_drawer.dart';
 import 'widgets/query_definition_form_models.dart';
 
 class QueryDefinitionsPage extends ConsumerStatefulWidget {
@@ -334,14 +334,12 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
     required List<Dataset> datasets,
     QueryDefinition? initialDefinition,
   }) {
-    return showDialog<QueryDefinitionFormResult>(
-      context: context,
-      builder: (context) => QueryDefinitionFormDialog(
-        title: title,
-        submitLabel: submitLabel,
-        datasets: datasets,
-        initialDefinition: initialDefinition,
-      ),
+    return QueryDefinitionFormDrawer.show(
+      context,
+      title: title,
+      submitLabel: submitLabel,
+      datasets: datasets,
+      initialDefinition: initialDefinition,
     );
   }
 

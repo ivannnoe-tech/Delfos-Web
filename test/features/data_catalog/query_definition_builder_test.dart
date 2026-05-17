@@ -9,7 +9,7 @@ import 'package:delfos_web/features/data_catalog/domain/dataset.dart';
 import 'package:delfos_web/features/data_catalog/domain/query_definition.dart';
 import 'package:delfos_web/features/data_catalog/presentation/query_definitions_page.dart';
 import 'package:delfos_web/features/field_mappings/domain/field_mapping.dart';
-import 'package:delfos_web/shared/widgets/delfos_modal.dart';
+import 'package:delfos_web/features/data_catalog/presentation/widgets/query_definition_form_drawer.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -174,7 +174,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // The modal shell carries a title and the primary builder actions.
-    expect(find.byType(DelfosModal), findsOneWidget);
+    expect(find.byType(QueryDefinitionFormDrawer), findsOneWidget);
     expect(find.text('Nova query declarativa'), findsOneWidget);
     expect(find.text('Criar query'), findsOneWidget);
     expect(find.text('Cancelar'), findsOneWidget);
@@ -182,15 +182,15 @@ void main() {
     // Closing via the header X dismisses the modal — no draft is persisted.
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
-    expect(find.byType(DelfosModal), findsNothing);
+    expect(find.byType(QueryDefinitionFormDrawer), findsNothing);
 
     // Re-open then close via Cancel: the catalog screen stays functional.
     await tester.tap(find.text('Nova query'));
     await tester.pumpAndSettle();
-    expect(find.byType(DelfosModal), findsOneWidget);
+    expect(find.byType(QueryDefinitionFormDrawer), findsOneWidget);
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
-    expect(find.byType(DelfosModal), findsNothing);
+    expect(find.byType(QueryDefinitionFormDrawer), findsNothing);
     expect(find.text('Nova query'), findsOneWidget);
     // Open/close only — no declarative draft was ever submitted.
     expect(repository.createdDraft, isNull);
