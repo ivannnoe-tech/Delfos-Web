@@ -201,6 +201,51 @@ void main() {
     expect(find.textContaining('DELFOS_ADMIN_KEY'), findsNothing);
   });
 
+  testWidgets('toast is exposed as a live region for assistive tech',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+
+    await tester.pumpWidget(
+      _host(
+        (context) => DelfosToast.showInfo(
+          context,
+          message: 'Atualização aplicada',
+        ),
+      ),
+    );
+
+    await _tap(tester);
+
+    expect(
+      tester.getSemantics(find.text('Atualização aplicada')),
+      isSemantics(isLiveRegion: true),
+      reason: 'transient feedback should be announced as a live region',
+    );
+    handle.dispose();
+  });
+
+  testWidgets('toast close button exposes an accessible tooltip',
+      (tester) async {
+    await tester.pumpWidget(
+      _host(
+        (context) => DelfosToast.showInfo(context, message: 'Pode fechar'),
+      ),
+    );
+
+    await _tap(tester);
+
+    // The dismiss affordance is a real IconButton named for assistive tech;
+    // a non-empty tooltip is what screen readers announce.
+    final closeButton = tester.widget<IconButton>(
+      find.ancestor(
+        of: find.byIcon(Icons.close),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(closeButton.tooltip, 'Fechar');
+    expect(closeButton.onPressed, isNotNull);
+  });
+
   testWidgets('adapts to the dark theme without crashing', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

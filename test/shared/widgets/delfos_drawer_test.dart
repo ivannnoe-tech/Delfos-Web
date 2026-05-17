@@ -91,8 +91,52 @@ void main() {
     expect(find.text('Painel aberto'), findsOneWidget);
   });
 
-  testWidgets('drawer renders in dark theme without crashing',
+  testWidgets('drawer title is exposed as an accessible header',
       (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DelfosDrawer(
+            title: 'Editar conexão',
+            onClose: () {},
+            child: const Text('Corpo'),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSemantics(find.text('Editar conexão')),
+      matchesSemantics(label: 'Editar conexão', isHeader: true),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('drawer close button exposes an accessible tooltip',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DelfosDrawer(
+            title: 'Painel',
+            onClose: () {},
+            child: const Text('Corpo'),
+          ),
+        ),
+      ),
+    );
+
+    final closeButton = tester.widget<IconButton>(
+      find.ancestor(
+        of: find.byIcon(Icons.close),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(closeButton.tooltip, 'Fechar');
+  });
+
+  testWidgets('drawer renders in dark theme without crashing', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData.dark(),

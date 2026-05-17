@@ -9,6 +9,7 @@ import 'package:delfos_web/features/data_catalog/domain/dataset.dart';
 import 'package:delfos_web/features/data_catalog/domain/query_definition.dart';
 import 'package:delfos_web/features/data_catalog/presentation/query_definitions_page.dart';
 import 'package:delfos_web/features/field_mappings/domain/field_mapping.dart';
+import 'package:delfos_web/shared/widgets/delfos_modal.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -153,6 +154,48 @@ void main() {
     );
   });
 
+  testWidgets('opens the builder modal shell and closes it without saving',
+      (tester) async {
+    final repository = _FakeDataCatalogRepository();
+
+    await tester.pumpWidget(
+      _TestApp(
+        overrides: _overrides(
+          repository: repository,
+          queries: const [],
+          mappings: const [],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Open the declarative builder from the catalog screen.
+    await tester.tap(find.text('Nova query'));
+    await tester.pumpAndSettle();
+
+    // The modal shell carries a title and the primary builder actions.
+    expect(find.byType(DelfosModal), findsOneWidget);
+    expect(find.text('Nova query declarativa'), findsOneWidget);
+    expect(find.text('Criar query'), findsOneWidget);
+    expect(find.text('Cancelar'), findsOneWidget);
+
+    // Closing via the header X dismisses the modal — no draft is persisted.
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    expect(find.byType(DelfosModal), findsNothing);
+
+    // Re-open then close via Cancel: the catalog screen stays functional.
+    await tester.tap(find.text('Nova query'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DelfosModal), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DelfosModal), findsNothing);
+    expect(find.text('Nova query'), findsOneWidget);
+    // Open/close only — no declarative draft was ever submitted.
+    expect(repository.createdDraft, isNull);
+  });
+
   testWidgets('shows sanitized mutation error with request identifiers',
       (tester) async {
     final repository = _FakeDataCatalogRepository(
@@ -187,16 +230,55 @@ void main() {
     );
     await tester.tap(find.text('Criar query'));
     await tester.pump();
+    // Let the floating DelfosToast finish its entry animation.
+    await tester.pump(const Duration(milliseconds: 400));
 
+    // The mutation failure surfaces as a DelfosToast (standardized feedback).
+    expect(find.byType(SnackBar), findsOneWidget);
     expect(
       find.textContaining('Revise os parametros enviados.'),
       findsOneWidget,
     );
     expect(find.textContaining('query-req-1'), findsOneWidget);
     expect(find.textContaining('query-corr-1'), findsOneWidget);
-    expect(find.textContaining('raw token'), findsNothing);
+
+    // The feedback must never carry a secret value or transport marker.
+    for (final forbidden in _forbiddenFeedbackPatterns) {
+      expect(
+        find.textContaining(forbidden),
+        findsNothing,
+        reason: 'feedback toast must not expose "$forbidden"',
+      );
+    }
+
+    // The toast carries an accessible, dismissable close affordance.
+    final closeButton = tester.widget<IconButton>(
+      find.ancestor(
+        of: find.byIcon(Icons.close),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(closeButton.tooltip, 'Fechar');
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
   });
 }
+
+/// Forbidden secret values / transport markers that a feedback toast must
+/// never render — mirrors the E2E `FORBIDDEN_PATTERNS` intent.
+const _forbiddenFeedbackPatterns = <String>[
+  'admin-key',
+  'DELFOS_ADMIN_KEY',
+  'x-delfos-admin-key',
+  'Bearer ',
+  'password',
+  'secret',
+  'mongodb://',
+  'sqlserver://',
+  'decrypted',
+  'raw token',
+];
 
 List<Override> _overrides({
   DataCatalogConfig config = _ownerConfig,

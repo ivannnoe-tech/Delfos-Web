@@ -177,3 +177,11 @@ sidebar e ação de limpar do `CatalogSearchField` como botão acessível). O
 tema claro permanece primário; o claro/escuro do shell vive em canvas, então
 a confirmação visual de claro/escuro continua um check humano. Detalhes em
 `docs/layout-base-reference.md` §5.2 (Fase G) e `docs/widget-catalog.md` §9.
+
+A Fase G.1 reforçou a semântica de overlays: `DelfosModal`/`DelfosDrawer`
+expõem o título como cabeçalho acessível (`Semantics(header: true)`),
+`DelfosToast` virou live region (`Semantics(liveRegion: true)`) com a faixa
+de acento decorativa fora da árvore de semântica (`ExcludeSemantics`), e a
+cobertura de feedback/builder foi ampliada em `flutter test` e E2E. Sem
+mudança de API pública. Detalhes em `docs/layout-base-reference.md` §5.2
+(Fase G.1), `docs/widget-catalog.md` §9.1 e `docs/e2e-web-testing.md` §9.3-9.4.

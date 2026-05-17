@@ -99,8 +99,7 @@ void main() {
     expect(find.text('Aberto'), findsOneWidget);
   });
 
-  testWidgets('modal does not render secret or admin-key text',
-      (tester) async {
+  testWidgets('modal does not render secret or admin-key text', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -111,6 +110,50 @@ void main() {
 
     expect(find.textContaining('admin-key'), findsNothing);
     expect(find.textContaining('DELFOS_ADMIN_KEY'), findsNothing);
+  });
+
+  testWidgets('modal title is exposed as an accessible header', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: DelfosModal(
+            title: 'Confirmar ação',
+            child: Text('Corpo'),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSemantics(find.text('Confirmar ação')),
+      matchesSemantics(label: 'Confirmar ação', isHeader: true),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('modal close button exposes an accessible tooltip',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DelfosModal(
+            title: 'Modal',
+            onClose: () {},
+            child: const Text('Corpo'),
+          ),
+        ),
+      ),
+    );
+
+    // The close affordance is a real IconButton named for assistive tech.
+    final closeButton = tester.widget<IconButton>(
+      find.ancestor(
+        of: find.byIcon(Icons.close),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(closeButton.tooltip, 'Fechar');
   });
 
   testWidgets('modal renders in dark theme without crashing', (tester) async {

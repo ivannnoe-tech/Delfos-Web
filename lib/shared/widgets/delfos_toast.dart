@@ -185,88 +185,97 @@ class _DelfosToastBody extends StatelessWidget {
     final accent = _accent(colors, dark);
     final hasAction = actionLabel != null && onAction != null;
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 480),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.surface,
-          border: Border.all(color: colors.outlineVariant),
-          borderRadius: BorderRadius.circular(DelfosRadius.md),
-          boxShadow: DelfosShadows.card,
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(DelfosRadius.md),
-          child: IntrinsicHeight(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Left accent strip — the `.demo-notice` border-left
-                // language.
-                Container(width: 3, color: accent),
-                Flexible(
-                  child: Container(
-                    color: _surface(dark),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: DelfosSpacing.md,
-                      vertical: DelfosSpacing.sm,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 1),
-                          child: Icon(_icon, size: 18, color: accent),
-                        ),
-                        const SizedBox(width: DelfosSpacing.sm),
-                        Flexible(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (title != null && title!.isNotEmpty) ...[
+    // The toast is a live region so assistive tech announces transient
+    // feedback as it appears, without stealing focus.
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            border: Border.all(color: colors.outlineVariant),
+            borderRadius: BorderRadius.circular(DelfosRadius.md),
+            boxShadow: DelfosShadows.card,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(DelfosRadius.md),
+            child: IntrinsicHeight(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Left accent strip — the `.demo-notice` border-left
+                  // language. Purely decorative: kept out of the semantics
+                  // tree so screen readers do not announce it as content.
+                  ExcludeSemantics(
+                    child: Container(width: 3, color: accent),
+                  ),
+                  Flexible(
+                    child: Container(
+                      color: _surface(dark),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: DelfosSpacing.md,
+                        vertical: DelfosSpacing.sm,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 1),
+                            child: Icon(_icon, size: 18, color: accent),
+                          ),
+                          const SizedBox(width: DelfosSpacing.sm),
+                          Flexible(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (title != null && title!.isNotEmpty) ...[
+                                  Text(
+                                    title!,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: colors.onSurface,
+                                      fontWeight: DelfosTypography.labelWeight,
+                                    ),
+                                  ),
+                                  const SizedBox(height: DelfosSpacing.xxs),
+                                ],
                                 Text(
-                                  title!,
+                                  message,
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     color: colors.onSurface,
-                                    fontWeight: DelfosTypography.labelWeight,
                                   ),
                                 ),
-                                const SizedBox(height: DelfosSpacing.xxs),
                               ],
-                              Text(
-                                message,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: colors.onSurface,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
-                        if (hasAction) ...[
-                          const SizedBox(width: DelfosSpacing.sm),
-                          _ToastAction(
-                            label: actionLabel!,
-                            accent: accent,
-                            onPressed: () {
-                              onClose();
-                              onAction!();
-                            },
-                          ),
+                          if (hasAction) ...[
+                            const SizedBox(width: DelfosSpacing.sm),
+                            _ToastAction(
+                              label: actionLabel!,
+                              accent: accent,
+                              onPressed: () {
+                                onClose();
+                                onAction!();
+                              },
+                            ),
+                          ],
+                          if (showClose) ...[
+                            const SizedBox(width: DelfosSpacing.xxs),
+                            _ToastCloseButton(
+                              color: colors.onSurfaceVariant,
+                              onPressed: onClose,
+                            ),
+                          ],
                         ],
-                        if (showClose) ...[
-                          const SizedBox(width: DelfosSpacing.xxs),
-                          _ToastCloseButton(
-                            color: colors.onSurfaceVariant,
-                            onPressed: onClose,
-                          ),
-                        ],
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

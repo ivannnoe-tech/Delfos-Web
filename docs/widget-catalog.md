@@ -201,4 +201,19 @@ Cobertura de teste dark-theme adicionada/confirmada na Fase G para
 `DelfosSelect`, `DelfosToast`, estados canônicos e o item de timeline do
 Runtime Monitor.
 
-Pendências de a11y maiores (redesenho) ficam para a Fase G.1.
+### 9.1 Semântica de overlays (Fase G.1)
+
+Reforço incremental da semântica de overlays (sem mudança de API pública):
+
+- `DelfosModal` / `DelfosDrawer`: o título do overlay é exposto como
+  cabeçalho acessível (`Semantics(header: true)`) — tecnologia assistiva
+  anuncia a finalidade do modal/painel. O botão de fechar permanece um
+  `IconButton` nomeado por `tooltip: 'Fechar'`.
+- `DelfosToast`: o corpo é uma live region (`Semantics(liveRegion: true)`),
+  para feedback transitório ser anunciado sem roubar foco. A faixa de acento
+  decorativa fica fora da árvore de semântica (`ExcludeSemantics`) para não
+  virar ruído. Mensagem, ação inline e botão de fechar permanecem
+  acessíveis; o widget nunca injeta segredo.
+
+Pendências de a11y maiores (redesenho) seguem fora de escopo até validação
+humana explícita.

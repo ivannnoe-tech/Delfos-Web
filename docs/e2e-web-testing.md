@@ -33,6 +33,9 @@ delfos-web/
       visual-base.spec.ts
       runtime-foundation.spec.ts
       error-state.spec.ts
+    integrated/
+      integrated-smoke.spec.ts
+      builder-modal-smoke.spec.ts
 ```
 
 ## 3. Instalar os browsers do Playwright
@@ -84,7 +87,10 @@ producao:
 - **navigation**: rotas principais (Fontes, Credenciais, De-Para, Datasets,
   Queries, Dashboards, Relatorios, Execucoes) carregam sem quebrar.
 - **visual-security**: nenhuma rota renderiza admin key, bearer token, JWT,
-  connection string, bloco de chave privada ou atribuicao de senha.
+  connection string (`mongodb://`, `sqlserver://`), bloco de chave privada,
+  atribuicao de senha/segredo/token nem marcador `decrypted`. Os padroes
+  proibidos vivem centralizados em `e2e/support/sensitive.ts`
+  (`FORBIDDEN_PATTERNS`) e foram reforcados na Fase G.1.
 - **visual-base** (Fase G): boot limpo do shell, presenca da chrome da topbar
   (pill de ambiente + busca visual) e sobrevivencia do shell numa rota de
   catalogo sem vazar segredo. Assercoes em texto semantico estavel — nao
@@ -174,6 +180,49 @@ npm run e2e:web:integrated
 
 Nao asserta linhas especificas do seed (seria fragil) nem habilita execucao
 real, dispatch ou descriptografia — tudo isso segue bloqueado e fora de escopo.
+
+### 9.3 Builder/modal smoke (Fase G.1)
+
+`e2e/integrated/builder-modal-smoke.spec.ts` cobre, de forma leve e nao
+fragil, a jornada de abrir um builder declarativo:
+
+- abre a tela de catalogo Queries;
+- aciona "Nova query" via texto semantico estavel (`clickSemanticByText`);
+- confirma que o shell do modal aparece com titulo (`Nova query declarativa`)
+  e acoes primarias (`Criar query`, `Cancelar`);
+- roda o scan anti-segredo no texto do modal;
+- fecha pelo `Cancelar` — abrir/fechar apenas, **sem criar dado, sem salvar e
+  sem alterar payload**;
+- confirma que a tela de catalogo continua funcional depois.
+
+O caso depende de a tela de catalogo ter carregado dados da API viva — a acao
+"Nova query" so existe nesse estado. Quando a API nao entrega dados ao
+navegador (ver limitacao de CORS abaixo), o teste faz `test.skip` em vez de
+falhar: e uma cobertura nao fragil por design.
+
+> **Limitacao conhecida — CORS.** O build integrado e servido por
+> `static-server.mjs` em `127.0.0.1`, enquanto a API local responde em
+> `localhost:3000` sem header `Access-Control-Allow-Origin` para essa origem.
+> O navegador bloqueia o fetch do catalogo, a tela cai no estado de erro
+> seguro e a acao "Nova query" nao e renderizada — por isso o builder/modal
+> smoke aparece como `skipped` neste ambiente. Resolver isso depende de
+> configuracao de CORS no `delfos-api` (fora do escopo do `delfos-web`). A
+> cobertura deterministica equivalente de builder -> modal -> fechar e de
+> feedback de erro vive em `flutter test`
+> (`test/features/data_catalog/query_definition_builder_test.dart`).
+
+### 9.4 Toast/feedback E2E — pendencia registrada
+
+Nao ha um gatilho deterministico e nao fragil de toast de erro nos smokes de
+navegador: falhas de carga de catalogo caem em estado inline
+(`CatalogErrorView`), nao em toast; e o unico caminho de toast
+(`DelfosToast.showError`) parte de uma falha de mutacao, que nao pode ser
+forcada sem salvar/alterar payload — proibido nesta fase. Por isso o
+toast/feedback E2E de navegador fica **registrado como pendencia**. A
+cobertura de feedback existe hoje, deterministica, em `flutter test`:
+`delfos_toast_test.dart` (tons, live region, botao de fechar acessivel,
+anti-segredo) e `query_definition_builder_test.dart` (jornada builder ->
+submit -> toast de erro sanitizado -> fechar, com scan de padroes proibidos).
 
 ## 10. Dependencia de versao do Flutter (risco conhecido)
 

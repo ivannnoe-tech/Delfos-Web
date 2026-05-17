@@ -86,9 +86,14 @@ class DelfosModal extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          title,
-                          style: theme.textTheme.titleMedium,
+                        // The title is the accessible heading of the dialog,
+                        // so assistive tech announces what the modal is for.
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            title,
+                            style: theme.textTheme.titleMedium,
+                          ),
                         ),
                         if (subtitle != null) ...[
                           const SizedBox(height: 2),

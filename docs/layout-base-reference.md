@@ -353,6 +353,42 @@ Progresso de aplicacao:
     `Semantics(label)` (correto, nao sao botoes). Cobertura E2E de abrir
     builder/modal e de toast de feedback nao foi adicionada: depende de dado
     vivo + jornada e seria fragil no smoke — registrada para G.1.
+- **Fase G.1 — Acessibilidade/foco + feedback (cobertura):** aplicada
+  (hardening defensivo, sem redesign, sem nova feature, sem mudanca de regra
+  de negocio). Frentes:
+  - **Semantica de overlays.** `DelfosModal` e `DelfosDrawer` agora expoem o
+    titulo como cabecalho acessivel (`Semantics(header: true)`), para
+    tecnologia assistiva anunciar a finalidade do overlay. O botao de fechar
+    de modal/drawer/toast ja era um `IconButton` com `tooltip: 'Fechar'`
+    (botao nomeado) — confirmado. `DelfosToast` virou live region
+    (`Semantics(liveRegion: true)`), para feedback transitorio ser anunciado
+    sem roubar foco; a faixa de acento decorativa do toast foi tirada da
+    arvore de semantica (`ExcludeSemantics`) para nao virar ruido. Sem
+    mudanca de API publica.
+  - **Cobertura E2E builder/modal.** Novo `e2e/integrated/builder-modal-smoke.spec.ts`:
+    abre o builder de Query, confirma o shell do modal (titulo + acoes),
+    fecha sem salvar e confirma a tela funcional — abrir/fechar apenas. Novo
+    helper `clickSemanticByText` centralizado em `e2e/support/flutter.ts`.
+    Depende de API viva com dado; com CORS bloqueando o ambiente local o
+    teste faz `skip` (nao falha) — ver `docs/e2e-web-testing.md` §9.3.
+  - **Toast/feedback E2E — pendencia.** Nao ha gatilho deterministico nao
+    fragil de toast nos smokes de navegador; registrado como pendencia (ver
+    §9.4). Cobertura de feedback deterministica reforcada em `flutter test`:
+    `query_definition_builder_test.dart` ganhou a jornada builder -> submit
+    -> toast de erro sanitizado -> fechar, com scan de padroes proibidos; e
+    um caso de abrir/fechar o modal sem salvar.
+  - **Anti-segredo.** `FORBIDDEN_PATTERNS` (`e2e/support/sensitive.ts`)
+    reforcado: `DELFOS_ADMIN_KEY`, `sqlserver://`, atribuicao de
+    `secret`/`token`, marcador `decrypted`. Testes de widget de overlay
+    ganharam assercoes anti-segredo equivalentes.
+  - **Limitacoes / criterios para Baseline Visual v1.0 Review.** Baseline
+    Visual permanece **v0.1** — G.1 nao promove a v1.0. Pendencias antes de
+    um Baseline Visual v1.0 Review: (1) toast/feedback E2E de navegador
+    deterministico (depende de gatilho seguro); (2) builder/modal E2E
+    efetivamente exercitado (depende de CORS no `delfos-api`); (3)
+    confirmacao visual claro/escuro ainda manual (canvas); (4) acabamento
+    premium de tipografia/espacamento/micro-interacoes ainda nao aplicado.
+    Promover a v1.0 so apos esses itens e validacao humana explicita.
 
 Validacao por fase: `flutter analyze`, `flutter test`, `npm run e2e:web` e
 validacao visual humana de tema claro/escuro. Login e white label do mockup

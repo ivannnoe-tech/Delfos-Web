@@ -63,6 +63,37 @@ export async function enableSemantics(page: Page): Promise<void> {
     .toContain('Ambiente local');
 }
 
+/**
+ * Clicks the first node in the Flutter semantics tree whose accessible text
+ * (inner text or aria-label) contains [text]. Flutter Web mirrors interactive
+ * widgets into <flt-semantics> nodes, so this drives real buttons by their
+ * stable, human-readable label rather than fragile canvas coordinates.
+ *
+ * Returns true when a matching node was found and clicked.
+ */
+export async function clickSemanticByText(
+  page: Page,
+  text: string,
+): Promise<boolean> {
+  return page.evaluate((needle) => {
+    const host = document.querySelector('flt-semantics-host');
+    if (!host) {
+      return false;
+    }
+    const lowered = needle.toLowerCase();
+    const nodes = Array.from(host.querySelectorAll<HTMLElement>('*'));
+    for (const node of nodes) {
+      const label = (node.getAttribute('aria-label') ?? '').toLowerCase();
+      const own = (node.innerText ?? '').toLowerCase();
+      if (label.includes(lowered) || own.includes(lowered)) {
+        node.click();
+        return true;
+      }
+    }
+    return false;
+  }, text);
+}
+
 /** Collects all text exposed through the Flutter accessibility tree. */
 export async function accessibleText(page: Page): Promise<string> {
   return page.evaluate(() => {

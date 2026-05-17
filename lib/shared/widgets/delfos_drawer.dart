@@ -118,9 +118,14 @@ class DelfosDrawer extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                title,
-                                style: theme.textTheme.titleMedium,
+                              // The title is the accessible heading of the
+                              // panel, announced by assistive technology.
+                              Semantics(
+                                header: true,
+                                child: Text(
+                                  title,
+                                  style: theme.textTheme.titleMedium,
+                                ),
                               ),
                               if (subtitle != null) ...[
                                 const SizedBox(height: 2),
@@ -164,8 +169,7 @@ class DelfosDrawer extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           for (var i = 0; i < actions.length; i++) ...[
-                            if (i > 0)
-                              const SizedBox(width: DelfosSpacing.sm),
+                            if (i > 0) const SizedBox(width: DelfosSpacing.sm),
                             actions[i],
                           ],
                         ],
