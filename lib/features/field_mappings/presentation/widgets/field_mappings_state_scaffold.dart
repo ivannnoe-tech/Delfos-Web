@@ -23,7 +23,7 @@ class FieldMappingsStateScaffold extends StatelessWidget {
       stats: const [],
       onRefresh: onRefresh,
       toolbar: const SizedBox.shrink(),
-      content: SizedBox(height: 360, child: child),
+      content: child,
     );
   }
 }

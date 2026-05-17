@@ -43,7 +43,7 @@ class QueryDefinitionFormDrawer extends ConsumerStatefulWidget {
       context: outerContext,
       barrierDismissible: true,
       barrierLabel: 'Fechar painel',
-      barrierColor: const Color(0x73000000),
+      barrierColor: DelfosColors.scrim,
       transitionDuration: DelfosDurations.normal,
       transitionBuilder: (context, animation, secondaryAnimation, child) {
         return SlideTransition(
@@ -472,7 +472,8 @@ class _QueryDefinitionFormDrawerState
                 controller: _granularitiesController,
                 decoration: const InputDecoration(
                   labelText: 'Granularidades',
-                  helperText: 'Separadas por virgula (hour, day, week, month, year).',
+                  helperText:
+                      'Separadas por virgula (hour, day, week, month, year).',
                 ),
                 validator: validQueryDefinitionGranularities,
               ),
@@ -579,17 +580,14 @@ class _QueryDefinitionFormDrawerState
         defaultLimit: _defaultLimitController.text.trim().isEmpty
             ? null
             : int.parse(_defaultLimitController.text.trim()),
-        timeField:
-            nullIfEmptyQueryDefinitionText(_timeFieldController.text),
+        timeField: nullIfEmptyQueryDefinitionText(_timeFieldController.text),
         allowedGranularities:
             queryDefinitionCsvValues(_granularitiesController.text),
         tags: safeQueryDefinitionTags(
           queryDefinitionCsvValues(_tagsController.text),
         ),
-        metadata:
-            parseQueryDefinitionJsonObject(_metadataController.text),
-        settings:
-            parseQueryDefinitionJsonObject(_settingsController.text),
+        metadata: parseQueryDefinitionJsonObject(_metadataController.text),
+        settings: parseQueryDefinitionJsonObject(_settingsController.text),
       ),
     );
   }

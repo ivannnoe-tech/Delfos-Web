@@ -161,18 +161,8 @@ class _CredentialLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const SizedBox.square(
-          dimension: 18,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-        const SizedBox(width: DelfosSpacing.sm),
-        Text(
-          'Carregando credenciais disponíveis',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
+    return const DelfosInlineLoader(
+      label: 'Carregando credenciais disponíveis',
     );
   }
 }

@@ -51,7 +51,7 @@ class _CredentialsPageState extends ConsumerState<CredentialsPage> {
     return credentials.when(
       loading: () => CredentialsStateScaffold(
         onRefresh: _refreshCredentials,
-        child: const DelfosLoadingState(message: 'Carregando credenciais'),
+        child: const CatalogListSkeleton(),
       ),
       error: (error, stackTrace) => CredentialsStateScaffold(
         onRefresh: _refreshCredentials,

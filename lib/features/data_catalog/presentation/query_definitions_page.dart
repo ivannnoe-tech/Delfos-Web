@@ -50,9 +50,7 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
     return definitions.when(
       loading: () => _StateScaffold(
         onRefresh: () => ref.invalidate(queryDefinitionsProvider),
-        child: const DelfosLoadingState(
-          message: 'Carregando definições de queries',
-        ),
+        child: const CatalogListSkeleton(),
       ),
       error: (error, stackTrace) => _StateScaffold(
         onRefresh: () => ref.invalidate(queryDefinitionsProvider),
@@ -71,12 +69,14 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
     // Apply governance filter
     if (_govFilter != GovernanceFilter.all) {
       filtered = filtered
-          .where((d) => CatalogGovernanceFilters.matchesFilter(
-                _govFilter,
-                d,
-                getStatus: (d) => d.status,
-                getDescription: (d) => d.description,
-              ),)
+          .where(
+            (d) => CatalogGovernanceFilters.matchesFilter(
+              _govFilter,
+              d,
+              getStatus: (d) => d.status,
+              getDescription: (d) => d.description,
+            ),
+          )
           .toList();
     }
 
@@ -180,11 +180,28 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
       ),
       content: CatalogTwoPaneLayout(
         list: CatalogEntityList(
+          isFiltered: items.isNotEmpty,
+          onClearFilters: _clearFilters,
+          emptyIcon: Icons.terminal_outlined,
+          emptyActions: items.isEmpty && config.canMutateQueryDefinitions
+              ? [
+                  PremiumStateAction(
+                    label: 'Criar primeira query',
+                    icon: Icons.add,
+                    onPressed: () => _createDefinition(config),
+                  ),
+                ]
+              : const [],
+          emptyFootnote: const PhaseSafeNotice(
+            kind: PhaseNoticeKind.metadataOnly,
+            compact: true,
+          ),
           emptyTitle: items.isEmpty
               ? 'Nenhuma definição encontrada'
               : 'Nenhuma definição corresponde aos filtros',
           emptyDescription: items.isEmpty
-              ? 'Crie query definitions declarativas para este tenant.'
+              ? 'Crie query definitions declarativas para este tenant. '
+                  'Nenhuma query real é executada.'
               : 'Ajuste a busca ou remova filtros para ampliar os resultados.',
           children: [
             for (final definition in filtered)
@@ -240,6 +257,15 @@ class _QueryDefinitionsPageState extends ConsumerState<QueryDefinitionsPage> {
               ),
       ),
     );
+  }
+
+  void _clearFilters() {
+    setState(() {
+      _searchController.clear();
+      _selectedStatus = allFilterValue;
+      _selectedType = allFilterValue;
+      _govFilter = GovernanceFilter.all;
+    });
   }
 
   List<QueryDefinition> _filter(List<QueryDefinition> items) {
@@ -466,7 +492,7 @@ class _StateScaffold extends StatelessWidget {
       stats: const [],
       onRefresh: onRefresh,
       toolbar: const SizedBox.shrink(),
-      content: SizedBox(height: 360, child: child),
+      content: child,
     );
   }
 }

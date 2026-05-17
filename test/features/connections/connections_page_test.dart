@@ -8,6 +8,7 @@ import 'package:delfos_web/features/connections/data/repositories/connections_re
 import 'package:delfos_web/features/connections/domain/connection.dart';
 import 'package:delfos_web/features/connections/presentation/connections_page.dart';
 import 'package:delfos_web/features/credentials/domain/credential.dart';
+import 'package:delfos_web/shared/widgets/states/catalog_list_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,7 +39,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Carregando fontes de dados'), findsOneWidget);
+    expect(find.byType(CatalogListSkeleton), findsOneWidget);
   });
 
   testWidgets('shows empty state when list is empty', (tester) async {

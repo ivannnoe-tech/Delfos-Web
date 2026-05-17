@@ -6,6 +6,7 @@ import 'package:delfos_web/features/field_mappings/application/field_mappings_pr
 import 'package:delfos_web/features/field_mappings/data/repositories/field_mappings_repository.dart';
 import 'package:delfos_web/features/field_mappings/domain/field_mapping.dart';
 import 'package:delfos_web/features/field_mappings/presentation/field_mappings_page.dart';
+import 'package:delfos_web/shared/widgets/states/catalog_list_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,7 +38,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Carregando mapeamentos'), findsOneWidget);
+    expect(find.byType(CatalogListSkeleton), findsOneWidget);
   });
 
   testWidgets('shows empty state when list is empty', (tester) async {

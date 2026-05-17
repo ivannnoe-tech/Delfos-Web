@@ -53,9 +53,7 @@ class _DashboardDefinitionsPageState
     return definitions.when(
       loading: () => _StateScaffold(
         onRefresh: () => ref.invalidate(dashboardDefinitionsProvider),
-        child: const DelfosLoadingState(
-          message: 'Carregando definições de dashboards',
-        ),
+        child: const CatalogListSkeleton(),
       ),
       error: (error, stackTrace) => _StateScaffold(
         onRefresh: () => ref.invalidate(dashboardDefinitionsProvider),
@@ -77,12 +75,14 @@ class _DashboardDefinitionsPageState
     // Apply governance filter
     if (_govFilter != GovernanceFilter.all) {
       filtered = filtered
-          .where((d) => CatalogGovernanceFilters.matchesFilter(
-                _govFilter,
-                d,
-                getStatus: (d) => d.status,
-                getDescription: (d) => d.description,
-              ),)
+          .where(
+            (d) => CatalogGovernanceFilters.matchesFilter(
+              _govFilter,
+              d,
+              getStatus: (d) => d.status,
+              getDescription: (d) => d.description,
+            ),
+          )
           .toList();
     }
 
@@ -187,11 +187,28 @@ class _DashboardDefinitionsPageState
       ),
       content: CatalogTwoPaneLayout(
         list: CatalogEntityList(
+          isFiltered: items.isNotEmpty,
+          onClearFilters: _clearFilters,
+          emptyIcon: Icons.dashboard_outlined,
+          emptyActions: items.isEmpty && config.canMutateDashboardDefinitions
+              ? [
+                  PremiumStateAction(
+                    label: 'Criar primeiro dashboard',
+                    icon: Icons.add,
+                    onPressed: () => _createDefinition(config),
+                  ),
+                ]
+              : const [],
+          emptyFootnote: const PhaseSafeNotice(
+            kind: PhaseNoticeKind.metadataOnly,
+            compact: true,
+          ),
           emptyTitle: items.isEmpty
               ? 'Nenhuma definição encontrada'
               : 'Nenhuma definição corresponde aos filtros',
           emptyDescription: items.isEmpty
-              ? 'Crie dashboard definitions na API para este tenant.'
+              ? 'Crie dashboard definitions declarativas para este tenant. '
+                  'Nenhum runtime real é disparado.'
               : 'Ajuste a busca ou remova filtros para ampliar os resultados.',
           children: [
             for (final definition in filtered)
@@ -249,6 +266,15 @@ class _DashboardDefinitionsPageState
               ),
       ),
     );
+  }
+
+  void _clearFilters() {
+    setState(() {
+      _searchController.clear();
+      _selectedStatus = allFilterValue;
+      _selectedVisibility = allFilterValue;
+      _govFilter = GovernanceFilter.all;
+    });
   }
 
   List<DashboardDefinition> _filter(List<DashboardDefinition> items) {
@@ -484,7 +510,7 @@ class _StateScaffold extends StatelessWidget {
       stats: const [],
       onRefresh: onRefresh,
       toolbar: const SizedBox.shrink(),
-      content: SizedBox(height: 360, child: child),
+      content: child,
     );
   }
 }

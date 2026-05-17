@@ -54,7 +54,7 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
     return connections.when(
       loading: () => ConnectionsStateScaffold(
         onRefresh: () => ref.invalidate(connectionsProvider),
-        child: const DelfosLoadingState(message: 'Carregando fontes de dados'),
+        child: const CatalogListSkeleton(),
       ),
       error: (error, stackTrace) => ConnectionsStateScaffold(
         onRefresh: () => ref.invalidate(connectionsProvider),
@@ -82,12 +82,14 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
     // Apply governance filter
     if (_govFilter != GovernanceFilter.all) {
       filtered = filtered
-          .where((c) => CatalogGovernanceFilters.matchesFilter(
-                _govFilter,
-                c,
-                getStatus: (c) => c.status,
-                getDescription: (c) => c.description,
-              ),)
+          .where(
+            (c) => CatalogGovernanceFilters.matchesFilter(
+              _govFilter,
+              c,
+              getStatus: (c) => c.status,
+              getDescription: (c) => c.description,
+            ),
+          )
           .toList();
     }
 
@@ -173,11 +175,28 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
       ),
       content: CatalogTwoPaneLayout(
         list: CatalogEntityList(
+          isFiltered: items.isNotEmpty,
+          onClearFilters: _clearFilters,
+          emptyIcon: Icons.cable_outlined,
+          emptyActions: items.isEmpty && config.canMutateConnections
+              ? [
+                  PremiumStateAction(
+                    label: 'Criar primeira conexão',
+                    icon: Icons.add,
+                    onPressed: _createConnection,
+                  ),
+                ]
+              : const [],
+          emptyFootnote: const PhaseSafeNotice(
+            kind: PhaseNoticeKind.noRealExecution,
+            compact: true,
+          ),
           emptyTitle: items.isEmpty
               ? 'Nenhuma fonte cadastrada'
               : 'Nenhuma fonte corresponde aos filtros',
           emptyDescription: items.isEmpty
-              ? 'Crie uma connection declarativa segura para este tenant.'
+              ? 'Crie uma connection declarativa segura para este tenant. '
+                  'Nenhuma conexão real é estabelecida.'
               : 'Ajuste a busca ou remova filtros para ampliar os resultados.',
           children: [
             for (final connection in filtered)
@@ -213,6 +232,16 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
               ),
       ),
     );
+  }
+
+  void _clearFilters() {
+    setState(() {
+      _searchController.clear();
+      _selectedStatus = allFilterValue;
+      _selectedType = allFilterValue;
+      _selectedAuthType = allFilterValue;
+      _govFilter = GovernanceFilter.all;
+    });
   }
 
   Future<void> _createConnection() async {

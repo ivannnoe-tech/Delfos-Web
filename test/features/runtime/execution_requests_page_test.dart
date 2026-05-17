@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:delfos_web/core/error/app_error.dart';
 import 'package:delfos_web/features/data_catalog/application/data_catalog_config_provider.dart';
 import 'package:delfos_web/features/runtime/domain/execution_request.dart';
+import 'package:delfos_web/shared/widgets/states/catalog_list_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,7 +33,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Carregando solicitações de execução'), findsOneWidget);
+    expect(find.byType(CatalogListSkeleton), findsOneWidget);
     completer.complete(const <ExecutionRequest>[]);
     await tester.pumpAndSettle();
 

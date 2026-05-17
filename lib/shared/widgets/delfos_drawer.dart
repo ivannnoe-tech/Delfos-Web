@@ -53,7 +53,7 @@ class DelfosDrawer extends StatelessWidget {
       context: context,
       barrierDismissible: barrierDismissible,
       barrierLabel: 'Fechar painel',
-      barrierColor: const Color(0x73000000),
+      barrierColor: DelfosColors.scrim,
       transitionDuration: DelfosDurations.normal,
       pageBuilder: (_, __, ___) => Align(
         alignment: Alignment.centerRight,

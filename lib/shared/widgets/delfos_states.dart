@@ -265,3 +265,43 @@ class _StateContainer extends StatelessWidget {
     };
   }
 }
+
+/// Compact inline loader for in-panel/section loading — a small themed
+/// spinner with an optional label. Use instead of a raw
+/// [CircularProgressIndicator] inside sections, drawers and detail panels.
+class DelfosInlineLoader extends StatelessWidget {
+  const DelfosInlineLoader({this.label, this.size = 18, super.key});
+
+  final String? label;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox.square(
+          dimension: size,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.2,
+            color: theme.colorScheme.primary,
+          ),
+        ),
+        if (label != null && label!.isNotEmpty) ...[
+          const SizedBox(width: DelfosSpacing.xs),
+          Flexible(
+            child: Text(
+              label!,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}

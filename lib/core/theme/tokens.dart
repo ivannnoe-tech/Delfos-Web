@@ -58,6 +58,9 @@ class DelfosColors {
   static const darkBorder = Color(0xFF475569);
   static const darkText = Color(0xFFF8FAFC);
   static const darkMutedText = Color(0xFFCBD5E1);
+
+  /// Modal/overlay scrim behind drawers and dialogs.
+  static const scrim = Color(0x73000000);
 }
 
 /// Theme-aware semantic surfaces for shell components (sidebar / topbar).

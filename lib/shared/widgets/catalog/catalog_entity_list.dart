@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
-import '../delfos_states.dart';
+import '../states/premium_empty_state.dart';
 
 class CatalogEntityList extends StatelessWidget {
   const CatalogEntityList({
@@ -10,6 +10,12 @@ class CatalogEntityList extends StatelessWidget {
     required this.emptyDescription,
     this.maxColumns = 1,
     this.minCardWidth = 520,
+    this.isFiltered = false,
+    this.onClearFilters,
+    this.activeFiltersLabel,
+    this.emptyIcon = Icons.inbox_outlined,
+    this.emptyActions = const [],
+    this.emptyFootnote,
     super.key,
   });
 
@@ -19,15 +25,44 @@ class CatalogEntityList extends StatelessWidget {
   final int maxColumns;
   final double minCardWidth;
 
+  /// True when the underlying list has data but the active search/filters
+  /// removed every item. Drives the filtered-empty experience.
+  final bool isFiltered;
+
+  /// Clears the active filters — required for the filtered-empty action.
+  final VoidCallback? onClearFilters;
+
+  /// Human-readable summary of the active filters.
+  final String? activeFiltersLabel;
+
+  /// Icon for the genuinely-empty (no data) premium state.
+  final IconData emptyIcon;
+
+  /// Optional actions for the genuinely-empty premium state.
+  final List<PremiumStateAction> emptyActions;
+
+  /// Optional declarative/phase-safe footnote for the empty state.
+  final Widget? emptyFootnote;
+
   @override
   Widget build(BuildContext context) {
     if (children.isEmpty) {
-      return SizedBox(
-        height: 320,
-        child: DelfosEmptyState(
-          title: emptyTitle,
-          description: emptyDescription,
-        ),
+      return ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 360),
+        child: isFiltered && onClearFilters != null
+            ? FilteredEmptyState(
+                onClearFilters: onClearFilters!,
+                title: emptyTitle,
+                description: emptyDescription,
+                activeFiltersLabel: activeFiltersLabel,
+              )
+            : PremiumEmptyState(
+                title: emptyTitle,
+                description: emptyDescription,
+                icon: emptyIcon,
+                actions: emptyActions,
+                footnote: emptyFootnote,
+              ),
       );
     }
 

@@ -76,7 +76,7 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
     return mappings.when(
       loading: () => FieldMappingsStateScaffold(
         onRefresh: _refresh,
-        child: const DelfosLoadingState(message: 'Carregando mapeamentos'),
+        child: const CatalogListSkeleton(),
       ),
       error: (error, stackTrace) => FieldMappingsStateScaffold(
         onRefresh: _refresh,
@@ -100,12 +100,14 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
     // Apply governance filter
     if (_govFilter != GovernanceFilter.all) {
       filtered = filtered
-          .where((m) => CatalogGovernanceFilters.matchesFilter(
-                _govFilter,
-                m,
-                getStatus: (m) => m.status,
-                getDescription: (_) => null,
-              ),)
+          .where(
+            (m) => CatalogGovernanceFilters.matchesFilter(
+              _govFilter,
+              m,
+              getStatus: (m) => m.status,
+              getDescription: (_) => null,
+            ),
+          )
           .toList();
     }
 
@@ -190,11 +192,28 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
       ),
       content: CatalogTwoPaneLayout(
         list: CatalogEntityList(
+          isFiltered: items.isNotEmpty,
+          onClearFilters: _clearFilters,
+          emptyIcon: Icons.swap_horiz_outlined,
+          emptyActions: items.isEmpty && canMutate
+              ? [
+                  PremiumStateAction(
+                    label: 'Criar primeiro mapeamento',
+                    icon: Icons.add,
+                    onPressed: _createMapping,
+                  ),
+                ]
+              : const [],
+          emptyFootnote: const PhaseSafeNotice(
+            kind: PhaseNoticeKind.metadataOnly,
+            compact: true,
+          ),
           emptyTitle: items.isEmpty
               ? 'Nenhum mapeamento cadastrado'
               : 'Nenhum mapeamento corresponde aos filtros',
           emptyDescription: items.isEmpty
-              ? 'Crie um De-Para declarativo para um dataset foundation.'
+              ? 'Crie um De-Para declarativo para um dataset foundation. '
+                  'Nenhuma validação real contra fonte externa é executada.'
               : 'Ajuste a busca ou remova filtros para ampliar os resultados.',
           children: [
             for (final mapping in filtered)
@@ -218,6 +237,16 @@ class _FieldMappingsPageState extends ConsumerState<FieldMappingsPage> {
               ),
       ),
     );
+  }
+
+  void _clearFilters() {
+    setState(() {
+      _searchController.clear();
+      _selectedDataset = allFilterValue;
+      _selectedConnection = allFilterValue;
+      _selectedStatus = allFilterValue;
+      _govFilter = GovernanceFilter.all;
+    });
   }
 
   Future<void> _createMapping() async {

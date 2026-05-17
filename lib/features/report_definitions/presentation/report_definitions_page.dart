@@ -52,9 +52,7 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
     return definitions.when(
       loading: () => _StateScaffold(
         onRefresh: () => ref.invalidate(reportDefinitionsProvider),
-        child: const DelfosLoadingState(
-          message: 'Carregando definições de relatórios',
-        ),
+        child: const CatalogListSkeleton(),
       ),
       error: (error, stackTrace) => _StateScaffold(
         onRefresh: () => ref.invalidate(reportDefinitionsProvider),
@@ -79,12 +77,14 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
     // Apply governance filter
     if (_govFilter != GovernanceFilter.all) {
       filtered = filtered
-          .where((d) => CatalogGovernanceFilters.matchesFilter(
-                _govFilter,
-                d,
-                getStatus: (d) => d.status,
-                getDescription: (d) => d.description,
-              ),)
+          .where(
+            (d) => CatalogGovernanceFilters.matchesFilter(
+              _govFilter,
+              d,
+              getStatus: (d) => d.status,
+              getDescription: (d) => d.description,
+            ),
+          )
           .toList();
     }
 
@@ -189,11 +189,28 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
       ),
       content: CatalogTwoPaneLayout(
         list: CatalogEntityList(
+          isFiltered: items.isNotEmpty,
+          onClearFilters: _clearFilters,
+          emptyIcon: Icons.description_outlined,
+          emptyActions: items.isEmpty && config.canMutateReportDefinitions
+              ? [
+                  PremiumStateAction(
+                    label: 'Criar primeiro relatório',
+                    icon: Icons.add,
+                    onPressed: () => _createDefinition(config),
+                  ),
+                ]
+              : const [],
+          emptyFootnote: const PhaseSafeNotice(
+            kind: PhaseNoticeKind.metadataOnly,
+            compact: true,
+          ),
           emptyTitle: items.isEmpty
               ? 'Nenhuma definição encontrada'
               : 'Nenhuma definição corresponde aos filtros',
           emptyDescription: items.isEmpty
-              ? 'Crie report definitions declarativas para este tenant.'
+              ? 'Crie report definitions declarativas para este tenant. '
+                  'Exportação real é fase futura.'
               : 'Ajuste a busca ou remova filtros para ampliar os resultados.',
           children: [
             for (final definition in filtered)
@@ -251,6 +268,15 @@ class _ReportDefinitionsPageState extends ConsumerState<ReportDefinitionsPage> {
               ),
       ),
     );
+  }
+
+  void _clearFilters() {
+    setState(() {
+      _searchController.clear();
+      _selectedStatus = allFilterValue;
+      _selectedVisibility = allFilterValue;
+      _govFilter = GovernanceFilter.all;
+    });
   }
 
   List<ReportDefinition> _filter(List<ReportDefinition> items) {
@@ -506,7 +532,7 @@ class _StateScaffold extends StatelessWidget {
       stats: const [],
       onRefresh: onRefresh,
       toolbar: const SizedBox.shrink(),
-      content: SizedBox(height: 360, child: child),
+      content: child,
     );
   }
 }

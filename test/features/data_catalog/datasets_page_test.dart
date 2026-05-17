@@ -7,6 +7,7 @@ import 'package:delfos_web/features/data_catalog/application/data_catalog_provid
 import 'package:delfos_web/features/data_catalog/domain/dataset.dart';
 import 'package:delfos_web/features/data_catalog/presentation/datasets_page.dart';
 import 'package:delfos_web/features/field_mappings/domain/field_mapping.dart';
+import 'package:delfos_web/shared/widgets/states/catalog_list_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +26,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Carregando datasets'), findsOneWidget);
+    expect(find.byType(CatalogListSkeleton), findsOneWidget);
   });
 
   testWidgets('shows empty state when dataset list is empty', (tester) async {

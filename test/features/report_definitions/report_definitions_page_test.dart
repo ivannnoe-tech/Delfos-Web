@@ -11,6 +11,7 @@ import 'package:delfos_web/features/report_definitions/data/clients/report_defin
 import 'package:delfos_web/features/report_definitions/data/repositories/report_definitions_repository.dart';
 import 'package:delfos_web/features/report_definitions/domain/report_definition.dart';
 import 'package:delfos_web/features/report_definitions/presentation/report_definitions_page.dart';
+import 'package:delfos_web/shared/widgets/states/catalog_list_skeleton.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,7 +41,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Carregando definições de relatórios'), findsOneWidget);
+    expect(find.byType(CatalogListSkeleton), findsOneWidget);
     completer.complete(const <ReportDefinition>[]);
     await tester.pumpAndSettle();
 

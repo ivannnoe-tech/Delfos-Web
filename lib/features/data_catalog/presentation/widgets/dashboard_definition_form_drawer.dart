@@ -40,7 +40,7 @@ class DashboardDefinitionFormDrawer extends ConsumerStatefulWidget {
       context: outerContext,
       barrierDismissible: true,
       barrierLabel: 'Fechar painel',
-      barrierColor: const Color(0x73000000),
+      barrierColor: DelfosColors.scrim,
       transitionDuration: DelfosDurations.normal,
       transitionBuilder: (context, animation, secondaryAnimation, child) {
         return SlideTransition(
@@ -413,8 +413,7 @@ class _DashboardDefinitionFormDrawerState
                     width: 150,
                     child: TextFormField(
                       controller: _layoutColumnsController,
-                      decoration:
-                          const InputDecoration(labelText: 'Colunas'),
+                      decoration: const InputDecoration(labelText: 'Colunas'),
                       keyboardType: TextInputType.number,
                       validator: validDashboardDefinitionOptionalColumns,
                     ),
@@ -498,8 +497,8 @@ class _DashboardDefinitionFormDrawerState
       child: DashboardFilterListEditor(
         filters: _filters,
         onAdd: () => setState(
-          () => _filters
-              .add(DashboardFilterFormState.empty(_filters.length + 1)),
+          () =>
+              _filters.add(DashboardFilterFormState.empty(_filters.length + 1)),
         ),
         onRemove: (f) => setState(() {
           f.dispose();
@@ -524,8 +523,7 @@ class _DashboardDefinitionFormDrawerState
               DashboardDefinitionJsonField(
                 controller: _metadataController,
                 label: 'Metadata segura JSON',
-                helper:
-                    'Objeto declarativo. Chaves sensiveis serao omitidas.',
+                helper: 'Objeto declarativo. Chaves sensiveis serao omitidas.',
                 validator: validDashboardDefinitionJsonObject,
               ),
               DashboardDefinitionJsonField(

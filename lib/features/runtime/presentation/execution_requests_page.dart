@@ -56,9 +56,7 @@ class _ExecutionRequestsPageState extends ConsumerState<ExecutionRequestsPage> {
     return requests.when(
       loading: () => ExecutionRequestsStateScaffold(
         onRefresh: _refresh,
-        child: const DelfosLoadingState(
-          message: 'Carregando solicitações de execução',
-        ),
+        child: const CatalogListSkeleton(),
       ),
       error: (error, stackTrace) => ExecutionRequestsStateScaffold(
         onRefresh: _refresh,

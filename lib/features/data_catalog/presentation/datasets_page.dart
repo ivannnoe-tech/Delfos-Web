@@ -45,7 +45,7 @@ class _DatasetsPageState extends ConsumerState<DatasetsPage> {
     return datasets.when(
       loading: () => _StateScaffold(
         onRefresh: () => ref.invalidate(datasetsProvider),
-        child: const DelfosLoadingState(message: 'Carregando datasets'),
+        child: const CatalogListSkeleton(),
       ),
       error: (error, stackTrace) => _StateScaffold(
         onRefresh: () => ref.invalidate(datasetsProvider),
@@ -64,12 +64,14 @@ class _DatasetsPageState extends ConsumerState<DatasetsPage> {
     // Apply governance filter
     if (_govFilter != GovernanceFilter.all) {
       filtered = filtered
-          .where((d) => CatalogGovernanceFilters.matchesFilter(
-                _govFilter,
-                d,
-                getStatus: (d) => d.status,
-                getDescription: (d) => d.description,
-              ),)
+          .where(
+            (d) => CatalogGovernanceFilters.matchesFilter(
+              _govFilter,
+              d,
+              getStatus: (d) => d.status,
+              getDescription: (d) => d.description,
+            ),
+          )
           .toList();
     }
 
@@ -173,11 +175,19 @@ class _DatasetsPageState extends ConsumerState<DatasetsPage> {
       ),
       content: CatalogTwoPaneLayout(
         list: CatalogEntityList(
+          isFiltered: items.isNotEmpty,
+          onClearFilters: _clearFilters,
+          emptyIcon: Icons.storage_outlined,
+          emptyFootnote: const PhaseSafeNotice(
+            kind: PhaseNoticeKind.metadataOnly,
+            compact: true,
+          ),
           emptyTitle: items.isEmpty
               ? 'Nenhum dataset encontrado'
               : 'Nenhum dataset corresponde aos filtros',
           emptyDescription: items.isEmpty
-              ? 'Crie datasets declarativos na API para este tenant.'
+              ? 'Crie datasets declarativos na API para este tenant. '
+                  'Nenhuma execução real é disparada.'
               : 'Ajuste a busca ou remova filtros para ampliar os resultados.',
           children: [
             for (final dataset in filtered)
@@ -225,6 +235,16 @@ class _DatasetsPageState extends ConsumerState<DatasetsPage> {
         detail: selected == null ? null : DatasetDetailPanel(dataset: selected),
       ),
     );
+  }
+
+  void _clearFilters() {
+    setState(() {
+      _searchController.clear();
+      _selectedStatus = allFilterValue;
+      _selectedSourceType = allFilterValue;
+      _selectedSchemaMode = allFilterValue;
+      _govFilter = GovernanceFilter.all;
+    });
   }
 
   List<Dataset> _filter(List<Dataset> items) {
@@ -288,7 +308,7 @@ class _StateScaffold extends StatelessWidget {
       stats: const [],
       onRefresh: onRefresh,
       toolbar: const SizedBox.shrink(),
-      content: SizedBox(height: 360, child: child),
+      content: child,
     );
   }
 }
