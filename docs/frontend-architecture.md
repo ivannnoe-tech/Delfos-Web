@@ -2,7 +2,7 @@
 
 > Status: documento normativo.
 > Stack: Flutter Web + Riverpod + go_router.
-> Baseline visual: `docs/layout-base-reference.md` (Baseline Visual v0.1 —
+> Baseline visual: `docs/layout-base-reference.md` (Baseline Visual v1.0 —
 > baseline oficial obrigatorio para toda tela nova ou alterada).
 
 ## Estado atual implementado

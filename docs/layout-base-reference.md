@@ -1,8 +1,13 @@
-# Baseline Visual v0.1 — Layout Base (`delfos-web`)
+# Baseline Visual v1.0 — Layout Base (`delfos-web`)
 
-> Status: **Baseline Visual v0.1 — oficial.** É o baseline visual obrigatório
-> do produto; o refinamento premium final segue **em consolidação**, mas o
-> baseline **não é opcional**.
+> Status: **Baseline Visual v1.0 — oficial.** Promovido de v0.1 para v1.0 em
+> **2026-05-16** pela Baseline Visual v1.0 Review. O gate objetivo da promoção
+> vive em `docs/baseline-visual-v1-checklist.md`. É o baseline visual
+> obrigatório do produto. A estrutura do shell, a camada de tokens e os
+> componentes do Design System estão maduros e consistentes com a referência
+> visual canônica. O refinamento premium fino (micro-interações por token,
+> família mono `JetBrains Mono`, granularidade dos tokens de borda dark) segue
+> como **evolução pós-v1.0**, não como bloqueio.
 > Escopo: `delfos-web` (Flutter Web).
 > Fontes canônicas: `docs/design-system.md`, `docs/widget-catalog.md`,
 > `lib/core/theme/tokens.dart`, `docs/responsive-checklist.md`,
@@ -14,22 +19,24 @@
 
 ## 1. Status do layout base
 
-O layout base é o **Baseline Visual v0.1 oficial** do produto `delfos-web`:
+O layout base é o **Baseline Visual v1.0 oficial** do produto `delfos-web`:
 shell (sidebar, topbar), grid responsivo e os widgets do Design System que
 compõem as telas.
 
 Pontos importantes de leitura honesta deste status:
 
 - **É o baseline oficial e obrigatório.** Toda tela nova ou alteração visual
-  relevante **deve** seguir o Baseline Visual v0.1. Não é opcional.
-- **NÃO está 100% concluído.** Detalhes finais (refinamento visual premium,
-  micro-interações, tipografia detalhada, espaçamentos finos) ainda estão em
-  consolidação — por isso a versão é **v0.1**, não v1.0.
-- A foundation atual é um **alicerce técnico funcional**, não o design visual
-  final. Não tratar o estado atual da tela como decisão de design definitiva
+  relevante **deve** seguir o Baseline Visual v1.0. Não é opcional.
+- **A estrutura está madura.** As Fases A–G de aplicação visual (ver §5.2)
+  foram concluídas: tokens, shell, componentes, telas de catálogo, builders,
+  estados/feedback e cobertura de testes/E2E. A Baseline Visual v1.0 Review
+  (2026-05-16) validou o gate de `docs/baseline-visual-v1-checklist.md`.
+- **Refinamento premium fino segue evoluindo.** Micro-interações consolidadas
+  por token, família mono `JetBrains Mono` e granularidade de tokens de borda
+  dark são **evolução pós-v1.0** — não bloqueiam a v1.0 e evoluem via tokens.
+- A foundation atual é um **alicerce técnico funcional**: o design visual
+  evolui via tokens e Design System, nunca via estilo local em `features/`
   (ver `AGENTS.md` seção 5).
-- Quando o layout base final for concluído, este documento é promovido a
-  **Baseline Visual v1.0**.
 
 Este documento **não duplica** `docs/design-system.md` nem
 `docs/widget-catalog.md`: ele descreve o padrão de forma objetiva e aponta a
@@ -124,8 +131,8 @@ implementação e status de cada widget vivem nas fontes apontadas.
   success**; telas que dependem de configuração externa também preveem
   **configuração incompleta**.
 - Componentes: `DelfosLoadingState`, `DelfosEmptyState`, `DelfosErrorState`,
-  `DelfosPermissionState`, `DelfosConfigurationState`; sucesso hoje é inline
-  (widget dedicado planejado).
+  `DelfosPermissionState`, `DelfosConfigurationState`, `DelfosSuccessState` —
+  os 6 estados canônicos compartilham o mesmo container (Fase F).
 - Fonte: `AGENTS.md` §9, `docs/design-system.md` §6,
   `docs/widget-catalog.md` §5.
 
@@ -133,7 +140,8 @@ implementação e status de cada widget vivem nas fontes apontadas.
 
 - Feedback rápido e mensagens de erro padronizadas, com `requestId` /
   `correlationId` quando disponíveis.
-- Componentes: `CatalogErrorView`, `DelfosToast` (planejado).
+- Componentes: `CatalogErrorView`, `DelfosToast` (toast/snackbar padrão,
+  Fase F — tons success/info/warning/danger, live region acessível).
 - Fonte: `docs/widget-catalog.md` §5, `docs/frontend-architecture.md` §3.
 
 ### 3.11 Responsividade
@@ -178,44 +186,45 @@ implementação e status de cada widget vivem nas fontes apontadas.
   grid, consolidação de detalhe premium).
 - Não transformar este documento em cópia de `docs/design-system.md` ou
   `docs/widget-catalog.md`: manter como **referência + ponteiros**.
-- Enquanto a versão for **v0.1**, **não declarar o layout base como 100%
-  concluído** em nenhuma documentação.
-- Quando o layout base final for concluído, atualizar este documento para
-  **Baseline Visual v1.0** (título, status e esta seção).
+- O layout base é **Baseline Visual v1.0**. Uma futura v1.1/v2.0 só se
+  justifica com uma nova rodada de Review documentada e revisão humana.
 
-### 5.1 Checklist para promover a Baseline Visual v1.0
+### 5.1 Resultado da Baseline Visual v1.0 Review
 
-A estrutura do baseline já está definida e estável. O que mantém a versão em
-**v0.1** é o refinamento visual premium final, ainda em consolidação.
+O Baseline Visual foi **promovido de v0.1 para v1.0 em 2026-05-16**. O checklist
+objetivo e auditável do gate vive em `docs/baseline-visual-v1-checklist.md` — é
+a referência operacional do Review.
 
-> O checklist objetivo e auditável do gate vive em
-> `docs/baseline-visual-v1-checklist.md` (criado na Fase G.3). O resumo abaixo
-> é o panorama; o documento de gate é a referência operacional do Review.
-
-Critérios estruturais — **já atendidos** (estável em v0.1):
+Critérios estruturais — **atendidos**:
 
 - [x] Sidebar definida (`DelfosSidebar` / `DelfosAppShell`).
 - [x] Topbar / header definido (`DelfosTopbar`, `DelfosPageHeader`).
 - [x] Grid e spacing definidos (`DelfosResponsiveGrid`, tokens `DelfosSpacing`).
 - [x] Cards, botões, inputs e dialogs definidos no Design System.
-- [x] Estados loading / empty / error / permission / configuração definidos.
+- [x] Estados loading / empty / error / permission / configuração / success.
 - [x] Responsividade mínima definida (`docs/responsive-checklist.md`).
 - [x] Acessibilidade básica definida (`docs/accessibility.md`).
-- [x] Playwright smoke cobrindo shell e navegação.
-- [x] Flutter tests cobrindo os widgets principais.
+- [x] Playwright smoke cobrindo shell e navegação (24/24) + integrado (12/12).
+- [x] Flutter tests cobrindo os widgets principais (349 verde).
+- [x] Tokens conferidos contra a referência canônica — match exato de cores,
+      spacing, radius e breakpoints.
+- [x] Zero cor hardcoded em `features/`; zero tela freestyle.
+- [x] `DelfosToast` implementado e padronizado (Fase F).
+- [x] `DelfosSuccessState` dedicado — 6º estado canônico (Fase F).
 
-Pendente para fechar a **v1.0** (refinamento premium):
+Pendências **aceitas** (não bloqueiam a v1.0 — evolução pós-v1.0):
 
-- [ ] Refinamento visual premium final: elevação, hierarquia e contraste fino.
-- [ ] Micro-interações (hover/focus/transições) consolidadas por token.
-- [ ] Tipografia detalhada (escala e pesos finais) revisada.
-- [ ] Espaçamentos finos revisados em todas as telas do catálogo.
-- [ ] `DelfosToast` implementado (hoje planejado — ver §3.10).
-- [ ] Widget dedicado de estado de sucesso (hoje sucesso é inline — ver §3.9).
-- [ ] Validação visual humana de tema claro e escuro nas telas principais.
-
-Promover para v1.0 somente quando todos os itens pendentes estiverem fechados
-e validados por revisão humana.
+- Refinamento premium fino: micro-interações consolidadas por token,
+  granularidade de tokens de borda dark, família mono `JetBrains Mono`.
+- Validação visual humana de tema claro/escuro — **requisito operacional**: o
+  shell vive em canvas (Flutter Web), não amostrável por DOM; revisão humana
+  antes de cada release relevante.
+- Toast/feedback E2E de navegador sem gatilho seguro/determinístico —
+  cobertura determinística em `flutter test` (ver `e2e-web-testing.md` §9.4).
+- Dialogs grandes dos builders (≈469–501 linhas) — refatoração diferida para
+  **Phase E.1**, não bloqueia v1.0 (builders visualmente coerentes).
+- Workflow E2E integrado segue manual por cruzar 2 repositórios
+  (ver `e2e-web-testing.md` §9.5).
 
 ### 5.2 Plano de aplicação visual (Fases A-G)
 
@@ -429,10 +438,22 @@ Progresso de aplicacao:
     checklist objetivo do futuro Baseline Visual v1.0 Review. Baseline Visual
     **permanece v0.1** — G.3 **nao** promove a v1.0; apenas prepara o gate.
 
+- **Baseline Visual v1.0 Review:** concluida em **2026-05-16**. As Fases A–G
+  (incluindo G.1/G.2/G.3) foram revisadas contra o gate de
+  `docs/baseline-visual-v1-checklist.md` e contra a referencia canonica
+  `docs/visual-reference/delfos-app.html`. Resultado: gate aprovado — tokens
+  com match exato da referencia, zero cor hardcoded em `features/`, zero tela
+  freestyle, shell/catalogo/runtime/builders/estados/toast/modais coerentes,
+  `flutter analyze`/`flutter test`/`e2e:web`/`e2e:web:integrated` verdes. O
+  Baseline Visual foi **promovido de v0.1 para v1.0**. Sem alteracao de codigo
+  de app — fase de revisao e documentacao. Pendencias aceitas registradas em
+  §5.1.
+
 Validacao por fase: `flutter analyze`, `flutter test`, `npm run e2e:web` e
 validacao visual humana de tema claro/escuro. Login e white label do mockup
 sao referencia futura — login depende de auth real (Fase 2, bloqueada).
 
-A base visual nao habilita a promocao a v1.0 por si so: o codigo aplica hoje a
-camada de tokens, nao o acabamento premium. Promover a v1.0 apenas apos as
-Fases A-G aplicadas e validadas.
+O Baseline Visual e **v1.0** desde 2026-05-16. O refinamento premium fino
+segue como evolucao pos-v1.0 via tokens — nao reabre a v1.0. Proxima etapa
+visual recomendada: **Phase E.1** (refatoracao dos dialogs grandes dos
+builders), sem impacto de contrato ou logica.

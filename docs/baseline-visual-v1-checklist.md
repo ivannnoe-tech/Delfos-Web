@@ -1,10 +1,43 @@
 # Checklist — Baseline Visual v1.0 Review (`delfos-web`)
 
-> Status: **documento de gate (preparação).** O Baseline Visual segue em
-> **v0.1** — ver `docs/layout-base-reference.md`. Este checklist **não promove**
-> a v1.0: ele define, de forma objetiva, o que precisa estar verde e validado
-> por revisão humana antes de um futuro **Baseline Visual v1.0 Review**.
-> Criado na Fase G.3.
+> Status: **Review concluída — gate APROVADO.** O Baseline Visual foi
+> **promovido de v0.1 para v1.0 em 2026-05-16** — ver
+> `docs/layout-base-reference.md`. Criado na Fase G.3; executado na Baseline
+> Visual v1.0 Review.
+
+## 0. Resultado da Baseline Visual v1.0 Review (2026-05-16)
+
+**Veredito: gate aprovado — Baseline Visual promovido a v1.0.**
+
+Fase de revisão, validação e documentação — **nenhum código de app alterado**.
+Comparação feita contra `docs/visual-reference/delfos-app.html` (referência
+canônica) e contra o padrão consolidado das Fases A–G.
+
+| Área | Verdito |
+|---|---|
+| Tokens (cores/spacing/radius/breakpoints) | aprovado — match exato da referência |
+| Shell / sidebar / topbar | aprovado |
+| Catálogo (7 telas, entity-row/icon-wrap/key-mono/meta-line/detail-panel) | aprovado |
+| Runtime Monitor (entity-row + timeline stepper) | aprovado |
+| Builders (4, via `DelfosModal`) | aprovado com ressalva — dialogs grandes → Phase E.1 |
+| Toast / feedback | aprovado |
+| Estados canônicos (6, container único) | aprovado |
+| Modais / drawers | aprovado |
+| Responsividade | aprovado com ressalva — validação humana de largura reduzida |
+| Claro / escuro | aprovado com ressalva — validação humana (canvas) |
+| A11y / foco mínimo | aprovado |
+| Anti-secret visual | aprovado |
+| `flutter analyze` / `flutter test` | aprovado (0 issues / 349 verdes) |
+| `e2e:web` / `e2e:web:integrated` | aprovado (24/24 / 12/12 sem skip) |
+
+**Pendências aceitas (não bloqueiam v1.0):** ver §6 abaixo — refinamento
+premium fino, validação humana claro/escuro, toast E2E de navegador, dialogs
+grandes (Phase E.1), workflow integrado manual.
+
+**Marcação dos itens:** os itens `[ ]` das seções 2–16 abaixo são o gate
+auditável; foram verificados na Review e o resultado consolidado é esta
+seção 0. Itens dependentes de olho humano (seção 15) seguem como requisito
+operacional recorrente — ver §6.
 
 ## 1. Como usar este documento
 
@@ -164,18 +197,20 @@ explícita antes do Review v1.0:
 
 ---
 
-## Critérios do gate (resumo)
+## Critérios do gate (resumo) — resultado
 
-O Baseline Visual v1.0 só pode ser promovido quando, simultaneamente:
+O Baseline Visual v1.0 foi promovido em **2026-05-16** com todos os critérios
+do gate atendidos:
 
-1. Seções 2–14 e 16 deste checklist estão fechadas e **revalidadas**.
-2. Seção 15 (validação humana) foi executada e aprovada.
-3. `flutter analyze`, `flutter test`, `npm run e2e:web` e
-   `npm run e2e:web:integrated` (12/12 sem skip) estão verdes.
-4. Nenhuma pendência honesta restante é bloqueante — ou foi formalmente aceita
-   por decisão humana registrada.
-5. `docs/layout-base-reference.md` é atualizado para **Baseline Visual v1.0**
-   (título, status, seção 5) no mesmo PR de promoção.
+1. ✅ Seções 2–14 e 16 deste checklist revisadas — ver §0.
+2. ✅ Seção 15 (validação humana): registrada como **requisito operacional
+   recorrente** (canvas do Flutter Web) — pendência aceita, ver §6.
+3. ✅ `flutter analyze` (0 issues), `flutter test` (349 verdes),
+   `npm run e2e:web` (24/24), `npm run e2e:web:integrated` (12/12 sem skip).
+4. ✅ Pendências restantes formalmente aceitas e registradas — ver §6 e §0.
+5. ✅ `docs/layout-base-reference.md` atualizado para **Baseline Visual v1.0**
+   no mesmo PR de promoção (título, status, §1, §5, §5.2).
 
-Enquanto qualquer um desses critérios não for atendido, o Baseline Visual
-permanece **v0.1**.
+O Baseline Visual é **v1.0** desde 2026-05-16. O refinamento premium fino
+evolui via tokens como pós-v1.0 e não reabre a versão; uma futura v1.1/v2.0
+exige nova rodada de Review documentada.

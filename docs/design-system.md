@@ -3,7 +3,7 @@
 > Status: documento normativo  
 > Fonte visual principal: `delfos-api/DESIGN.md`.  
 > Referência de composição das telas: `docs/layout-base-reference.md`
-> (**Baseline Visual v0.1** — baseline oficial, refinamento em consolidação).
+> (**Baseline Visual v1.0** — baseline oficial, promovido em 2026-05-16).
 
 ---
 

@@ -24,10 +24,13 @@ aplicação.
 - A camada de **tokens** (cores, spacing, radius, dimensões de shell, tema
   claro/escuro) já foi extraída desta base para
   `lib/core/theme/tokens.dart` — alinhamento confirmado.
-- O **acabamento premium** (densidade fina, microinterações, escala de shades,
-  fonte Inter, tela de visão executiva) ainda **não** está aplicado no código.
-  Por isso o Baseline Visual permanece **v0.1** — ver
+- A camada de tokens, o shell e os componentes do Design System já foram
+  reinterpretados desta base — alinhamento confirmado na **Baseline Visual
+  v1.0 Review (2026-05-16)**. O Baseline Visual é **v1.0** — ver
   [`../layout-base-reference.md`](../layout-base-reference.md).
+- O **refinamento premium fino** (micro-interações por token, família mono
+  `JetBrains Mono`, granularidade de tokens de borda dark, tela de visão
+  executiva) segue como **evolução pós-v1.0** e evolui via tokens.
 
 ## O que NÃO fazer com esta pasta
 
