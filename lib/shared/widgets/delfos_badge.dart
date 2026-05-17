@@ -8,6 +8,7 @@ import '../../core/theme/tokens.dart';
 enum DelfosBadgeTone { neutral, primary, success, warning, danger, info }
 
 /// Compact tonal pill used to label status and metadata across the product.
+/// Fades in on mount for a premium feel.
 class DelfosBadge extends StatelessWidget {
   const DelfosBadge({
     required this.label,
@@ -30,40 +31,49 @@ class DelfosBadge extends StatelessWidget {
     final foreground = _foreground(colors);
     final background = _background(colors);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: DelfosSpacing.xs,
-        vertical: 3,
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: DelfosDurations.fast,
+      curve: DelfosCurves.enterCurve,
+      builder: (context, opacity, child) => Opacity(
+        opacity: opacity,
+        child: child,
       ),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (showDot) ...[
-            _Dot(color: foreground),
-            const SizedBox(width: DelfosSpacing.xxs),
-          ],
-          if (icon != null) ...[
-            Icon(icon, size: 14, color: foreground),
-            const SizedBox(width: DelfosSpacing.xxs),
-          ],
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: foreground,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                height: 1.4,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: DelfosSpacing.xs,
+          vertical: 3,
+        ),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (showDot) ...[
+              _Dot(color: foreground),
+              const SizedBox(width: DelfosSpacing.xxs),
+            ],
+            if (icon != null) ...[
+              Icon(icon, size: 14, color: foreground),
+              const SizedBox(width: DelfosSpacing.xxs),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: foreground,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  height: 1.4,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

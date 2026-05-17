@@ -102,9 +102,11 @@ class DelfosSpacing {
 class DelfosRadius {
   const DelfosRadius._();
 
+  static const xs = 4.0;
   static const sm = 6.0;
   static const md = 8.0;
   static const lg = 12.0;
+  static const xl = 16.0;
 }
 
 class DelfosOpacity {
@@ -115,6 +117,8 @@ class DelfosOpacity {
   static const selected = 0.14;
   static const subtle = 0.62;
   static const disabled = 0.38;
+  static const shimmer = 0.06;
+  static const skeleton = 0.10;
 }
 
 class DelfosShadows {
@@ -150,6 +154,32 @@ class DelfosShadows {
       offset: Offset(0, 1),
     ),
   ];
+
+  static const elevated = [
+    BoxShadow(
+      color: Color(0x140F172A),
+      blurRadius: 16,
+      offset: Offset(0, 4),
+    ),
+    BoxShadow(
+      color: Color(0x0A0F172A),
+      blurRadius: 3,
+      offset: Offset(0, 1),
+    ),
+  ];
+
+  static const overlay = [
+    BoxShadow(
+      color: Color(0x1A0F172A),
+      blurRadius: 24,
+      offset: Offset(0, 8),
+    ),
+    BoxShadow(
+      color: Color(0x0F0F172A),
+      blurRadius: 4,
+      offset: Offset(0, 2),
+    ),
+  ];
 }
 
 class DelfosTypography {
@@ -171,6 +201,28 @@ class DelfosBreakpoints {
 class DelfosDurations {
   const DelfosDurations._();
 
+  static const micro = Duration(milliseconds: 100);
   static const fast = Duration(milliseconds: 150);
   static const normal = Duration(milliseconds: 220);
+  static const slow = Duration(milliseconds: 350);
+  static const shimmer = Duration(milliseconds: 1500);
+}
+
+class DelfosCurves {
+  const DelfosCurves._();
+
+  static const defaultCurve = Curves.easeOutCubic;
+  static const enterCurve = Curves.easeOut;
+  static const exitCurve = Curves.easeIn;
+  static const emphasizedCurve = Curves.easeInOutCubic;
+}
+
+class DelfosIconSizes {
+  const DelfosIconSizes._();
+
+  static const xs = 14.0;
+  static const sm = 16.0;
+  static const md = 20.0;
+  static const lg = 24.0;
+  static const xl = 32.0;
 }

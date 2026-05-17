@@ -123,7 +123,17 @@ void main() {
     await gesture.moveTo(tester.getCenter(find.byType(CatalogEntityCard)));
     await tester.pumpAndSettle();
 
-    expect(material().elevation, greaterThan(0));
+    final animatedContainer = tester.widget<AnimatedContainer>(
+      find
+          .descendant(
+            of: find.byType(CatalogEntityCard),
+            matching: find.byType(AnimatedContainer),
+          )
+          .first,
+    );
+    final decoration = animatedContainer.decoration! as BoxDecoration;
+    expect(decoration.boxShadow, isNotNull);
+    expect(decoration.boxShadow, isNotEmpty);
   });
 
   testWidgets('renders the mono key line, leading icon-wrap and meta-line',

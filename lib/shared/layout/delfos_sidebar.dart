@@ -292,36 +292,49 @@ class _NavSectionLabel extends StatelessWidget {
   }
 }
 
-class _SidebarItem extends StatelessWidget {
+class _SidebarItem extends StatefulWidget {
   const _SidebarItem({required this.entry, required this.collapsed});
 
   final _NavEntry entry;
   final bool collapsed;
 
   @override
+  State<_SidebarItem> createState() => _SidebarItemState();
+}
+
+class _SidebarItemState extends State<_SidebarItem> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final selected = GoRouterState.of(context).uri.path == entry.path;
+    final selected = GoRouterState.of(context).uri.path == widget.entry.path;
     final foreground = selected ? colors.primary : colors.onSurfaceVariant;
     final radius = BorderRadius.circular(DelfosRadius.sm);
     final hoverSurface = DelfosShellColors.navHoverSurface(theme.brightness);
 
+    final bgColor = selected
+        ? DelfosShellColors.navSelectedSurface(theme.brightness)
+        : _hovered
+            ? hoverSurface
+            : Colors.transparent;
+
     final row = Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: collapsed ? 0 : DelfosSpacing.sm,
+        horizontal: widget.collapsed ? 0 : DelfosSpacing.sm,
         vertical: 9,
       ),
       child: Row(
         mainAxisAlignment:
-            collapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
+            widget.collapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
         children: [
-          Icon(entry.icon, size: 20, color: foreground),
-          if (!collapsed) ...[
+          Icon(widget.entry.icon, size: 20, color: foreground),
+          if (!widget.collapsed) ...[
             const SizedBox(width: DelfosSpacing.sm),
             Expanded(
               child: Text(
-                entry.label,
+                widget.entry.label,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       color: foreground,
@@ -343,20 +356,26 @@ class _SidebarItem extends StatelessWidget {
         // the label is collapsed away.
         button: true,
         selected: selected,
-        label: entry.label,
+        label: widget.entry.label,
         child: Tooltip(
-          message: collapsed ? entry.label : '',
-          child: Material(
-            color: selected
-                ? DelfosShellColors.navSelectedSurface(theme.brightness)
-                : Colors.transparent,
-            borderRadius: radius,
-            child: InkWell(
-              borderRadius: radius,
-              hoverColor: hoverSurface,
-              focusColor: hoverSurface,
-              onTap: () => context.go(entry.path),
-              child: row,
+          message: widget.collapsed ? widget.entry.label : '',
+          child: MouseRegion(
+            onEnter: (_) => setState(() => _hovered = true),
+            onExit: (_) => setState(() => _hovered = false),
+            child: AnimatedContainer(
+              duration: DelfosDurations.fast,
+              curve: DelfosCurves.defaultCurve,
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: radius,
+              ),
+              child: InkWell(
+                borderRadius: radius,
+                hoverColor: Colors.transparent,
+                focusColor: hoverSurface,
+                onTap: () => context.go(widget.entry.path),
+                child: row,
+              ),
             ),
           ),
         ),

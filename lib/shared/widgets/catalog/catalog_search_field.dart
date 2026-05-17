@@ -62,6 +62,7 @@ class _CatalogSearchFieldState extends State<CatalogSearchField> {
 
     return AnimatedContainer(
       duration: DelfosDurations.fast,
+      curve: DelfosCurves.defaultCurve,
       height: 36,
       decoration: BoxDecoration(
         color: background,

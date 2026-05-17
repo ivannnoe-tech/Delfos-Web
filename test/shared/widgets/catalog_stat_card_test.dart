@@ -26,6 +26,7 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('Conexões'), findsOneWidget);
     expect(find.text('12'), findsOneWidget);

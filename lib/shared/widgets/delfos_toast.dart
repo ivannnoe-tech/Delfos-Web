@@ -145,14 +145,32 @@ class DelfosToast {
       elevation: 0,
       padding: EdgeInsets.zero,
       duration: duration,
-      content: _DelfosToastBody(
-        message: message,
-        tone: tone,
-        title: title,
-        actionLabel: actionLabel,
-        onAction: onAction,
-        showClose: showClose,
-        onClose: onClose,
+      content: TweenAnimationBuilder<Offset>(
+        tween: Tween(begin: const Offset(1, 0), end: Offset.zero),
+        duration: DelfosDurations.normal,
+        curve: DelfosCurves.defaultCurve,
+        builder: (context, offset, child) => FractionalTranslation(
+          translation: offset,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: DelfosDurations.normal,
+            curve: DelfosCurves.defaultCurve,
+            builder: (context, opacity, child) => Opacity(
+              opacity: opacity,
+              child: child,
+            ),
+            child: child,
+          ),
+        ),
+        child: _DelfosToastBody(
+          message: message,
+          tone: tone,
+          title: title,
+          actionLabel: actionLabel,
+          onAction: onAction,
+          showClose: showClose,
+          onClose: onClose,
+        ),
       ),
     );
   }

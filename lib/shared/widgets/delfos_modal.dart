@@ -37,7 +37,8 @@ class DelfosModal extends StatelessWidget {
 
   final double maxWidth;
 
-  /// Presents [modal] as a centered, barrier-dismissible dialog.
+  /// Presents [modal] as a centered, barrier-dismissible dialog with a
+  /// scale-in + fade transition.
   ///
   /// Returns the value the modal was popped with, if any.
   static Future<T?> show<T>(
@@ -45,10 +46,37 @@ class DelfosModal extends StatelessWidget {
     required DelfosModal modal,
     bool barrierDismissible = true,
   }) {
-    return showDialog<T>(
+    return showGeneralDialog<T>(
       context: context,
       barrierDismissible: barrierDismissible,
-      builder: (_) => modal,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      barrierColor: Colors.black54,
+      transitionDuration: DelfosDurations.normal,
+      pageBuilder: (_, __, ___) => modal,
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        final curvedForward = CurvedAnimation(
+          parent: animation,
+          curve: DelfosCurves.defaultCurve,
+        );
+        final curvedReverse = CurvedAnimation(
+          parent: secondaryAnimation,
+          curve: DelfosCurves.exitCurve,
+        );
+        final scale = Tween(begin: 0.95, end: 1.0).animate(curvedForward);
+        final dismissScale =
+            Tween(begin: 1.0, end: 0.97).animate(curvedReverse);
+
+        return FadeTransition(
+          opacity: curvedForward,
+          child: ScaleTransition(
+            scale: scale,
+            child: ScaleTransition(
+              scale: dismissScale,
+              child: child,
+            ),
+          ),
+        );
+      },
     );
   }
 

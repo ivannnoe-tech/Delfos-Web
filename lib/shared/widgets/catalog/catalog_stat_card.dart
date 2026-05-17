@@ -56,10 +56,8 @@ class CatalogStatCard extends StatelessWidget {
                       ),
                 ),
                 const SizedBox(height: DelfosSpacing.xxs),
-                Text(
-                  stat.value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                _AnimatedValue(
+                  value: stat.value,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: DelfosTypography.titleWeight,
                       ),
@@ -116,5 +114,46 @@ class CatalogStatCard extends StatelessWidget {
       CatalogBadgeTone.neutral =>
         dark ? DelfosColors.darkSurfaceMuted : DelfosColors.lightSurfaceMuted,
     };
+  }
+}
+
+/// Animates numeric stat values from 0 to the target; non-numeric values
+/// render instantly.
+class _AnimatedValue extends StatelessWidget {
+  const _AnimatedValue({required this.value, this.style});
+
+  final String value;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final parsed = double.tryParse(value);
+    if (parsed == null) {
+      return Text(
+        value,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: style,
+      );
+    }
+
+    final isInteger = parsed == parsed.roundToDouble();
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: parsed),
+      duration: DelfosDurations.slow,
+      curve: DelfosCurves.defaultCurve,
+      builder: (context, animated, _) {
+        final display = isInteger
+            ? animated.round().toString()
+            : animated.toStringAsFixed(1);
+        return Text(
+          display,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        );
+      },
+    );
   }
 }

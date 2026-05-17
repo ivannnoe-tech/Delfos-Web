@@ -6,7 +6,9 @@ import '../../core/theme/tokens.dart';
 /// with an optional header (title/subtitle + trailing) separated from the
 /// body by a hairline divider. Identity follows the canonical visual
 /// reference (`docs/visual-reference/`: `.card`, `.card-head`, `.card-body`).
-class DelfosCard extends StatelessWidget {
+///
+/// Shadow elevates from hairline to elevated on mouse hover.
+class DelfosCard extends StatefulWidget {
   const DelfosCard({
     required this.child,
     this.title,
@@ -21,62 +23,82 @@ class DelfosCard extends StatelessWidget {
   final Widget child;
 
   @override
+  State<DelfosCard> createState() => _DelfosCardState();
+}
+
+class _DelfosCardState extends State<DelfosCard> {
+  bool _isHovered = false;
+
+  @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final hasHeader = title != null || trailing != null;
+    final hasHeader = widget.title != null || widget.trailing != null;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(DelfosSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (hasHeader) ...[
-              Row(
-                children: [
-                  if (title != null)
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            title!,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.titleMedium,
-                          ),
-                          if (subtitle != null) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              subtitle!,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: DelfosDurations.fast,
+        curve: DelfosCurves.defaultCurve,
+        decoration: BoxDecoration(
+          boxShadow: _isHovered ? DelfosShadows.elevated : DelfosShadows.hairline,
+          borderRadius: BorderRadius.circular(DelfosRadius.md),
+        ),
+        child: Card(
+          clipBehavior: Clip.antiAlias,
+          elevation: 0,
+          child: Padding(
+            padding: const EdgeInsets.all(DelfosSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (hasHeader) ...[
+                  Row(
+                    children: [
+                      if (widget.title != null)
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                widget.title!,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.titleMedium,
                               ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  if (trailing != null) ...[
-                    const SizedBox(width: DelfosSpacing.sm),
-                    trailing!,
-                  ],
+                              if (widget.subtitle != null) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  widget.subtitle!,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      if (widget.trailing != null) ...[
+                        const SizedBox(width: DelfosSpacing.sm),
+                        widget.trailing!,
+                      ],
+                    ],
+                  ),
+                  // Hairline divider between header and body (reference
+                  // `.card-head` border). Occupies the same vertical space the
+                  // header/body gap used before, so the card height is unchanged.
+                  const Divider(height: DelfosSpacing.md),
                 ],
-              ),
-              // Hairline divider between header and body (reference
-              // `.card-head` border). Occupies the same vertical space the
-              // header/body gap used before, so the card height is unchanged.
-              const Divider(height: DelfosSpacing.md),
-            ],
-            child,
-          ],
+                widget.child,
+              ],
+            ),
+          ),
         ),
       ),
     );

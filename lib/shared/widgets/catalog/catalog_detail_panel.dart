@@ -42,86 +42,102 @@ class CatalogDetailPanel extends StatelessWidget {
 
     // Flat bordered surface (reference `.card`) — no resting shadow, so the
     // panel reads as clean/premium instead of a heavy box.
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border.all(color: colors.outlineVariant),
-        borderRadius: BorderRadius.circular(DelfosRadius.md),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: EdgeInsets.all(padding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (leadingIcon != null) ...[
-                      CatalogIconWrap(
-                        icon: leadingIcon!,
-                        tone: leadingTone,
-                        size: 40,
-                      ),
-                      const SizedBox(width: DelfosSpacing.sm),
-                    ],
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleLarge
-                                ?.copyWith(
-                                  fontWeight: DelfosTypography.titleWeight,
-                                ),
-                          ),
-                          const SizedBox(height: DelfosSpacing.xxs),
-                          if (keyMono != null && keyMono!.trim().isNotEmpty)
-                            _KeyMonoPill(label: keyMono!)
-                          else
-                            SelectableText(
-                              subtitle,
+    return AnimatedSwitcher(
+      duration: DelfosDurations.fast,
+      switchInCurve: DelfosCurves.defaultCurve,
+      switchOutCurve: DelfosCurves.exitCurve,
+      transitionBuilder: (child, animation) {
+        final slide = Tween(
+          begin: const Offset(0.03, 0),
+          end: Offset.zero,
+        ).animate(animation);
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(position: slide, child: child),
+        );
+      },
+      child: Container(
+        key: ValueKey('$title|$keyMono'),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          border: Border.all(color: colors.outlineVariant),
+          borderRadius: BorderRadius.circular(DelfosRadius.md),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.all(padding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (leadingIcon != null) ...[
+                        CatalogIconWrap(
+                          icon: leadingIcon!,
+                          tone: leadingTone,
+                          size: 40,
+                        ),
+                        const SizedBox(width: DelfosSpacing.sm),
+                      ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: Theme.of(context)
                                   .textTheme
-                                  .bodySmall
-                                  ?.copyWith(color: colors.onSurfaceVariant),
+                                  .titleLarge
+                                  ?.copyWith(
+                                    fontWeight: DelfosTypography.titleWeight,
+                                  ),
                             ),
-                        ],
+                            const SizedBox(height: DelfosSpacing.xxs),
+                            if (keyMono != null && keyMono!.trim().isNotEmpty)
+                              _KeyMonoPill(label: keyMono!)
+                            else
+                              SelectableText(
+                                subtitle,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(color: colors.onSurfaceVariant),
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                    if (onClose != null)
-                      DelfosIconButton(
-                        icon: Icons.close,
-                        onPressed: onClose,
-                        tooltip: 'Fechar detalhes',
-                      ),
-                  ],
-                ),
-                if (badges.isNotEmpty) ...[
-                  const SizedBox(height: DelfosSpacing.md),
-                  Wrap(
-                    spacing: DelfosSpacing.xs,
-                    runSpacing: DelfosSpacing.xs,
-                    children: badges,
+                      if (onClose != null)
+                        DelfosIconButton(
+                          icon: Icons.close,
+                          onPressed: onClose,
+                          tooltip: 'Fechar detalhes',
+                        ),
+                    ],
                   ),
+                  if (badges.isNotEmpty) ...[
+                    const SizedBox(height: DelfosSpacing.md),
+                    Wrap(
+                      spacing: DelfosSpacing.xs,
+                      runSpacing: DelfosSpacing.xs,
+                      children: badges,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          Divider(height: 1, color: colors.outlineVariant),
-          for (final section in sections) ...[
-            _DetailSectionView(section: section, padding: padding),
-            if (section != sections.last)
-              Divider(height: 1, color: colors.outlineVariant),
+            Divider(height: 1, color: colors.outlineVariant),
+            for (final section in sections) ...[
+              _DetailSectionView(section: section, padding: padding),
+              if (section != sections.last)
+                Divider(height: 1, color: colors.outlineVariant),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

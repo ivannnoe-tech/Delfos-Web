@@ -172,28 +172,40 @@ class _HoverableSurfaceState extends State<_HoverableSurface> {
     final radius = BorderRadius.circular(DelfosRadius.md);
     final active = widget.selected || _hovered;
 
-    return Material(
-      color: widget.selected
-          ? colors.primary.withValues(alpha: 0.04)
-          : colors.surface,
-      elevation: _hovered && !widget.selected ? 2 : 0,
-      shadowColor: colors.shadow,
-      animationDuration: DelfosDurations.fast,
-      shape: RoundedRectangleBorder(
+    final bgColor = widget.selected
+        ? colors.primary.withValues(alpha: 0.04)
+        : _hovered
+            ? colors.surfaceContainerLow
+            : colors.surface;
+
+    return AnimatedContainer(
+      duration: DelfosDurations.fast,
+      curve: DelfosCurves.defaultCurve,
+      decoration: BoxDecoration(
+        boxShadow: _hovered ? DelfosShadows.elevated : DelfosShadows.hairline,
         borderRadius: radius,
-        side: BorderSide(
-          color: active ? colors.primary : colors.outlineVariant,
-          width: widget.selected ? 1.4 : 1,
-        ),
       ),
-      child: InkWell(
-        borderRadius: radius,
-        onHover: (value) => setState(() => _hovered = value),
-        hoverColor: Colors.transparent,
-        focusColor: colors.primary.withValues(alpha: DelfosOpacity.selected),
-        splashColor: colors.primary.withValues(alpha: DelfosOpacity.pressed),
-        onTap: widget.onTap,
-        child: widget.child,
+      child: Material(
+        color: bgColor,
+        elevation: 0,
+        shadowColor: colors.shadow,
+        animationDuration: DelfosDurations.fast,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: active ? colors.primary : colors.outlineVariant,
+            width: widget.selected ? 1.4 : 1,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onHover: (value) => setState(() => _hovered = value),
+          hoverColor: Colors.transparent,
+          focusColor: colors.primary.withValues(alpha: DelfosOpacity.selected),
+          splashColor: colors.primary.withValues(alpha: DelfosOpacity.pressed),
+          onTap: widget.onTap,
+          child: widget.child,
+        ),
       ),
     );
   }

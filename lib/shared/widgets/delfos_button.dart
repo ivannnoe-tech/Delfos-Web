@@ -46,10 +46,12 @@ class DelfosButton extends StatelessWidget {
           child: child,
         ),
       DelfosButtonVariant.secondary => OutlinedButton(
+          style: ButtonStyle(animationDuration: DelfosDurations.micro),
           onPressed: effectiveOnPressed,
           child: child,
         ),
       DelfosButtonVariant.ghost => TextButton(
+          style: ButtonStyle(animationDuration: DelfosDurations.micro),
           onPressed: effectiveOnPressed,
           child: child,
         ),
@@ -57,6 +59,8 @@ class DelfosButton extends StatelessWidget {
           style: FilledButton.styleFrom(
             backgroundColor: Theme.of(context).colorScheme.error,
             foregroundColor: Theme.of(context).colorScheme.onError,
+          ).copyWith(
+            animationDuration: DelfosDurations.micro,
           ),
           onPressed: effectiveOnPressed,
           child: child,
@@ -74,6 +78,7 @@ class DelfosButton extends StatelessWidget {
         : DelfosColors.primary700;
 
     return ButtonStyle(
+      animationDuration: DelfosDurations.micro,
       backgroundColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
           return null;
