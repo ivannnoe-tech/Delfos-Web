@@ -7,14 +7,29 @@ name: Web E2E Integrated (optional)
 # independent repositories and a full stack, so it must not gate PRs until it
 # has been validated by manual runs. Promote to pull_request / required only
 # after it is proven stable. No production, no real secrets.
+#
+# Promotion criteria and the manual-run runbook live in
+# docs/e2e-web-testing.md section 9.5. The job stays manual because, as a PR
+# check, a healthy delfos-web could be failed by an unrelated breakage on
+# delfos-api main (cross-repo coupling).
 
 on:
   workflow_dispatch:
+
+# Manual runs are still de-duplicated: a newer run for the same ref cancels an
+# older in-flight one. This keeps the workflow ready to become a PR check
+# later without changing the trigger now.
+concurrency:
+  group: web-e2e-integrated-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   integrated:
     name: Integrated API + Web smoke
     runs-on: ubuntu-latest
+    # Bounded so a hung API/build/Playwright step fails fast instead of
+    # burning the full GitHub-hosted runner budget.
+    timeout-minutes: 30
 
     services:
       mongo:

@@ -188,6 +188,10 @@ implementação e status de cada widget vivem nas fontes apontadas.
 A estrutura do baseline já está definida e estável. O que mantém a versão em
 **v0.1** é o refinamento visual premium final, ainda em consolidação.
 
+> O checklist objetivo e auditável do gate vive em
+> `docs/baseline-visual-v1-checklist.md` (criado na Fase G.3). O resumo abaixo
+> é o panorama; o documento de gate é a referência operacional do Review.
+
 Critérios estruturais — **já atendidos** (estável em v0.1):
 
 - [x] Sidebar definida (`DelfosSidebar` / `DelfosAppShell`).
@@ -402,6 +406,28 @@ Progresso de aplicacao:
   builder so dispara validacao inline, nao toast (ver §9.4 de
   `e2e-web-testing.md`). Pendencia (2) do criterio Baseline Visual v1.0 acima
   fica resolvida; (1), (3) e (4) permanecem.
+- **Fase G.3 — Estabilizacao do workflow integrado + preparo do gate v1.0:**
+  aplicada (somente documentacao e checklist; sem mudanca de codigo de app,
+  contrato, rota, provider, repository, logica, auth ou design system). Frentes:
+  - **Documentacao do E2E integrado estabilizada.** `docs/e2e-web-testing.md`
+    deixou de afirmar que o integrado "nao roda no CI" (havia um workflow
+    `workflow_dispatch`); agora documenta as duas formas de execucao (local e
+    workflow manual), o resultado esperado **12/12 sem skip**, as origens CORS
+    exatas, e que nao usa secret real nem connector real. Nova §9.5 com runbook
+    do workflow manual e criterios de promocao a check automatico.
+  - **Workflow integrado mantido manual**, com hardening de prontidao:
+    `web-e2e-integrated.yml` ganhou `timeout-minutes` e `concurrency` (sem
+    mudar o gatilho `workflow_dispatch`, sem `continue-on-error`, sem secret
+    real, sem dependencia nova). Promocao a `pull_request`/`push` **nao** feita:
+    o job cruza dois repositorios e um PR de `delfos-web` nao deve depender do
+    estado do `main` do `delfos-api` — analise e criterios em §9.5.
+  - **Toast/feedback E2E** reavaliado pela terceira vez (G.1, G.2, G.3): segue
+    sem gatilho seguro, deterministico e nao fragil em navegador. Pendencia
+    **formalmente aceita** e documentada (§9.4); cobertura deterministica
+    permanece em `flutter test`. Nenhuma gambiarra introduzida.
+  - **Gate v1.0 preparado.** Novo `docs/baseline-visual-v1-checklist.md` com o
+    checklist objetivo do futuro Baseline Visual v1.0 Review. Baseline Visual
+    **permanece v0.1** — G.3 **nao** promove a v1.0; apenas prepara o gate.
 
 Validacao por fase: `flutter analyze`, `flutter test`, `npm run e2e:web` e
 validacao visual humana de tema claro/escuro. Login e white label do mockup

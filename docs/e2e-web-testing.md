@@ -129,10 +129,24 @@ O smoke das secoes anteriores roda contra um build estatico apontado para uma
 porta morta. O **smoke integrado** valida o caminho real cliente -> API: um
 build do Flutter Web ligado a um `delfos-api` rodando localmente com seed demo.
 
-E uma tarefa **local e opcional**. Nao roda no CI: ela cruza dois repositorios
-independentes e exige uma stack local (MongoDB + API + seed + build Web). Por
-isso a API e iniciada manualmente pelo runbook abaixo — o Playwright apenas
-serve o build e navega; nao sobe a API.
+E uma tarefa **opcional**. Hoje pode ser executada de duas formas:
+
+1. **Local**, pelo runbook em §9.1 — a API e iniciada manualmente, o Playwright
+   apenas serve o build estatico e navega; nao sobe a API.
+2. **Workflow manual de CI** (`.github/workflows/web-e2e-integrated.yml`,
+   gatilho `workflow_dispatch`) — ver §9.5. Esse workflow sobe a stack inteira
+   no runner (MongoDB de servico + API + seed + build Web + Playwright).
+
+O integrado **nao e um status check automatico de PR**: ele cruza dois
+repositorios independentes (`delfos-web` + `delfos-api`) e uma falha do `main`
+do `delfos-api` poderia reprovar um PR de `delfos-web` sem relacao. Por isso ele
+segue **somente manual**. Ver §9.5 para a analise de promocao a check
+automatico e os criterios para tanto.
+
+**Resultado esperado:** o smoke integrado passa **12/12 sem skip** (11 casos em
+`integrated-smoke.spec.ts` + 1 em `builder-modal-smoke.spec.ts`). O `test.skip`
+condicional do builder/modal foi removido na Fase G.2 (CORS resolvido). Qualquer
+skip novo neste suite e regressao — investigar, nao mascarar.
 
 ### 9.1 Runbook
 
@@ -242,10 +256,86 @@ toast/feedback E2E de navegador fica **registrado como pendencia**.
 > fragil, **nenhum** toast/feedback E2E de navegador foi adicionado em G.2; a
 > pendencia permanece honesta e a cobertura fica em `flutter test`.
 
+> **Reavaliado na Fase G.3 — pendencia formalmente aceita.** Os tres caminhos
+> de toast foram revisados de novo contra as regras de escopo:
+>
+> - **Falha de carga de catalogo/datasets** (`_loadDatasets` -> `_showSafeMessage`):
+>   so dispararia toast com a API inalcancavel; forcar isso exigiria derrubar a
+>   API ou quebrar CORS — teste fragil e nao deterministico.
+> - **Falha de mutacao** (`_runMutation` em create/update): o unico gatilho
+>   deterministico seria submeter um payload que o servidor rejeita (ex.: chave
+>   duplicada -> 409). Mesmo sem persistir dado, depende de preencher um
+>   formulario multi-campo do builder pela arvore de semantica do canvas
+>   (reconhecidamente fragil) e de conhecer uma chave do seed, acoplando o teste
+>   ao seed. Nao e gatilho seguro nem estavel.
+> - **Archive/delete** (`_confirmArchive` -> `_runMutation`): o caminho de
+>   sucesso **altera estado persistente** (arquiva uma entidade do seed) — fora
+>   de escopo nesta fase.
+>
+> Conclusao G.3: segue **sem gatilho seguro, deterministico e nao fragil** de
+> `DelfosToast` em navegador. A pendencia fica **formalmente aceita**; a
+> cobertura deterministica de feedback permanece em `flutter test` (abaixo).
+> Nenhuma gambiarra (endpoint fake, fluxo artificial de producao, validator
+> inline transformado em toast) foi introduzida.
+
 A cobertura de feedback existe hoje, deterministica, em `flutter test`:
 `delfos_toast_test.dart` (tons, live region, botao de fechar acessivel,
 anti-segredo) e `query_definition_builder_test.dart` (jornada builder ->
 submit -> toast de erro sanitizado -> fechar, com scan de padroes proibidos).
+
+### 9.5 Workflow manual de CI integrado
+
+O workflow `.github/workflows/web-e2e-integrated.yml` ("Web E2E Integrated
+(optional)") executa o smoke integrado dentro do GitHub Actions. Ele e
+**`workflow_dispatch` — manual**.
+
+**Como disparar:**
+
+1. Abrir a aba **Actions** do repositorio `delfos-web`.
+2. Selecionar o workflow **"Web E2E Integrated (optional)"**.
+3. Clicar em **"Run workflow"**, escolher o branch e confirmar.
+4. Acompanhar o job `Integrated API + Web smoke`. O resultado esperado e
+   **12/12 sem skip**.
+5. Ao final, baixar o artifact **`playwright-report-integrated`** (relatorio
+   HTML do Playwright, retencao de 7 dias) para inspecionar falhas.
+
+**O que o workflow faz, de forma determinística:**
+
+- Sobe um MongoDB **isolado** como service container (`mongo:8`), banco
+  dedicado `delfos_e2e_integrated` — sem banco de producao.
+- Faz checkout do `delfos-api` num path separado (`.delfos-api`), builda,
+  roda `seed:dev` e sobe a API, com healthcheck em `http://127.0.0.1:3000/health`
+  antes de prosseguir.
+- Builda o Flutter Web apontado para a API local e roda o smoke integrado.
+- Publica o relatorio do Playwright como artifact.
+
+**Valores e seguranca:**
+
+- Todos os valores sao **fake/nao-producao**: `DELFOS_E2E_ADMIN_KEY`
+  (>= 32 chars, exigencia da config da API) e `DELFOS_E2E_TENANT_ID` sao
+  placeholders. `ENCRYPTION_KEY_BASE64` e uma chave de exemplo insegura, so
+  para o ambiente efemero do runner.
+- **Nenhum secret real** e usado; nada vem de `secrets.*` do GitHub.
+- **Nenhum connector real** e executado, nenhum dispatch real, nenhuma
+  descriptografia real — o escopo de foundation continua bloqueado.
+- O `CORS_ORIGIN` da API no workflow e a whitelist exata
+  `http://127.0.0.1:4174,http://localhost:4174` (origens do servidor estatico
+  do E2E). Sem coringa.
+
+**Por que continua manual (analise de promocao a check automatico):** ver o
+cabecalho do proprio arquivo de workflow e a §9 acima. Resumo: o job cruza dois
+repositorios independentes; como check de PR, um `delfos-web` saudavel poderia
+ser reprovado por uma quebra no `main` do `delfos-api`. Antes de promover a
+`pull_request`/`push` (e mais tarde a required check), os criterios sao:
+
+- N execucoes manuais consecutivas **verdes e estaveis** (sugestao: >= 5),
+  sem flakiness de semantica do canvas;
+- estrategia definida para o acoplamento cross-repo (ex.: fixar um `ref` do
+  `delfos-api` ou rodar so contra tags estaveis);
+- tempo de execucao do job medido e aceitavel para feedback de PR.
+
+Enquanto esses criterios nao forem atendidos, o workflow permanece manual e
+**nao** deve ser mascarado com `continue-on-error` nem virar required check.
 
 ## 10. Dependencia de versao do Flutter (risco conhecido)
 
