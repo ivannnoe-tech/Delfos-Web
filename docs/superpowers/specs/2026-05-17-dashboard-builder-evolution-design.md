@@ -54,8 +54,8 @@ dashboard_definition_filter_editor.dart (~200 lines)
 ```
 
 **UI por filtro:**
-- Row: field name (text input) + operator (select: eq/ne/gt/lt/gte/lte/in/between)
-  + label (text) + required (checkbox) + remove button
+- Row: field name (text input), operator (select: eq/ne/gt/lt/gte/lte/in/between),
+  label (text), required (checkbox), remove button
 - Botão "Adicionar filtro" no topo
 - Empty state: "Nenhum filtro declarado"
 
