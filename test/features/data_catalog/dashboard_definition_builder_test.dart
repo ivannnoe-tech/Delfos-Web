@@ -48,8 +48,16 @@ void main() {
       find.widgetWithText(TextFormField, 'Nome').first,
       'Dashboard novo',
     );
+
+    // Navigate to the Layout tab to add a section
+    await tester.tap(find.widgetWithText(Tab, 'Layout'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Adicionar secao'));
     await tester.tap(find.text('Adicionar secao'));
+    await tester.pumpAndSettle();
+
+    // Navigate to the Widgets tab to add a widget
+    await tester.tap(find.widgetWithText(Tab, 'Widgets'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Adicionar widget'));
     await tester.tap(find.text('Adicionar widget'));
@@ -110,6 +118,10 @@ void main() {
       find.widgetWithText(TextFormField, 'Nome').first,
       'Dashboard sem query',
     );
+
+    // Navigate to the Widgets tab to add a widget
+    await tester.tap(find.widgetWithText(Tab, 'Widgets'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Adicionar widget'));
     await tester.tap(find.text('Adicionar widget'));
     await tester.pumpAndSettle();
@@ -149,13 +161,22 @@ void main() {
     await tester.tap(find.text('Editar dashboard'));
     await tester.pumpAndSettle();
 
+    // Check sensitive values are not rendered on the initial Identidade tab
     expect(find.textContaining('real-secret-value'), findsNothing);
     expect(find.text('apiKey'), findsNothing);
     expect(find.text('clientSecret'), findsNothing);
     expect(find.text('token'), findsNothing);
+
+    // Navigate to the Widgets tab to check query summary
+    await tester.tap(find.widgetWithText(Tab, 'Widgets'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('real-secret-value'), findsNothing);
     expect(find.text('Dataset: Nao resolvido'), findsOneWidget);
     expect(find.text('datasetKey: Nao disponivel'), findsOneWidget);
 
+    // Navigate back to the Identidade tab to edit the name
+    await tester.tap(find.widgetWithText(Tab, 'Identidade'));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Nome').first,
       'Dashboard atualizado',
@@ -257,7 +278,7 @@ void main() {
       'Dashboard com erro',
     );
     await tester.tap(find.text('Criar dashboard'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(
       find.textContaining('Revise os parametros enviados.'),

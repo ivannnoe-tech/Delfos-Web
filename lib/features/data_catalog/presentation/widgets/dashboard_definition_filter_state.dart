@@ -1,0 +1,105 @@
+import 'package:flutter/material.dart';
+
+/// Valid operators for a declarative dashboard filter.
+const dashboardFilterOperators = [
+  'eq',
+  'ne',
+  'gt',
+  'lt',
+  'gte',
+  'lte',
+  'in',
+  'between',
+];
+
+/// Form state for a single declarative dashboard filter.
+///
+/// Parallel to [DashboardSectionFormState] — holds mutable controller
+/// references and converts to/from the API payload shape.
+class DashboardFilterFormState {
+  DashboardFilterFormState({
+    required this.keyController,
+    required this.labelController,
+    required this.fieldController,
+    required this.operator,
+    required this.required_,
+  });
+
+  /// Creates an empty filter pre-filled with sensible defaults for the given
+  /// [index] (zero-based).
+  factory DashboardFilterFormState.empty(int index) {
+    return DashboardFilterFormState(
+      keyController: TextEditingController(text: 'filter_$index'),
+      labelController: TextEditingController(),
+      fieldController: TextEditingController(),
+      operator: 'eq',
+      required_: false,
+    );
+  }
+
+  /// Reconstructs state from a previously serialised payload map.
+  factory DashboardFilterFormState.fromMap(Map<String, Object?> value) {
+    return DashboardFilterFormState(
+      keyController: TextEditingController(
+        text: _readString(value, const ['key', 'filterKey', 'id']),
+      ),
+      labelController: TextEditingController(
+        text: _readString(value, const ['label', 'name', 'title']),
+      ),
+      fieldController: TextEditingController(
+        text: _readString(value, const ['field', 'fieldKey', 'fieldName']),
+      ),
+      operator: _readOperator(value),
+      required_: _readBool(value, 'required'),
+    );
+  }
+
+  final TextEditingController keyController;
+  final TextEditingController labelController;
+  final TextEditingController fieldController;
+  String operator;
+  bool required_;
+
+  /// Serialises this filter into the API-compatible map shape.
+  Map<String, Object?> toPayload() {
+    return {
+      'key': keyController.text.trim(),
+      'label': labelController.text.trim(),
+      'field': fieldController.text.trim(),
+      'operator': operator,
+      'required': required_,
+    };
+  }
+
+  void dispose() {
+    keyController.dispose();
+    labelController.dispose();
+    fieldController.dispose();
+  }
+}
+
+String _readString(Map<String, Object?> value, List<String> keys) {
+  for (final key in keys) {
+    final item = value[key];
+    if (item is String && item.trim().isNotEmpty) {
+      return item.trim();
+    }
+  }
+  return '';
+}
+
+String _readOperator(Map<String, Object?> value) {
+  final raw = value['operator'];
+  if (raw is String && dashboardFilterOperators.contains(raw.trim())) {
+    return raw.trim();
+  }
+  return 'eq';
+}
+
+bool _readBool(Map<String, Object?> value, String key) {
+  final raw = value[key];
+  if (raw is bool) {
+    return raw;
+  }
+  return false;
+}

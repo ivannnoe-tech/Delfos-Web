@@ -159,6 +159,9 @@ Future<void> _openCreateForm(WidgetTester tester) async {
 }
 
 Future<void> _addWidget(WidgetTester tester) async {
+  // Navigate to the Widgets tab where "Adicionar widget" lives
+  await tester.tap(find.widgetWithText(Tab, 'Widgets'));
+  await tester.pumpAndSettle();
   await tester.ensureVisible(find.text('Adicionar widget'));
   await tester.tap(find.text('Adicionar widget'));
   await tester.pumpAndSettle();

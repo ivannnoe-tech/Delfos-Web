@@ -24,6 +24,8 @@ class DashboardWidgetFormState {
     required this.sectionKey,
     required this.queryDefinitionId,
     required this.chartType,
+    this.clickMode = 'none',
+    this.clickTarget,
   });
 
   factory DashboardWidgetFormState.empty(int index) {
@@ -64,6 +66,7 @@ class DashboardWidgetFormState {
       dashboardDefinitionChartTypes,
       _readOptionalString(visualization, 'chartType'),
     );
+    final clickBehavior = _readMap(value, 'clickBehavior');
     return DashboardWidgetFormState(
       id: _readString(value, const ['key', 'widgetKey', 'id']),
       keyController: TextEditingController(
@@ -112,6 +115,8 @@ class DashboardWidgetFormState {
       sectionKey: _readOptionalString(value, 'sectionKey'),
       queryDefinitionId: _readOptionalString(value, 'queryDefinitionId'),
       chartType: chartType,
+      clickMode: _readOptionalString(clickBehavior, 'mode') ?? 'none',
+      clickTarget: _readOptionalString(clickBehavior, 'target'),
     );
   }
 
@@ -134,6 +139,8 @@ class DashboardWidgetFormState {
   String? sectionKey;
   String? queryDefinitionId;
   String? chartType;
+  String clickMode;
+  String? clickTarget;
 
   Map<String, Object?> toPayload() {
     final size = <String, Object?>{
@@ -176,6 +183,12 @@ class DashboardWidgetFormState {
       if (position.isNotEmpty) 'position': position,
       if (visualization.isNotEmpty) 'visualization': visualization,
       'options': parseDashboardDefinitionJsonObject(optionsController.text),
+      if (clickMode != 'none')
+        'clickBehavior': {
+          'mode': clickMode,
+          if (clickTarget != null && clickTarget!.trim().isNotEmpty)
+            'target': clickTarget!.trim(),
+        },
     };
   }
 

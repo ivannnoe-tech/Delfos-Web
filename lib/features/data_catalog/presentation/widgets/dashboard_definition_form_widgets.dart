@@ -8,6 +8,7 @@ import 'dashboard_definition_form_models.dart';
 import 'dashboard_definition_form_query_summary.dart';
 import 'dashboard_definition_form_sections.dart';
 import 'dashboard_definition_form_widget_state.dart';
+import 'dashboard_definition_click_behavior.dart';
 import 'dashboard_definition_widget_preview.dart';
 
 class DashboardWidgetsEditor extends StatelessWidget {
@@ -220,6 +221,20 @@ class DashboardWidgetEditor extends StatelessWidget {
             children: [
               _WidgetVisualizationFields(state: state, onChanged: onChanged),
             ],
+          ),
+          const SizedBox(height: DelfosSpacing.sm),
+          DashboardClickBehaviorEditor(
+            mode: state.clickMode,
+            target: state.clickTarget,
+            onModeChanged: (value) {
+              state.clickMode = value;
+              if (value == 'none') state.clickTarget = null;
+              onChanged();
+            },
+            onTargetChanged: (value) {
+              state.clickTarget = value;
+              onChanged();
+            },
           ),
           const SizedBox(height: DelfosSpacing.sm),
           DashboardDefinitionJsonField(

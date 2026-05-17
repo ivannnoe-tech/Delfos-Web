@@ -12,7 +12,7 @@ import '../data/repositories/data_catalog_repository.dart';
 import '../domain/dashboard_definition.dart';
 import '../domain/query_definition.dart';
 import 'widgets/dashboard_definition_detail_panel.dart';
-import 'widgets/dashboard_definition_form_dialog.dart';
+import 'widgets/dashboard_definition_form_drawer.dart';
 import 'widgets/dashboard_definition_form_models.dart';
 
 class DashboardDefinitionsPage extends ConsumerStatefulWidget {
@@ -396,14 +396,12 @@ class _DashboardDefinitionsPageState
     required List<QueryDefinition> queries,
     DashboardDefinition? initialDefinition,
   }) {
-    return showDialog<DashboardDefinitionFormResult>(
-      context: context,
-      builder: (context) => DashboardDefinitionFormDialog(
-        title: title,
-        submitLabel: submitLabel,
-        queries: queries,
-        initialDefinition: initialDefinition,
-      ),
+    return DashboardDefinitionFormDrawer.show(
+      context,
+      title: title,
+      submitLabel: submitLabel,
+      queries: queries,
+      initialDefinition: initialDefinition,
     );
   }
 
