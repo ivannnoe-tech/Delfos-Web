@@ -5,18 +5,15 @@ import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../domain/dataset.dart';
 import '../../domain/query_definition.dart';
-import 'dashboard_definition_form_controls.dart';
+import 'query_definition_analysis_tab.dart';
 import 'query_definition_dimension_editor.dart';
 import 'query_definition_dimension_state.dart';
-import 'query_definition_filter_sort_editor.dart';
 import 'query_definition_filter_sort_state.dart';
-import 'query_definition_form_dataset_summary.dart';
+import 'query_definition_filters_tab.dart';
 import 'query_definition_form_models.dart';
-import 'query_definition_governance_badges.dart';
 import 'query_definition_metric_editor.dart';
 import 'query_definition_metric_state.dart';
-import 'query_definition_summary_card.dart';
-import 'query_definition_visualization_suggestion.dart';
+import 'query_definition_summary_tab.dart';
 
 class QueryDefinitionFormDrawer extends ConsumerStatefulWidget {
   const QueryDefinitionFormDrawer({
@@ -235,7 +232,8 @@ class _QueryDefinitionFormDrawerState
                                 ),
                                 const SizedBox(height: DelfosSpacing.xxs),
                                 Text(
-                                  'Definicao semantica de analise — sem execucao real.',
+                                  'Definicao semantica de analise — sem '
+                                  'execucao real.',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colors.onSurfaceVariant,
                                   ),
@@ -263,11 +261,66 @@ class _QueryDefinitionFormDrawerState
                       child: TabBarView(
                         controller: _tabController,
                         children: [
-                          _buildAnalysisTab(),
+                          QueryDefinitionAnalysisTab(
+                            datasets: widget.datasets,
+                            selectedDatasetId: _selectedDatasetId,
+                            onDatasetChanged: (v) =>
+                                setState(() => _selectedDatasetId = v),
+                            queryKeyController: _queryKeyController,
+                            nameController: _nameController,
+                            descriptionController: _descriptionController,
+                            tagsController: _tagsController,
+                            status: _status,
+                            type: _type,
+                            onStatusChanged: (v) => setState(() => _status = v),
+                            onTypeChanged: (v) => setState(() => _type = v),
+                          ),
                           _buildMetricsTab(),
                           _buildDimensionsTab(),
-                          _buildFiltersTab(),
-                          _buildSummaryTab(),
+                          QueryDefinitionFiltersTab(
+                            filters: _filters,
+                            sorts: _sorts,
+                            onAddFilter: () => setState(
+                              () => _filters.add(
+                                QueryFilterFormState.empty(
+                                  _filters.length + 1,
+                                ),
+                              ),
+                            ),
+                            onRemoveFilter: (f) => setState(() {
+                              f.dispose();
+                              _filters.remove(f);
+                            }),
+                            onAddSort: () => setState(
+                              () => _sorts.add(
+                                QuerySortFormState.empty(_sorts.length + 1),
+                              ),
+                            ),
+                            onRemoveSort: (s) => setState(() {
+                              s.dispose();
+                              _sorts.remove(s);
+                            }),
+                            onChanged: () => setState(() {}),
+                            timeFieldController: _timeFieldController,
+                            granularitiesController: _granularitiesController,
+                            defaultLimitController: _defaultLimitController,
+                          ),
+                          QueryDefinitionSummaryTab(
+                            status: _status,
+                            type: _type,
+                            datasets: widget.datasets,
+                            selectedDatasetId: _selectedDatasetId,
+                            queryKeyController: _queryKeyController,
+                            nameController: _nameController,
+                            timeFieldController: _timeFieldController,
+                            granularitiesController: _granularitiesController,
+                            metadataController: _metadataController,
+                            settingsController: _settingsController,
+                            metricCount: _metrics.length,
+                            dimensionCount: _dimensions.length,
+                            filterCount: _filters.length,
+                            sortCount: _sorts.length,
+                          ),
                         ],
                       ),
                     ),
@@ -301,90 +354,6 @@ class _QueryDefinitionFormDrawerState
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildAnalysisTab() {
-    final selectedDataset = _findDataset(_selectedDatasetId);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(DelfosSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const QueryDefinitionScopeNotice(),
-          const SizedBox(height: DelfosSpacing.md),
-          QueryDefinitionDatasetSelector(
-            datasets: widget.datasets,
-            selectedDatasetId: _selectedDatasetId,
-            onChanged: (v) => setState(() => _selectedDatasetId = v),
-          ),
-          const SizedBox(height: DelfosSpacing.sm),
-          QueryDefinitionDatasetReadinessSummary(dataset: selectedDataset),
-          const SizedBox(height: DelfosSpacing.md),
-          DashboardDefinitionFormBlock(
-            title: 'Identidade',
-            description:
-                'Campos estaveis usados para catalogo e referencia futura.',
-            children: [
-              TextFormField(
-                controller: _queryKeyController,
-                decoration: const InputDecoration(
-                  labelText: 'Query key',
-                  helperText: 'Chave estavel, ex: receita_mensal.',
-                ),
-                validator: validQueryDefinitionStableKey,
-              ),
-              const SizedBox(height: DelfosSpacing.sm),
-              TextFormField(
-                controller: _nameController,
-                decoration: const InputDecoration(labelText: 'Nome'),
-                validator: requiredQueryDefinitionText,
-              ),
-              const SizedBox(height: DelfosSpacing.sm),
-              TextFormField(
-                controller: _descriptionController,
-                decoration: const InputDecoration(labelText: 'Descricao'),
-                maxLines: 2,
-                validator: optionalQueryDefinitionSafeText,
-              ),
-              const SizedBox(height: DelfosSpacing.sm),
-              Wrap(
-                spacing: DelfosSpacing.md,
-                runSpacing: DelfosSpacing.sm,
-                children: [
-                  SizedBox(
-                    width: 220,
-                    child: DashboardDefinitionSelectField(
-                      label: 'Status',
-                      value: _status,
-                      values: queryDefinitionStatuses,
-                      onChanged: (v) => setState(() => _status = v),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 220,
-                    child: DashboardDefinitionSelectField(
-                      label: 'Tipo',
-                      value: _type,
-                      values: queryDefinitionTypes,
-                      onChanged: (v) => setState(() => _type = v),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: DelfosSpacing.sm),
-              TextFormField(
-                controller: _tagsController,
-                decoration: const InputDecoration(
-                  labelText: 'Tags',
-                  helperText: 'Separadas por virgula.',
-                ),
-                validator: validQueryDefinitionTags,
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }
@@ -424,144 +393,6 @@ class _QueryDefinitionFormDrawerState
     );
   }
 
-  Widget _buildFiltersTab() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(DelfosSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          QueryFilterListEditor(
-            filters: _filters,
-            onAdd: () => setState(
-              () =>
-                  _filters.add(QueryFilterFormState.empty(_filters.length + 1)),
-            ),
-            onRemove: (f) => setState(() {
-              f.dispose();
-              _filters.remove(f);
-            }),
-            onChanged: () => setState(() {}),
-          ),
-          const SizedBox(height: DelfosSpacing.md),
-          QuerySortListEditor(
-            sorts: _sorts,
-            onAdd: () => setState(
-              () => _sorts.add(QuerySortFormState.empty(_sorts.length + 1)),
-            ),
-            onRemove: (s) => setState(() {
-              s.dispose();
-              _sorts.remove(s);
-            }),
-            onChanged: () => setState(() {}),
-          ),
-          const SizedBox(height: DelfosSpacing.md),
-          DashboardDefinitionFormBlock(
-            title: 'Tempo e limites',
-            description: 'Configuracao temporal e de volume.',
-            children: [
-              TextFormField(
-                controller: _timeFieldController,
-                decoration: const InputDecoration(
-                  labelText: 'Campo temporal',
-                  helperText: 'Nome logico; nao executa consulta real.',
-                ),
-                validator: optionalQueryDefinitionSafeText,
-              ),
-              const SizedBox(height: DelfosSpacing.sm),
-              TextFormField(
-                controller: _granularitiesController,
-                decoration: const InputDecoration(
-                  labelText: 'Granularidades',
-                  helperText:
-                      'Separadas por virgula (hour, day, week, month, year).',
-                ),
-                validator: validQueryDefinitionGranularities,
-              ),
-              const SizedBox(height: DelfosSpacing.sm),
-              SizedBox(
-                width: 220,
-                child: TextFormField(
-                  controller: _defaultLimitController,
-                  decoration: const InputDecoration(
-                    labelText: 'Limite padrao',
-                    helperText: 'Opcional, 1 a 1000.',
-                  ),
-                  keyboardType: TextInputType.number,
-                  validator: validQueryDefinitionDefaultLimit,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSummaryTab() {
-    final selectedDataset = _findDataset(_selectedDatasetId);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(DelfosSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          QueryGovernanceBadges(status: _status),
-          const SizedBox(height: DelfosSpacing.md),
-          QueryDefinitionSummaryCard(
-            queryKey: _queryKeyController.text.trim(),
-            name: _nameController.text.trim(),
-            datasetName: selectedDataset?.name,
-            datasetKey: selectedDataset?.datasetKey,
-            status: _status,
-            type: _type,
-            metricCount: _metrics.length,
-            dimensionCount: _dimensions.length,
-            filterCount: _filters.length,
-            sortCount: _sorts.length,
-            timeField: _timeFieldController.text.trim().isEmpty
-                ? null
-                : _timeFieldController.text.trim(),
-            granularities:
-                queryDefinitionCsvValues(_granularitiesController.text),
-            hasDataset: selectedDataset != null,
-          ),
-          const SizedBox(height: DelfosSpacing.md),
-          QueryVisualizationSuggestion(
-            metricCount: _metrics.length,
-            dimensionCount: _dimensions.length,
-            hasTimeField: _timeFieldController.text.trim().isNotEmpty,
-          ),
-          const SizedBox(height: DelfosSpacing.md),
-          DashboardDefinitionFormBlock(
-            title: 'JSON seguro',
-            description: 'Metadata e settings sanitizados.',
-            children: [
-              _JsonField(
-                controller: _metadataController,
-                label: 'Metadata segura JSON',
-                helper: 'Objeto declarativo.',
-                validator: validQueryDefinitionJsonObject,
-              ),
-              _JsonField(
-                controller: _settingsController,
-                label: 'Settings seguros JSON',
-                helper: 'Nao informe segredo.',
-                validator: validQueryDefinitionJsonObject,
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Dataset? _findDataset(String? id) {
-    if (id == null || id.trim().isEmpty) return null;
-    for (final ds in widget.datasets) {
-      if (ds.id == id) return ds;
-    }
-    return null;
-  }
-
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     Navigator.of(context).pop(
@@ -588,33 +419,6 @@ class _QueryDefinitionFormDrawerState
         ),
         metadata: parseQueryDefinitionJsonObject(_metadataController.text),
         settings: parseQueryDefinitionJsonObject(_settingsController.text),
-      ),
-    );
-  }
-}
-
-class _JsonField extends StatelessWidget {
-  const _JsonField({
-    required this.controller,
-    required this.label,
-    required this.helper,
-    required this.validator,
-  });
-
-  final TextEditingController controller;
-  final String label;
-  final String helper;
-  final FormFieldValidator<String> validator;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: DelfosSpacing.sm),
-      child: TextFormField(
-        controller: controller,
-        decoration: InputDecoration(labelText: label, helperText: helper),
-        maxLines: 4,
-        validator: validator,
       ),
     );
   }

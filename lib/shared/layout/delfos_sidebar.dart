@@ -154,9 +154,8 @@ class _SidebarFooter extends StatelessWidget {
           borderRadius: BorderRadius.circular(DelfosRadius.sm),
         ),
         child: Row(
-          mainAxisAlignment: collapsed
-              ? MainAxisAlignment.center
-              : MainAxisAlignment.start,
+          mainAxisAlignment:
+              collapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
           children: [
             const _SessionAvatar(),
             if (!collapsed) ...[
@@ -175,7 +174,9 @@ class _SidebarFooter extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      role.isEmpty ? 'Ambiente local' : 'Ambiente local · $role',
+                      role.isEmpty
+                          ? 'Ambiente local'
+                          : 'Ambiente local · $role',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelSmall?.copyWith(
@@ -229,33 +230,41 @@ class _SidebarHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Collapsed rail (80px) cannot fit the brand mark and the toggle button
+    // side by side — show only the toggle, centered.
+    if (collapsed) {
+      return SizedBox(
+        height: 64,
+        child: Center(
+          child: IconButton(
+            tooltip: 'Expandir navegação',
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.keyboard_double_arrow_right),
+            onPressed: onToggle,
+          ),
+        ),
+      );
+    }
+
     return SizedBox(
       height: 64,
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: collapsed ? DelfosSpacing.xs : DelfosSpacing.md,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: DelfosSpacing.md),
         child: Row(
           children: [
             const _BrandMark(),
-            if (!collapsed) ...[
-              const SizedBox(width: DelfosSpacing.sm),
-              Expanded(
-                child: Text(
-                  AppConfig.appName,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+            const SizedBox(width: DelfosSpacing.sm),
+            Expanded(
+              child: Text(
+                AppConfig.appName,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-            ],
+            ),
             IconButton(
-              tooltip: collapsed ? 'Expandir navegação' : 'Recolher navegação',
+              tooltip: 'Recolher navegação',
               visualDensity: VisualDensity.compact,
-              icon: Icon(
-                collapsed
-                    ? Icons.keyboard_double_arrow_right
-                    : Icons.keyboard_double_arrow_left,
-              ),
+              icon: const Icon(Icons.keyboard_double_arrow_left),
               onPressed: onToggle,
             ),
           ],
@@ -326,8 +335,9 @@ class _SidebarItemState extends State<_SidebarItem> {
         vertical: 9,
       ),
       child: Row(
-        mainAxisAlignment:
-            widget.collapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
+        mainAxisAlignment: widget.collapsed
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.start,
         children: [
           Icon(widget.entry.icon, size: 20, color: foreground),
           if (!widget.collapsed) ...[
@@ -338,8 +348,7 @@ class _SidebarItemState extends State<_SidebarItem> {
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       color: foreground,
-                      fontWeight:
-                          selected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     ),
               ),
             ),

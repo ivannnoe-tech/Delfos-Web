@@ -5,15 +5,15 @@ import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../domain/dashboard_definition.dart';
 import '../../domain/query_definition.dart';
+import 'dashboard_definition_config_tab.dart';
 import 'dashboard_definition_filter_editor.dart';
 import 'dashboard_definition_filter_state.dart';
-import 'dashboard_definition_form_controls.dart';
 import 'dashboard_definition_form_models.dart';
-import 'dashboard_definition_form_query_summary.dart';
 import 'dashboard_definition_form_sections.dart';
 import 'dashboard_definition_form_widget_state.dart';
-import 'dashboard_definition_form_widgets.dart';
-import 'dashboard_definition_grid_preview.dart';
+import 'dashboard_definition_identity_tab.dart';
+import 'dashboard_definition_layout_tab.dart';
+import 'dashboard_definition_widgets_tab.dart';
 
 class DashboardDefinitionFormDrawer extends ConsumerStatefulWidget {
   const DashboardDefinitionFormDrawer({
@@ -239,7 +239,8 @@ class _DashboardDefinitionFormDrawerState
                                 ),
                                 const SizedBox(height: DelfosSpacing.xxs),
                                 Text(
-                                  'Definicao declarativa — preview demonstrativo.',
+                                  'Definicao declarativa — preview '
+                                  'demonstrativo.',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colors.onSurfaceVariant,
                                   ),
@@ -267,11 +268,63 @@ class _DashboardDefinitionFormDrawerState
                       child: TabBarView(
                         controller: _tabController,
                         children: [
-                          _buildIdentityTab(),
-                          _buildLayoutTab(),
-                          _buildWidgetsTab(),
+                          DashboardDefinitionIdentityTab(
+                            dashboardKeyController: _dashboardKeyController,
+                            nameController: _nameController,
+                            descriptionController: _descriptionController,
+                            tagsController: _tagsController,
+                            status: _status,
+                            visibility: _visibility,
+                            onStatusChanged: (v) => setState(() => _status = v),
+                            onVisibilityChanged: (v) =>
+                                setState(() => _visibility = v),
+                          ),
+                          DashboardDefinitionLayoutTab(
+                            layoutType: _layoutType,
+                            layoutColumnsController: _layoutColumnsController,
+                            layoutGap: _layoutGap,
+                            layoutDensity: _layoutDensity,
+                            onLayoutTypeChanged: (v) =>
+                                setState(() => _layoutType = v),
+                            onGapChanged: (v) => setState(() => _layoutGap = v),
+                            onDensityChanged: (v) =>
+                                setState(() => _layoutDensity = v),
+                            sections: _sections,
+                            onAddSection: () => setState(
+                              () => _sections.add(
+                                DashboardSectionFormState.empty(
+                                  _sections.length + 1,
+                                ),
+                              ),
+                            ),
+                            onRemoveSection: (s) => setState(() {
+                              s.dispose();
+                              _sections.remove(s);
+                            }),
+                          ),
+                          DashboardDefinitionWidgetsTab(
+                            widgets: _widgets,
+                            sections: _sections,
+                            queries: widget.queries,
+                            layoutColumnsController: _layoutColumnsController,
+                            onAddWidget: () => setState(
+                              () => _widgets.add(
+                                DashboardWidgetFormState.empty(
+                                  _widgets.length + 1,
+                                ),
+                              ),
+                            ),
+                            onRemoveWidget: (w) => setState(() {
+                              w.dispose();
+                              _widgets.remove(w);
+                            }),
+                            onChanged: () => setState(() {}),
+                          ),
                           _buildFiltersTab(),
-                          _buildConfigTab(),
+                          DashboardDefinitionConfigTab(
+                            metadataController: _metadataController,
+                            settingsController: _settingsController,
+                          ),
                         ],
                       ),
                     ),
@@ -309,188 +362,6 @@ class _DashboardDefinitionFormDrawerState
     );
   }
 
-  Widget _buildIdentityTab() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(DelfosSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const DashboardDefinitionScopeNotice(),
-          const SizedBox(height: DelfosSpacing.md),
-          DashboardDefinitionFormBlock(
-            title: 'Identidade',
-            description:
-                'Campos estaveis usados para catalogo, permissoes e referencia futura.',
-            children: [
-              TextFormField(
-                controller: _dashboardKeyController,
-                decoration: const InputDecoration(
-                  labelText: 'Dashboard key',
-                  helperText: 'Chave estavel, ex: sales_dashboard.',
-                ),
-                validator: validDashboardDefinitionStableKey,
-              ),
-              const SizedBox(height: DelfosSpacing.sm),
-              TextFormField(
-                controller: _nameController,
-                decoration: const InputDecoration(labelText: 'Nome'),
-                validator: requiredDashboardDefinitionText,
-              ),
-              const SizedBox(height: DelfosSpacing.sm),
-              TextFormField(
-                controller: _descriptionController,
-                decoration: const InputDecoration(labelText: 'Descricao'),
-                maxLines: 2,
-                validator: optionalDashboardDefinitionSafeText,
-              ),
-              const SizedBox(height: DelfosSpacing.sm),
-              Wrap(
-                spacing: DelfosSpacing.md,
-                runSpacing: DelfosSpacing.sm,
-                children: [
-                  SizedBox(
-                    width: 220,
-                    child: DashboardDefinitionSelectField(
-                      label: 'Status',
-                      value: _status,
-                      values: dashboardDefinitionStatuses,
-                      onChanged: (v) => setState(() => _status = v),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 220,
-                    child: DashboardDefinitionSelectField(
-                      label: 'Visibilidade',
-                      value: _visibility,
-                      values: dashboardDefinitionVisibilities,
-                      onChanged: (v) => setState(() => _visibility = v),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: DelfosSpacing.sm),
-              TextFormField(
-                controller: _tagsController,
-                decoration: const InputDecoration(
-                  labelText: 'Tags',
-                  helperText:
-                      'Chaves estaveis separadas por virgula; tags sensiveis sao omitidas.',
-                ),
-                validator: validDashboardDefinitionTags,
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLayoutTab() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(DelfosSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          DashboardDefinitionFormBlock(
-            title: 'Layout',
-            description:
-                'Configuracao declarativa de grade. Nao representa runtime real.',
-            children: [
-              Wrap(
-                spacing: DelfosSpacing.md,
-                runSpacing: DelfosSpacing.sm,
-                children: [
-                  SizedBox(
-                    width: 190,
-                    child: DashboardDefinitionSelectField(
-                      label: 'Tipo',
-                      value: _layoutType,
-                      values: dashboardDefinitionLayoutTypes,
-                      onChanged: (v) => setState(() => _layoutType = v),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 150,
-                    child: TextFormField(
-                      controller: _layoutColumnsController,
-                      decoration: const InputDecoration(labelText: 'Colunas'),
-                      keyboardType: TextInputType.number,
-                      validator: validDashboardDefinitionOptionalColumns,
-                    ),
-                  ),
-                  SizedBox(
-                    width: 150,
-                    child: DashboardDefinitionNullableSelectField(
-                      label: 'Gap',
-                      value: _layoutGap,
-                      values: dashboardDefinitionLayoutGaps,
-                      onChanged: (v) => setState(() => _layoutGap = v),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 190,
-                    child: DashboardDefinitionNullableSelectField(
-                      label: 'Densidade',
-                      value: _layoutDensity,
-                      values: dashboardDefinitionLayoutDensities,
-                      onChanged: (v) => setState(() => _layoutDensity = v),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: DelfosSpacing.md),
-          DashboardSectionsEditor(
-            sections: _sections,
-            onAdd: () => setState(
-              () => _sections
-                  .add(DashboardSectionFormState.empty(_sections.length + 1)),
-            ),
-            onRemove: (s) => setState(() {
-              s.dispose();
-              _sections.remove(s);
-            }),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWidgetsTab() {
-    final columns = int.tryParse(
-          _layoutColumnsController.text.trim(),
-        ) ??
-        12;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(DelfosSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          DashboardGridPreview(
-            widgets: _widgets,
-            columns: columns,
-          ),
-          const SizedBox(height: DelfosSpacing.md),
-          DashboardWidgetsEditor(
-            widgets: _widgets,
-            sections: _sections,
-            queries: widget.queries,
-            onAdd: () => setState(
-              () => _widgets
-                  .add(DashboardWidgetFormState.empty(_widgets.length + 1)),
-            ),
-            onRemove: (w) => setState(() {
-              w.dispose();
-              _widgets.remove(w);
-            }),
-            onChanged: () => setState(() {}),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildFiltersTab() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(DelfosSpacing.md),
@@ -505,36 +376,6 @@ class _DashboardDefinitionFormDrawerState
           _filters.remove(f);
         }),
         onChanged: () => setState(() {}),
-      ),
-    );
-  }
-
-  Widget _buildConfigTab() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(DelfosSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          DashboardDefinitionFormBlock(
-            title: 'JSON seguro',
-            description:
-                'Metadata e settings sao declarativos e sanitizados antes de persistir.',
-            children: [
-              DashboardDefinitionJsonField(
-                controller: _metadataController,
-                label: 'Metadata segura JSON',
-                helper: 'Objeto declarativo. Chaves sensiveis serao omitidas.',
-                validator: validDashboardDefinitionJsonObject,
-              ),
-              DashboardDefinitionJsonField(
-                controller: _settingsController,
-                label: 'Settings seguros JSON',
-                helper: 'Objeto declarativo. Nao informe segredo.',
-                validator: validDashboardDefinitionJsonObject,
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }
