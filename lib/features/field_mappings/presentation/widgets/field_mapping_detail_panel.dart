@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
+import '../../../../shared/widgets/semantic/semantic_type_badge.dart';
+import '../../../../shared/widgets/semantic/governance_status_badge.dart';
+import '../../../../shared/widgets/semantic/semantic_warning_card.dart';
 import '../../domain/field_mapping.dart';
 
 class FieldMappingDetailPanel extends StatelessWidget {
@@ -37,6 +40,8 @@ class FieldMappingDetailPanel extends StatelessWidget {
           label: mapping.targetType,
           tone: typeTone(mapping.targetType),
         ),
+        GovernanceStatusBadge(status: mapping.status, compact: true),
+        SemanticTypeBadge(semanticType: mapping.targetType, compact: true),
       ],
       sections: [
         CatalogDetailSection(
@@ -115,6 +120,24 @@ class FieldMappingDetailPanel extends StatelessWidget {
                 ],
               ),
             ],
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Governança Semântica',
+          children: [
+            Wrap(
+              spacing: DelfosSpacing.xs,
+              runSpacing: DelfosSpacing.xs,
+              children: [
+                GovernanceStatusBadge(status: mapping.status),
+                SemanticTypeBadge(semanticType: mapping.targetType),
+              ],
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            ...SemanticWarningCard.forEntity(
+              status: mapping.status,
+              tags: const [],
+            ),
           ],
         ),
         CatalogDetailSection(

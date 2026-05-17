@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/security/sensitive_values.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
+import '../../../../shared/widgets/semantic/certification_badge.dart';
+import '../../../../shared/widgets/semantic/governance_status_badge.dart';
+import '../../../../shared/widgets/semantic/ownership_badge.dart';
+import '../../../../shared/widgets/semantic/semantic_quality_indicator.dart';
+import '../../../../shared/widgets/semantic/semantic_type_badge.dart';
+import '../../../../shared/widgets/semantic/semantic_warning_card.dart';
 import '../../domain/dataset.dart';
 import 'dataset_field_mappings_section.dart';
 
@@ -28,6 +35,7 @@ class DatasetDetailPanel extends StatelessWidget {
           label: dataset.schemaMode,
           tone: typeTone(dataset.schemaMode),
         ),
+        GovernanceStatusBadge(status: dataset.status, compact: true),
       ],
       sections: [
         CatalogDetailSection(
@@ -74,11 +82,12 @@ class DatasetDetailPanel extends StatelessWidget {
                 CatalogTableColumn('Key'),
                 CatalogTableColumn('Label'),
                 CatalogTableColumn('Type'),
+                CatalogTableColumn('Semantic Role'),
                 CatalogTableColumn('Required'),
               ],
               rows: _safeRowsFromMaps(
                 dataset.fields,
-                const ['key', 'label', 'type', 'required'],
+                const ['key', 'label', 'type', 'semanticRole', 'required'],
               ),
             ),
           ],
@@ -87,6 +96,46 @@ class DatasetDetailPanel extends StatelessWidget {
           title: 'Mapeamentos / De-Para',
           children: [
             DatasetFieldMappingsSection(dataset: dataset),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Governanca Semantica',
+          children: [
+            Wrap(
+              spacing: DelfosSpacing.xs,
+              runSpacing: DelfosSpacing.xs,
+              children: [
+                GovernanceStatusBadge(status: dataset.status),
+                const OwnershipBadge(ownerName: null),
+                const CertificationBadge(isCertified: false),
+              ],
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            SemanticQualityIndicator(
+              criteria: SemanticQualityIndicator.forDataset(
+                name: dataset.name,
+                description: dataset.description,
+                status: dataset.status,
+                fieldCount: dataset.fieldCount,
+                tags: dataset.tags,
+              ),
+              showChecklist: true,
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            if (_extractSemanticTypes(dataset.fields).isNotEmpty) ...[
+              const CatalogDetailLabel(label: 'Tipos semanticos encontrados'),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: DelfosSpacing.xxs,
+                runSpacing: DelfosSpacing.xxs,
+                children: [
+                  for (final type in _extractSemanticTypes(dataset.fields))
+                    SemanticTypeBadge(semanticType: type, compact: true),
+                ],
+              ),
+              const SizedBox(height: DelfosSpacing.md),
+            ],
+            ..._buildSemanticWarnings(dataset),
           ],
         ),
         CatalogDetailSection(
@@ -121,4 +170,23 @@ List<List<String>> _safeRowsFromMaps(
           displayValue(sanitizeDeclarativeValue(item[key])),
       ],
   ];
+}
+
+List<String> _extractSemanticTypes(List<Map<String, Object?>> fields) {
+  final types = <String>{};
+  for (final field in fields) {
+    final type = field['type'];
+    if (type is String && type.isNotEmpty && type != 'unknown') {
+      types.add(type);
+    }
+  }
+  return types.toList()..sort();
+}
+
+List<Widget> _buildSemanticWarnings(Dataset dataset) {
+  return SemanticWarningCard.forEntity(
+    description: dataset.description,
+    status: dataset.status,
+    tags: dataset.tags,
+  );
 }

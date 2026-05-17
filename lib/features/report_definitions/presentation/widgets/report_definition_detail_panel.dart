@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../../core/security/sensitive_values.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
+import '../../../../shared/widgets/semantic/certification_badge.dart';
+import '../../../../shared/widgets/semantic/governance_status_badge.dart';
+import '../../../../shared/widgets/semantic/ownership_badge.dart';
+import '../../../../shared/widgets/semantic/semantic_lineage_view.dart';
+import '../../../../shared/widgets/semantic/semantic_quality_indicator.dart';
+import '../../../../shared/widgets/semantic/semantic_warning_card.dart';
 import '../../../data_catalog/domain/dashboard_definition.dart';
 import '../../../data_catalog/domain/query_definition.dart';
 import '../../domain/report_definition.dart';
@@ -47,6 +53,7 @@ class ReportDefinitionDetailPanel extends StatelessWidget {
           label: definition.visibility,
           tone: typeTone(definition.visibility),
         ),
+        GovernanceStatusBadge(status: definition.status, compact: true),
       ],
       sections: [
         CatalogDetailSection(
@@ -126,6 +133,85 @@ class ReportDefinitionDetailPanel extends StatelessWidget {
                 ],
               ),
             ],
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Governança Semântica',
+          children: [
+            Wrap(
+              spacing: DelfosSpacing.xs,
+              runSpacing: DelfosSpacing.xs,
+              children: [
+                GovernanceStatusBadge(status: definition.status),
+                const OwnershipBadge(ownerName: null),
+                const CertificationBadge(isCertified: false),
+              ],
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            SemanticQualityIndicator(
+              criteria: [
+                QualityCriterion(
+                  label: 'Nome definido',
+                  met: definition.name.isNotEmpty,
+                ),
+                QualityCriterion(
+                  label: 'Descrição preenchida',
+                  met: definition.description != null &&
+                      definition.description!.isNotEmpty,
+                ),
+                QualityCriterion(
+                  label: 'Status ativo',
+                  met: definition.status == 'active',
+                ),
+                QualityCriterion(
+                  label: 'Seções declaradas',
+                  met: definition.sectionCount > 0,
+                ),
+                QualityCriterion(
+                  label: 'Blocos declarados',
+                  met: definition.blockCount > 0,
+                ),
+                QualityCriterion(
+                  label: 'Tags definidas',
+                  met: definition.tags.isNotEmpty,
+                ),
+              ],
+              showChecklist: true,
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            SemanticLineageView(
+              steps: [
+                LineageStep(
+                  label: 'Query',
+                  icon: Icons.query_stats,
+                  isActive: definition.queryDefinitionId != null,
+                  sublabel: definition.queryDefinitionId != null
+                      ? 'Vinculada'
+                      : 'Não vinculada',
+                ),
+                LineageStep(
+                  label: 'Dashboard',
+                  icon: Icons.dashboard,
+                  isActive: definition.dashboardDefinitionId != null,
+                  sublabel: definition.dashboardDefinitionId != null
+                      ? 'Vinculado'
+                      : 'Não vinculado',
+                ),
+                const LineageStep(
+                  label: 'Relatório',
+                  icon: Icons.description,
+                  isActive: true,
+                  sublabel: 'Este relatório',
+                ),
+              ],
+              compact: true,
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            ...SemanticWarningCard.forEntity(
+              description: definition.description,
+              status: definition.status,
+              tags: definition.tags,
+            ),
           ],
         ),
         CatalogDetailSection(

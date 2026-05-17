@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import '../../../../core/security/sensitive_values.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
+import '../../../../shared/widgets/semantic/governance_status_badge.dart';
+import '../../../../shared/widgets/semantic/ownership_badge.dart';
+import '../../../../shared/widgets/semantic/certification_badge.dart';
+import '../../../../shared/widgets/semantic/semantic_quality_indicator.dart';
+import '../../../../shared/widgets/semantic/semantic_warning_card.dart';
 import '../../domain/dashboard_definition.dart';
 import 'dashboard_definition_readiness_sections.dart';
 import 'dashboard_preview_demo_panel.dart';
@@ -39,6 +44,7 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
           label: definition.visibility,
           tone: typeTone(definition.visibility),
         ),
+        GovernanceStatusBadge(status: definition.status, compact: true),
       ],
       sections: [
         CatalogDetailSection(
@@ -111,6 +117,38 @@ class DashboardDefinitionDetailPanel extends StatelessWidget {
             const CatalogDetailLabel(label: 'Tags'),
             const SizedBox(height: 4),
             CatalogDetailChips(values: safeCatalogTags(definition.tags)),
+          ],
+        ),
+        CatalogDetailSection(
+          title: 'Governança Semântica',
+          children: [
+            Wrap(
+              spacing: DelfosSpacing.xs,
+              runSpacing: DelfosSpacing.xs,
+              children: [
+                GovernanceStatusBadge(status: definition.status),
+                const OwnershipBadge(ownerName: null),
+                const CertificationBadge(isCertified: false),
+              ],
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            SemanticQualityIndicator(
+              criteria: [
+                QualityCriterion(label: 'Nome definido', met: definition.name.isNotEmpty),
+                QualityCriterion(label: 'Descrição preenchida', met: definition.description != null && definition.description!.isNotEmpty),
+                QualityCriterion(label: 'Status ativo', met: definition.status == 'active'),
+                QualityCriterion(label: 'Widgets declarados', met: definition.widgetCount > 0),
+                QualityCriterion(label: 'Seções definidas', met: definition.sectionCount > 0),
+                QualityCriterion(label: 'Tags definidas', met: definition.tags.isNotEmpty),
+              ],
+              showChecklist: true,
+            ),
+            const SizedBox(height: DelfosSpacing.md),
+            ...SemanticWarningCard.forEntity(
+              description: definition.description,
+              status: definition.status,
+              tags: definition.tags,
+            ),
           ],
         ),
         CatalogDetailSection(

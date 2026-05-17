@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
+import '../../../../shared/widgets/semantic/governance_status_badge.dart';
+import '../../../../shared/widgets/semantic/semantic_lineage_view.dart';
+import '../../../../shared/widgets/semantic/semantic_quality_indicator.dart';
 import 'dashboard_definition_form_controls.dart';
 
 /// Visual summary of a query definition being built. Renders at the
@@ -91,6 +94,7 @@ class QueryDefinitionSummaryCard extends StatelessWidget {
           children: [
             CatalogBadge(label: status, tone: statusTone(status), compact: true),
             CatalogBadge(label: type, tone: CatalogBadgeTone.info, compact: true),
+            GovernanceStatusBadge(status: status, compact: true),
           ],
         ),
 
@@ -186,7 +190,26 @@ class QueryDefinitionSummaryCard extends StatelessWidget {
         const SizedBox(height: DelfosSpacing.md),
 
         // -- Lineage ---------------------------------------------------------
-        _LineageFlow(muted: muted),
+        SemanticLineageView(
+          steps: SemanticLineageView.forDataset(
+            datasetName: datasetName ?? 'Não vinculado',
+            fieldMappingCount: 0,
+            queryCount: 1,
+            dashboardCount: 0,
+          ),
+          compact: true,
+        ),
+
+        const SizedBox(height: DelfosSpacing.sm),
+        SemanticQualityIndicator(
+          criteria: [
+            QualityCriterion(label: 'Nome definido', met: name.isNotEmpty),
+            QualityCriterion(label: 'Dataset vinculado', met: hasDataset),
+            QualityCriterion(label: 'Métricas declaradas', met: metricCount > 0),
+            QualityCriterion(label: 'Dimensões declaradas', met: dimensionCount > 0),
+          ],
+          compact: true,
+        ),
 
         const SizedBox(height: DelfosSpacing.md),
         Divider(height: 1, color: colors.outlineVariant),
@@ -255,45 +278,3 @@ class _InfoRow extends StatelessWidget {
   }
 }
 
-class _LineageFlow extends StatelessWidget {
-  const _LineageFlow({required this.muted});
-
-  final Color muted;
-
-  static const _steps = [
-    (Icons.dataset_outlined, 'Dataset'),
-    (Icons.swap_horiz, 'Field Mappings'),
-    (Icons.analytics_outlined, 'Query Definition'),
-    (Icons.dashboard_outlined, 'Dashboard / Report'),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodySmall?.copyWith(color: muted);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < _steps.length; i++) ...[
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(_steps[i].$1, size: DelfosIconSizes.sm, color: muted),
-              const SizedBox(width: DelfosSpacing.xs),
-              Text(_steps[i].$2, style: style),
-            ],
-          ),
-          if (i < _steps.length - 1)
-            Padding(
-              padding: const EdgeInsets.only(left: 3),
-              child: Icon(
-                Icons.arrow_downward,
-                size: DelfosIconSizes.xs,
-                color: muted,
-              ),
-            ),
-        ],
-      ],
-    );
-  }
-}
