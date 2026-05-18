@@ -57,8 +57,11 @@ class MeasureFormState {
     state.unitController.text = text('unit');
     state.formatHintController.text = text('formatHint');
     state.ownerController.text = text('owner');
-    state.aggregation = oneOf('aggregation', semanticMeasureAggregations,
-        semanticMeasureAggregations.first);
+    state.aggregation = oneOf(
+      'aggregation',
+      semanticMeasureAggregations,
+      semanticMeasureAggregations.first,
+    );
     state.semanticType = oneOf('semanticType', semanticTypes, 'unknown');
     state.status =
         oneOf('status', semanticModelStatuses, semanticModelStatuses.first);

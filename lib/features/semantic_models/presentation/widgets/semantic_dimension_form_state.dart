@@ -52,7 +52,10 @@ class DimensionFormState {
     state.ownerController.text = text('owner');
     state.semanticType = oneOf('semanticType', semanticTypes, 'unknown');
     state.domain = oneOf(
-        'domain', semanticDimensionDomains, semanticDimensionDomains.first);
+      'domain',
+      semanticDimensionDomains,
+      semanticDimensionDomains.first,
+    );
     state.cardinalityHint =
         oneOf('cardinalityHint', semanticCardinalityHints, 'unknown');
     state.status =

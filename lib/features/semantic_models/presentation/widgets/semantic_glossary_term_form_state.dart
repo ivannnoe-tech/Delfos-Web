@@ -47,7 +47,10 @@ class GlossaryTermFormState {
     state.descriptionController.text = text('description');
     state.ownerController.text = text('owner');
     state.domain = oneOf(
-        'domain', semanticDimensionDomains, semanticDimensionDomains.first);
+      'domain',
+      semanticDimensionDomains,
+      semanticDimensionDomains.first,
+    );
     state.status =
         oneOf('status', semanticModelStatuses, semanticModelStatuses.first);
     state.aliases
