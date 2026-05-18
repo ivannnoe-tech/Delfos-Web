@@ -4,7 +4,10 @@ import '../../../../core/security/sensitive_values.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../../../shared/widgets/semantic/certification_badge.dart';
+import '../../../../shared/widgets/semantic/dimension_card.dart';
+import '../../../../shared/widgets/semantic/glossary_chip.dart';
 import '../../../../shared/widgets/semantic/governance_status_badge.dart';
+import '../../../../shared/widgets/semantic/measure_card.dart';
 import '../../../../shared/widgets/semantic/ownership_badge.dart';
 import '../../../../shared/widgets/semantic/semantic_quality_indicator.dart';
 import '../../../../shared/widgets/semantic/semantic_warning_card.dart';
@@ -158,74 +161,64 @@ class SemanticModelDetailPanel extends StatelessWidget {
         CatalogDetailSection(
           title: 'Measures',
           children: [
-            CatalogDetailTable(
-              columns: const [
-                CatalogTableColumn('Key'),
-                CatalogTableColumn('Name'),
-                CatalogTableColumn('Aggregation'),
-                CatalogTableColumn('Semantic type'),
-                CatalogTableColumn('Status'),
-              ],
-              rows: _safeRowsFromMaps(
-                model.measures,
-                const [
-                  ['key'],
-                  ['name'],
-                  ['aggregation'],
-                  ['semanticType'],
-                  ['status'],
-                ],
-              ),
-              emptyLabel: 'Nenhuma measure declarada.',
-            ),
+            if (model.measures.isEmpty)
+              const Text('Nenhuma métrica definida.')
+            else
+              for (final m in model.measures.map(sanitizeDeclarativeMetadata))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: DelfosSpacing.xs),
+                  child: MeasureCard(
+                    name: displayValue(m['name']),
+                    fieldKey: displayValue(m['fieldKey'] ?? m['key']),
+                    aggregation: m['aggregation'] as String?,
+                    semanticType: m['semanticType'] as String?,
+                    datasetName: m['datasetKey'] as String?,
+                    status: m['status'] as String?,
+                    description: m['description'] as String?,
+                  ),
+                ),
           ],
         ),
         CatalogDetailSection(
           title: 'Dimensions',
           children: [
-            CatalogDetailTable(
-              columns: const [
-                CatalogTableColumn('Key'),
-                CatalogTableColumn('Name'),
-                CatalogTableColumn('Domain'),
-                CatalogTableColumn('Semantic type'),
-                CatalogTableColumn('Status'),
-              ],
-              rows: _safeRowsFromMaps(
-                model.dimensions,
-                const [
-                  ['key'],
-                  ['name'],
-                  ['domain'],
-                  ['semanticType'],
-                  ['status'],
-                ],
-              ),
-              emptyLabel: 'Nenhuma dimension declarada.',
-            ),
+            if (model.dimensions.isEmpty)
+              const Text('Nenhuma dimensão definida.')
+            else
+              for (final m in model.dimensions.map(sanitizeDeclarativeMetadata))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: DelfosSpacing.xs),
+                  child: DimensionCard(
+                    name: displayValue(m['name']),
+                    fieldKey: displayValue(m['fieldKey'] ?? m['key']),
+                    domainGroup: m['domain'] as String?,
+                    cardinality: m['cardinalityHint'] as String?,
+                    semanticType: m['semanticType'] as String?,
+                    datasetName: m['datasetKey'] as String?,
+                    status: m['status'] as String?,
+                    description: m['description'] as String?,
+                  ),
+                ),
           ],
         ),
         CatalogDetailSection(
           title: 'Glossário',
           children: [
-            CatalogDetailTable(
-              columns: const [
-                CatalogTableColumn('Key'),
-                CatalogTableColumn('Name'),
-                CatalogTableColumn('Domain'),
-                CatalogTableColumn('Status'),
-              ],
-              rows: _safeRowsFromMaps(
-                model.glossaryTerms,
-                const [
-                  ['key'],
-                  ['name'],
-                  ['domain'],
-                  ['status'],
+            if (model.glossaryTerms.isEmpty)
+              const Text('Nenhum termo de glossário definido.')
+            else
+              Wrap(
+                spacing: DelfosSpacing.xs,
+                runSpacing: DelfosSpacing.xs,
+                children: [
+                  for (final m
+                      in model.glossaryTerms.map(sanitizeDeclarativeMetadata))
+                    GlossaryChip(
+                      term: displayValue(m['name']),
+                      description: m['description'] as String?,
+                    ),
                 ],
               ),
-              emptyLabel: 'Nenhum termo de glossário declarado.',
-            ),
           ],
         ),
         CatalogDetailSection(
@@ -255,28 +248,4 @@ class SemanticModelDetailPanel extends StatelessWidget {
       ],
     );
   }
-}
-
-List<List<String>> _safeRowsFromMaps(
-  List<Map<String, Object?>> items,
-  List<List<String>> keyGroups,
-) {
-  return [
-    for (final item in items)
-      [
-        for (final keys in keyGroups)
-          displayValue(_readFirstSafeValue(item, keys)),
-      ],
-  ];
-}
-
-Object? _readFirstSafeValue(Map<String, Object?> item, List<String> keys) {
-  final sanitized = sanitizeDeclarativeMetadata(item);
-  for (final key in keys) {
-    final value = sanitized[key];
-    if (value != null) {
-      return value;
-    }
-  }
-  return null;
 }
