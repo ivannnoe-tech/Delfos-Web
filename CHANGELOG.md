@@ -75,8 +75,8 @@ O formato segue a ideia do Keep a Changelog e usa versionamento semântico quand
 
 - **Semantic Models Builder — editor aninhado declarativo (declarativo,
   metadata-only).** Editor interativo de measures, dimensions e glossário
-  diretamente no form drawer de 5 abas (Identidade, Measures, Dimensões,
-  Glossário, Governança). Cards de item editáveis com validação de
+  diretamente no form drawer de 5 abas (Identidade, Métricas, Dimensões,
+  Glossário, Qualidade). Cards de item editáveis com validação de
   chave/unicidade, enums selecionáveis e estados vazios por seção. Seed de
   desenvolvimento inclui o modelo demo `commercial_demo` (dados fictícios).
   Sem semantic engine real, SQL, query, IA ou execução — Phase 1 safe.
