@@ -16,7 +16,7 @@ O formato segue a ideia do Keep a Changelog e usa versionamento semântico quand
 >
 > Números atuais do `delfos-web`:
 >
-> - **353** testes Flutter (`flutter test`) — verdes.
+> - **376** testes Flutter (`flutter test`) — verdes.
 > - **24** testes E2E de navegador Playwright na suíte estática `e2e:web`
 >   (`playwright.config.ts`).
 > - **12** testes E2E na suíte integrada `e2e:web:integrated`
@@ -72,6 +72,16 @@ O formato segue a ideia do Keep a Changelog e usa versionamento semântico quand
   `/catalog/semantic-models`. Consome o módulo `semantic-models` do
   `delfos-api`. Sem semantic engine real, SQL, query, IA ou execução —
   Phase 1 safe. Governado pela ADR-0034.
+
+- **Semantic Models Builder — editor aninhado declarativo (declarativo,
+  metadata-only).** Editor interativo de measures, dimensions e glossário
+  diretamente no form drawer de 5 abas (Identidade, Measures, Dimensões,
+  Glossário, Governança). Cards de item editáveis com validação de
+  chave/unicidade, enums selecionáveis e estados vazios por seção. Seed de
+  desenvolvimento inclui o modelo demo `commercial_demo` (dados fictícios).
+  Sem semantic engine real, SQL, query, IA ou execução — Phase 1 safe.
+  ADR-0021/ADR-0022 permanecem `Proposed`. Contagem canônica de testes
+  Flutter: **376**.
 
 ### Changed
 

@@ -40,6 +40,14 @@ permanecem `Proposed`.
     declarativo de modelos semânticos (measures, dimensions, glossário,
     governança), rota `/catalog/semantic-models`, detail panel e form drawer
     de model shell; metadata-only, governado pela ADR-0034.
+13. **Semantic Models Builder** — editor aninhado declarativo de
+    measures/dimensions/glossário no form drawer de 5 abas (Identidade,
+    Measures, Dimensões, Glossário, Governança): cards de item editáveis,
+    validação de chave/unicidade, enums selecionáveis, estados vazios por
+    seção e detail panel com cards aninhados. Seed de desenvolvimento inclui
+    o modelo demo `commercial_demo`. Declarativo, metadata-only, Phase 1
+    safe: sem semantic engine real, SQL, query, IA ou execução real.
+    ADR-0021/ADR-0022 permanecem `Proposed`.
 
 ## 4. Componentes principais entregues
 
@@ -83,7 +91,7 @@ preferências de usuário.
 ## 8. Testes / validação
 
 - `flutter analyze` → sem issues.
-- `flutter test` → **353 testes** verdes (contagem canônica: `CHANGELOG.md`).
+- `flutter test` → **376 testes** verdes (contagem canônica: `CHANGELOG.md`).
 - E2E Playwright: **24** estáticos + **12** integrados — jobs separados/opcionais.
 - Visual QA light/dark: catálogos, builders, sidebar (expandida/colapsada) e
   premium states — sem overflow, contraste aprovado nos dois temas.
@@ -109,6 +117,6 @@ preferências de usuário.
 - Iteração de UX dedicada para aplicar (ou remover) os 3 widgets órfãos.
 - PR isolado de formatter para zerar o drift.
 - Avaliar `flutter build web` como gate de CI.
-- Semantic Layer declarativa **concluída** (feature `semantic_models`, ADR-0034).
-  Próxima candidata: editor aninhado de measures/dimensions/glossary — manter
-  Phase 1 safe.
+- Semantic Models Builder **concluído** (editor aninhado de
+  measures/dimensions/glossário, drawer de 5 abas, seed `commercial_demo`,
+  ADR-0034). Phase 1 safe confirmado.
