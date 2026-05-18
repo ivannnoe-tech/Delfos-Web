@@ -65,6 +65,7 @@
 ## File Structure
 
 ### delfos-api (Phase 1 — seed only)
+
 | File | Action | Responsibility |
 |---|---|---|
 | `scripts/seed-dev-data.ts` | Modify | Add `demoSeedKeys.semanticModelKeys`; add `buildSemanticModelInputs()` |
@@ -73,6 +74,7 @@
 | `scripts/seed-dev-data.spec.ts` | Modify | Cover semantic-model seed keys + no-secret + nested-key uniqueness |
 
 ### delfos-web (Phases 2–6)
+
 | File | Action | Responsibility |
 |---|---|---|
 | `lib/features/semantic_models/domain/semantic_model.dart` | Modify | `SemanticModelDraft`/`SemanticModelUpdate` gain `measures`/`dimensions`/`glossaryTerms`/`quality` |
@@ -99,7 +101,7 @@
 
 ---
 
-# PHASE 1 — delfos-api demo seed
+## PHASE 1 — delfos-api demo seed
 
 Run all Phase 1 commands from `D:\Delfos_Analytics_Project\delfos-api`.
 
@@ -493,7 +495,7 @@ Expected: PASS. If the environment cannot run it, record "E2E skipped — enviro
 
 ---
 
-# PHASE 2 — Web foundation: enums, validators, form-state
+## PHASE 2 — Web foundation: enums, validators, form-state
 
 Run all Phase 2+ commands from `D:\Delfos_Analytics_Project\delfos-web`. All web paths below are under `lib/features/semantic_models/`.
 
@@ -1322,7 +1324,7 @@ git commit -m "feat(semantic-models): add GlossaryTermFormState"
 
 ---
 
-# PHASE 3 — Web shared input + nested item editors
+## PHASE 3 — Web shared input + nested item editors
 
 ### Task 10: `SemanticTagInput`
 
@@ -1990,7 +1992,7 @@ git commit -m "feat(semantic-models): add SemanticGlossaryTermEditor"
 
 ---
 
-# PHASE 4 — Web tabs
+## PHASE 4 — Web tabs
 
 ### Task 14: Measures / Dimensions / Glossary tabs
 
@@ -2284,7 +2286,7 @@ git commit -m "feat(semantic-models): add identity and quality tabs"
 
 ---
 
-# PHASE 5 — Web wiring: domain, repository, drawer
+## PHASE 5 — Web wiring: domain, repository, drawer
 
 ### Task 16: Domain — draft/update carry nested arrays
 
@@ -2704,7 +2706,7 @@ git commit -m "test(semantic-models): cover nested editor add + duplicate guard"
 
 ---
 
-# PHASE 6 — Detail panel, docs, validation
+## PHASE 6 — Detail panel, docs, validation
 
 ### Task 20: Detail panel — cards + per-section empty states
 
