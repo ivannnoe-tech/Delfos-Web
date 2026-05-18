@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_client.dart';
@@ -89,8 +90,17 @@ Map<String, Object?> _draftPayload(SemanticModelDraft draft) {
     'steward': _safeOptionalText(draft.steward),
     'certificationOwner': _safeOptionalText(draft.certificationOwner),
     'tags': _safeKeys(draft.tags),
+    'measures': draft.measures,
+    'dimensions': draft.dimensions,
+    'glossaryTerms': draft.glossaryTerms,
+    if (draft.quality != null) 'quality': draft.quality,
   });
 }
+
+/// Test-only accessor for the draft payload builder. Not used in production.
+@visibleForTesting
+Map<String, Object?> debugSemanticModelDraftPayload(SemanticModelDraft draft) =>
+    _draftPayload(draft);
 
 Map<String, Object?> _updatePayload(SemanticModelUpdate update) {
   return _withoutEmptyValues({
@@ -104,6 +114,10 @@ Map<String, Object?> _updatePayload(SemanticModelUpdate update) {
     'steward': _safeOptionalText(update.steward),
     'certificationOwner': _safeOptionalText(update.certificationOwner),
     'tags': update.tags == null ? null : _safeKeys(update.tags!),
+    'measures': update.measures,
+    'dimensions': update.dimensions,
+    'glossaryTerms': update.glossaryTerms,
+    'quality': update.quality,
   });
 }
 
