@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../domain/semantic_model.dart';
-
-const _semanticModelStatuses = <String>[
-  'draft',
-  'review',
-  'verified',
-  'certified',
-  'deprecated',
-  'archived',
-];
+import 'semantic_dimension_form_state.dart';
+import 'semantic_glossary_term_form_state.dart';
+import 'semantic_measure_form_state.dart';
+import 'semantic_model_dimensions_tab.dart';
+import 'semantic_model_glossary_tab.dart';
+import 'semantic_model_identity_tab.dart';
+import 'semantic_model_measures_tab.dart';
+import 'semantic_model_quality_tab.dart';
+import 'semantic_nested_key_validator.dart';
 
 /// Result of the semantic model form — a declarative model shell.
 class SemanticModelFormResult {
@@ -25,6 +25,9 @@ class SemanticModelFormResult {
     this.owner,
     this.steward,
     this.certificationOwner,
+    this.measures = const [],
+    this.dimensions = const [],
+    this.glossaryTerms = const [],
   });
 
   final String modelKey;
@@ -36,6 +39,9 @@ class SemanticModelFormResult {
   final String? steward;
   final String? certificationOwner;
   final List<String> tags;
+  final List<Map<String, Object?>> measures;
+  final List<Map<String, Object?>> dimensions;
+  final List<Map<String, Object?>> glossaryTerms;
 
   SemanticModelDraft toDraft(String tenantId) {
     return SemanticModelDraft(
@@ -49,6 +55,9 @@ class SemanticModelFormResult {
       steward: steward,
       certificationOwner: certificationOwner,
       tags: tags,
+      measures: measures,
+      dimensions: dimensions,
+      glossaryTerms: glossaryTerms,
     );
   }
 
@@ -63,13 +72,15 @@ class SemanticModelFormResult {
       steward: steward,
       certificationOwner: certificationOwner,
       tags: tags,
+      measures: measures,
+      dimensions: dimensions,
+      glossaryTerms: glossaryTerms,
     );
   }
 }
 
-/// Declarative editor for the semantic model shell — identity, governance and
-/// related datasets. Measures, dimensions and glossary terms are shown in the
-/// detail panel; a visual nested editor is a future iteration.
+/// Declarative 5-tab editor for a semantic model shell — identity, metrics,
+/// dimensions, glossary and quality. Pure metadata; no engine, no execution.
 class SemanticModelFormDrawer extends StatefulWidget {
   const SemanticModelFormDrawer({
     required this.title,
@@ -126,7 +137,9 @@ class SemanticModelFormDrawer extends StatefulWidget {
       _SemanticModelFormDrawerState();
 }
 
-class _SemanticModelFormDrawerState extends State<SemanticModelFormDrawer> {
+class _SemanticModelFormDrawerState extends State<SemanticModelFormDrawer>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabController;
   late final TextEditingController _modelKeyController;
   late final TextEditingController _nameController;
   late final TextEditingController _descriptionController;
@@ -136,12 +149,16 @@ class _SemanticModelFormDrawerState extends State<SemanticModelFormDrawer> {
   late final TextEditingController _tagsController;
   late final TextEditingController _datasetKeysController;
   late String _status;
+  late final List<MeasureFormState> _measures;
+  late final List<DimensionFormState> _dimensions;
+  late final List<GlossaryTermFormState> _glossary;
   String? _modelKeyError;
   String? _nameError;
 
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: 5, vsync: this);
     final model = widget.initialModel;
     _modelKeyController = TextEditingController(text: model?.modelKey);
     _nameController = TextEditingController(text: model?.name);
@@ -156,10 +173,29 @@ class _SemanticModelFormDrawerState extends State<SemanticModelFormDrawer> {
     _status = _semanticModelStatuses.contains(model?.status)
         ? model!.status
         : _semanticModelStatuses.first;
+    _measures = (model?.measures ?? const <Map<String, Object?>>[])
+        .map(MeasureFormState.fromMap)
+        .toList(growable: true);
+    _dimensions = (model?.dimensions ?? const <Map<String, Object?>>[])
+        .map(DimensionFormState.fromMap)
+        .toList(growable: true);
+    _glossary = (model?.glossaryTerms ?? const <Map<String, Object?>>[])
+        .map(GlossaryTermFormState.fromMap)
+        .toList(growable: true);
   }
 
   @override
   void dispose() {
+    _tabController.dispose();
+    for (final m in _measures) {
+      m.dispose();
+    }
+    for (final d in _dimensions) {
+      d.dispose();
+    }
+    for (final g in _glossary) {
+      g.dispose();
+    }
     _modelKeyController.dispose();
     _nameController.dispose();
     _descriptionController.dispose();
@@ -169,6 +205,59 @@ class _SemanticModelFormDrawerState extends State<SemanticModelFormDrawer> {
     _tagsController.dispose();
     _datasetKeysController.dispose();
     super.dispose();
+  }
+
+  Set<String> _measureKeys() =>
+      _measures.map((m) => m.keyController.text.trim()).toSet();
+
+  Set<String> _dimensionKeys() =>
+      _dimensions.map((d) => d.keyController.text.trim()).toSet();
+
+  List<String> _aggregatedWarnings() {
+    final out = <String>[];
+    for (final m in _measures) {
+      out.addAll(measureWarnings(
+        key: m.keyController.text.trim(),
+        name: m.nameController.text.trim(),
+        aggregation: m.aggregation,
+        semanticType: m.semanticType,
+        datasetKey: m.datasetKeyController.text.trim(),
+      ),);
+    }
+    for (final d in _dimensions) {
+      out.addAll(dimensionWarnings(
+        key: d.keyController.text.trim(),
+        name: d.nameController.text.trim(),
+        semanticType: d.semanticType,
+        domain: d.domain,
+        cardinalityHint: d.cardinalityHint,
+      ),);
+    }
+    for (final g in _glossary) {
+      out.addAll(glossaryTermWarnings(
+        key: g.keyController.text.trim(),
+        name: g.nameController.text.trim(),
+        description: g.descriptionController.text.trim(),
+        aliases: g.aliases,
+        relatedMeasureKeys: g.relatedMeasureKeys,
+        relatedDimensionKeys: g.relatedDimensionKeys,
+        knownMeasureKeys: _measureKeys(),
+        knownDimensionKeys: _dimensionKeys(),
+      ),);
+    }
+    for (final k
+        in duplicateKeys(_measures.map((m) => m.keyController.text.trim()))) {
+      out.add('Métrica com key duplicada: $k.');
+    }
+    for (final k
+        in duplicateKeys(_dimensions.map((d) => d.keyController.text.trim()))) {
+      out.add('Dimensão com key duplicada: $k.');
+    }
+    for (final k
+        in duplicateKeys(_glossary.map((g) => g.keyController.text.trim()))) {
+      out.add('Termo com key duplicada: $k.');
+    }
+    return out;
   }
 
   @override
@@ -220,84 +309,81 @@ class _SemanticModelFormDrawerState extends State<SemanticModelFormDrawer> {
                     ),
                   ),
                   Divider(height: 1, color: colors.outlineVariant),
+                  TabBar(
+                    controller: _tabController,
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
+                    tabs: const [
+                      Tab(text: 'Identidade'),
+                      Tab(text: 'Métricas'),
+                      Tab(text: 'Dimensões'),
+                      Tab(text: 'Glossário'),
+                      Tab(text: 'Qualidade'),
+                    ],
+                  ),
+                  Divider(height: 1, color: colors.outlineVariant),
                   Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(DelfosSpacing.lg),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const PhaseSafeNotice(
-                            kind: PhaseNoticeKind.metadataOnly,
-                            message:
-                                'Modelo semântico declarativo. Sem semantic '
-                                'engine, SQL ou execução real.',
+                    child: TabBarView(
+                      controller: _tabController,
+                      children: [
+                        SemanticModelIdentityTab(
+                          modelKeyController: _modelKeyController,
+                          nameController: _nameController,
+                          descriptionController: _descriptionController,
+                          ownerController: _ownerController,
+                          stewardController: _stewardController,
+                          certificationOwnerController:
+                              _certificationOwnerController,
+                          tagsController: _tagsController,
+                          datasetKeysController: _datasetKeysController,
+                          status: _status,
+                          onStatusChanged: (v) => setState(() => _status = v),
+                          modelKeyError: _modelKeyError,
+                          nameError: _nameError,
+                        ),
+                        SemanticModelMeasuresTab(
+                          measures: _measures,
+                          onAdd: () => setState(
+                            () => _measures.add(MeasureFormState.empty()),
                           ),
-                          const SizedBox(height: DelfosSpacing.md),
-                          DelfosInput(
-                            label: 'Model key',
-                            controller: _modelKeyController,
-                            helperText:
-                                'Chave estável, ex: comercial_semantico.',
-                            errorText: _modelKeyError,
+                          onRemove: (m) => setState(() {
+                            m.dispose();
+                            _measures.remove(m);
+                          }),
+                          onChanged: () => setState(() {}),
+                        ),
+                        SemanticModelDimensionsTab(
+                          dimensions: _dimensions,
+                          onAdd: () => setState(
+                            () => _dimensions.add(DimensionFormState.empty()),
                           ),
-                          const SizedBox(height: DelfosSpacing.sm),
-                          DelfosInput(
-                            label: 'Nome',
-                            controller: _nameController,
-                            errorText: _nameError,
+                          onRemove: (d) => setState(() {
+                            d.dispose();
+                            _dimensions.remove(d);
+                          }),
+                          onChanged: () => setState(() {}),
+                        ),
+                        SemanticModelGlossaryTab(
+                          terms: _glossary,
+                          knownMeasureKeys: _measureKeys(),
+                          knownDimensionKeys: _dimensionKeys(),
+                          onAdd: () => setState(
+                            () =>
+                                _glossary.add(GlossaryTermFormState.empty()),
                           ),
-                          const SizedBox(height: DelfosSpacing.sm),
-                          DelfosInput(
-                            label: 'Descrição',
-                            controller: _descriptionController,
-                            maxLines: 3,
-                          ),
-                          const SizedBox(height: DelfosSpacing.sm),
-                          DelfosSelect<String>(
-                            label: 'Status',
-                            value: _status,
-                            options: [
-                              for (final status in _semanticModelStatuses)
-                                DelfosSelectOption(
-                                  value: status,
-                                  label: status,
-                                ),
-                            ],
-                            onChanged: (value) {
-                              if (value != null) {
-                                setState(() => _status = value);
-                              }
-                            },
-                          ),
-                          const SizedBox(height: DelfosSpacing.sm),
-                          DelfosInput(
-                            label: 'Datasets relacionados',
-                            controller: _datasetKeysController,
-                            helperText: 'Dataset keys separadas por vírgula.',
-                          ),
-                          const SizedBox(height: DelfosSpacing.sm),
-                          DelfosInput(
-                            label: 'Owner',
-                            controller: _ownerController,
-                          ),
-                          const SizedBox(height: DelfosSpacing.sm),
-                          DelfosInput(
-                            label: 'Steward',
-                            controller: _stewardController,
-                          ),
-                          const SizedBox(height: DelfosSpacing.sm),
-                          DelfosInput(
-                            label: 'Certification owner',
-                            controller: _certificationOwnerController,
-                          ),
-                          const SizedBox(height: DelfosSpacing.sm),
-                          DelfosInput(
-                            label: 'Tags',
-                            controller: _tagsController,
-                            helperText: 'Separadas por vírgula.',
-                          ),
-                        ],
-                      ),
+                          onRemove: (g) => setState(() {
+                            g.dispose();
+                            _glossary.remove(g);
+                          }),
+                          onChanged: () => setState(() {}),
+                        ),
+                        SemanticModelQualityTab(
+                          measureCount: _measures.length,
+                          dimensionCount: _dimensions.length,
+                          glossaryCount: _glossary.length,
+                          warnings: _aggregatedWarnings(),
+                        ),
+                      ],
                     ),
                   ),
                   Divider(height: 1, color: colors.outlineVariant),
@@ -345,6 +431,18 @@ class _SemanticModelFormDrawerState extends State<SemanticModelFormDrawer> {
       return;
     }
 
+    final hasDuplicates =
+        duplicateKeys(_measures.map((m) => m.keyController.text.trim()))
+                .isNotEmpty ||
+            duplicateKeys(_dimensions.map((d) => d.keyController.text.trim()))
+                .isNotEmpty ||
+            duplicateKeys(_glossary.map((g) => g.keyController.text.trim()))
+                .isNotEmpty;
+    if (hasDuplicates) {
+      _tabController.animateTo(4); // Qualidade tab lists the duplicate warnings
+      return;
+    }
+
     Navigator.of(context).pop(
       SemanticModelFormResult(
         modelKey: modelKey,
@@ -356,6 +454,9 @@ class _SemanticModelFormDrawerState extends State<SemanticModelFormDrawer> {
         steward: _optionalText(_stewardController.text),
         certificationOwner: _optionalText(_certificationOwnerController.text),
         tags: _csvValues(_tagsController.text),
+        measures: _measures.map((m) => m.toPayload()).toList(),
+        dimensions: _dimensions.map((d) => d.toPayload()).toList(),
+        glossaryTerms: _glossary.map((g) => g.toPayload()).toList(),
       ),
     );
   }
@@ -373,3 +474,12 @@ class _SemanticModelFormDrawerState extends State<SemanticModelFormDrawer> {
         .toList(growable: false);
   }
 }
+
+const _semanticModelStatuses = <String>[
+  'draft',
+  'review',
+  'verified',
+  'certified',
+  'deprecated',
+  'archived',
+];
