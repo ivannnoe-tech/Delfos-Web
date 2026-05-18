@@ -16,7 +16,7 @@ O formato segue a ideia do Keep a Changelog e usa versionamento semântico quand
 >
 > Números atuais do `delfos-web`:
 >
-> - **349** testes Flutter (`flutter test`) — verdes.
+> - **353** testes Flutter (`flutter test`) — verdes.
 > - **24** testes E2E de navegador Playwright na suíte estática `e2e:web`
 >   (`playwright.config.ts`).
 > - **12** testes E2E na suíte integrada `e2e:web:integrated`

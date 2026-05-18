@@ -36,6 +36,10 @@ permanecem `Proposed`.
    em sub-widgets; correção do overflow da sidebar colapsada.
 10. **Visual QA Checkpoint** — varredura visual light/dark.
 11. **Theme Toggle** — alternância light/dark via `themeModeProvider` + topbar.
+12. **Semantic Layer Foundation** — feature `semantic_models`: catálogo
+    declarativo de modelos semânticos (measures, dimensions, glossário,
+    governança), rota `/catalog/semantic-models`, detail panel e form drawer
+    de model shell; metadata-only, governado pela ADR-0034.
 
 ## 4. Componentes principais entregues
 
@@ -52,8 +56,9 @@ permanecem `Proposed`.
 ## 5. Telas impactadas
 
 Catalog Hub (`/`), datasets, queries, dashboards, relatórios, conexões,
-credenciais, De-Para, Runtime Monitor; detail panels de dataset/query/dashboard/
-report; query e dashboard builder drawers; shell (sidebar + topbar).
+credenciais, De-Para, Runtime Monitor, semantic models (`/catalog/semantic-models`);
+detail panels de dataset/query/dashboard/report/semantic model; query, dashboard
+e semantic model form drawers; shell (sidebar + topbar).
 
 ## 6. Garantias Phase 1 safe
 
@@ -78,7 +83,7 @@ preferências de usuário.
 ## 8. Testes / validação
 
 - `flutter analyze` → sem issues.
-- `flutter test` → **349 testes** verdes (contagem canônica: `CHANGELOG.md`).
+- `flutter test` → **353 testes** verdes (contagem canônica: `CHANGELOG.md`).
 - E2E Playwright: **24** estáticos + **12** integrados — jobs separados/opcionais.
 - Visual QA light/dark: catálogos, builders, sidebar (expandida/colapsada) e
   premium states — sem overflow, contraste aprovado nos dois temas.
@@ -104,4 +109,6 @@ preferências de usuário.
 - Iteração de UX dedicada para aplicar (ou remover) os 3 widgets órfãos.
 - PR isolado de formatter para zerar o drift.
 - Avaliar `flutter build web` como gate de CI.
-- Próxima feature candidata: Semantic Layer declarativa — manter Phase 1 safe.
+- Semantic Layer declarativa **concluída** (feature `semantic_models`, ADR-0034).
+  Próxima candidata: editor aninhado de measures/dimensions/glossary — manter
+  Phase 1 safe.
