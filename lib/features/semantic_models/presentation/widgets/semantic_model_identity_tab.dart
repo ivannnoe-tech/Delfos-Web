@@ -56,8 +56,7 @@ class SemanticModelIdentityTab extends StatelessWidget {
         children: [
           const PhaseSafeNotice(
             kind: PhaseNoticeKind.metadataOnly,
-            message:
-                'Modelo semântico declarativo. Sem semantic '
+            message: 'Modelo semântico declarativo. Sem semantic '
                 'engine, SQL ou execução real.',
           ),
           const SizedBox(height: DelfosSpacing.md),

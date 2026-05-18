@@ -216,34 +216,40 @@ class _SemanticModelFormDrawerState extends State<SemanticModelFormDrawer>
   List<String> _aggregatedWarnings() {
     final out = <String>[];
     for (final m in _measures) {
-      out.addAll(measureWarnings(
-        key: m.keyController.text.trim(),
-        name: m.nameController.text.trim(),
-        aggregation: m.aggregation,
-        semanticType: m.semanticType,
-        datasetKey: m.datasetKeyController.text.trim(),
-      ),);
+      out.addAll(
+        measureWarnings(
+          key: m.keyController.text.trim(),
+          name: m.nameController.text.trim(),
+          aggregation: m.aggregation,
+          semanticType: m.semanticType,
+          datasetKey: m.datasetKeyController.text.trim(),
+        ),
+      );
     }
     for (final d in _dimensions) {
-      out.addAll(dimensionWarnings(
-        key: d.keyController.text.trim(),
-        name: d.nameController.text.trim(),
-        semanticType: d.semanticType,
-        domain: d.domain,
-        cardinalityHint: d.cardinalityHint,
-      ),);
+      out.addAll(
+        dimensionWarnings(
+          key: d.keyController.text.trim(),
+          name: d.nameController.text.trim(),
+          semanticType: d.semanticType,
+          domain: d.domain,
+          cardinalityHint: d.cardinalityHint,
+        ),
+      );
     }
     for (final g in _glossary) {
-      out.addAll(glossaryTermWarnings(
-        key: g.keyController.text.trim(),
-        name: g.nameController.text.trim(),
-        description: g.descriptionController.text.trim(),
-        aliases: g.aliases,
-        relatedMeasureKeys: g.relatedMeasureKeys,
-        relatedDimensionKeys: g.relatedDimensionKeys,
-        knownMeasureKeys: _measureKeys(),
-        knownDimensionKeys: _dimensionKeys(),
-      ),);
+      out.addAll(
+        glossaryTermWarnings(
+          key: g.keyController.text.trim(),
+          name: g.nameController.text.trim(),
+          description: g.descriptionController.text.trim(),
+          aliases: g.aliases,
+          relatedMeasureKeys: g.relatedMeasureKeys,
+          relatedDimensionKeys: g.relatedDimensionKeys,
+          knownMeasureKeys: _measureKeys(),
+          knownDimensionKeys: _dimensionKeys(),
+        ),
+      );
     }
     for (final k
         in duplicateKeys(_measures.map((m) => m.keyController.text.trim()))) {
@@ -368,8 +374,7 @@ class _SemanticModelFormDrawerState extends State<SemanticModelFormDrawer>
                           knownMeasureKeys: _measureKeys(),
                           knownDimensionKeys: _dimensionKeys(),
                           onAdd: () => setState(
-                            () =>
-                                _glossary.add(GlossaryTermFormState.empty()),
+                            () => _glossary.add(GlossaryTermFormState.empty()),
                           ),
                           onRemove: (g) => setState(() {
                             g.dispose();

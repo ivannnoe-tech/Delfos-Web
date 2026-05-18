@@ -50,13 +50,15 @@ void main() {
         home: Scaffold(
           body: SingleChildScrollView(
             child: SemanticModelDetailPanel(
-              model: _model(measures: const [
-                {
-                  'key': 'faturamento',
-                  'name': 'Faturamento',
-                  'aggregation': 'sum',
-                },
-              ]),
+              model: _model(
+                measures: const [
+                  {
+                    'key': 'faturamento',
+                    'name': 'Faturamento',
+                    'aggregation': 'sum',
+                  },
+                ],
+              ),
             ),
           ),
         ),

@@ -48,10 +48,14 @@ class SemanticDimensionEditor extends StatelessWidget {
                   spacing: DelfosSpacing.xs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text('Dimensão ${index + 1}',
-                        style: Theme.of(context).textTheme.titleSmall,),
+                    Text(
+                      'Dimensão ${index + 1}',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
                     SemanticTypeBadge(
-                        semanticType: state.semanticType, compact: true,),
+                      semanticType: state.semanticType,
+                      compact: true,
+                    ),
                     GovernanceStatusBadge(status: state.status, compact: true),
                   ],
                 ),

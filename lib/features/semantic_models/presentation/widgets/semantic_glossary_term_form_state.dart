@@ -96,8 +96,7 @@ class GlossaryTermFormState {
       payload['relatedMeasureKeys'] = List<String>.from(relatedMeasureKeys);
     }
     if (relatedDimensionKeys.isNotEmpty) {
-      payload['relatedDimensionKeys'] =
-          List<String>.from(relatedDimensionKeys);
+      payload['relatedDimensionKeys'] = List<String>.from(relatedDimensionKeys);
     }
     if (tags.isNotEmpty) payload['tags'] = List<String>.from(tags);
     return payload;
