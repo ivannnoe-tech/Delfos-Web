@@ -65,6 +65,14 @@ O formato segue a ideia do Keep a Changelog e usa versionamento semântico quand
     skeleton, permission explanation, inline loader).
   - Theme toggle light/dark via `themeModeProvider` + botão no topbar.
 
+- **Semantic Layer Foundation — feature `semantic_models` (declarativa,
+  metadata-only).** Camada semântica declarativa: catálogo de modelos
+  semânticos (measures, dimensions, glossário, governança e qualidade), com
+  página de catálogo, detail panel, form drawer de model shell e rota
+  `/catalog/semantic-models`. Consome o módulo `semantic-models` do
+  `delfos-api`. Sem semantic engine real, SQL, query, IA ou execução —
+  Phase 1 safe. Governado pela ADR-0034.
+
 ### Changed
 
 - Maintenance Checkpoint: `report_definition_detail_panel`,

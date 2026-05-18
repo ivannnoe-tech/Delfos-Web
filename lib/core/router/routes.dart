@@ -31,6 +31,10 @@ class AppRoutes {
     name: 'report-definitions',
     path: '/catalog/report-definitions',
   );
+  static const semanticModels = AppRoute(
+    name: 'semantic-models',
+    path: '/catalog/semantic-models',
+  );
   static const executionRequests = AppRoute(
     name: 'runtime-execution-requests',
     path: '/runtime/execution-requests',

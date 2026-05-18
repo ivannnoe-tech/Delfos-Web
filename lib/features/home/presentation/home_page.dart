@@ -17,6 +17,7 @@ import '../../field_mappings/application/field_mappings_providers.dart';
 import '../../field_mappings/domain/field_mapping.dart';
 import '../../report_definitions/application/report_definitions_providers.dart';
 import '../../report_definitions/domain/report_definition.dart';
+import '../../semantic_models/application/semantic_models_providers.dart';
 
 /// Catalog Hub — aggregates all 6 asset providers into a single
 /// governance-aware dashboard with health summary and per-type cards.
@@ -31,6 +32,7 @@ class HomePage extends ConsumerWidget {
     final fieldMappingsAsync = ref.watch(fieldMappingsProvider);
     final reportsAsync = ref.watch(reportDefinitionsProvider);
     final connectionsAsync = ref.watch(connectionsProvider);
+    final semanticModelsAsync = ref.watch(semanticModelsProvider);
 
     // All loading → show loading state.
     final allLoading = datasetsAsync.isLoading &&
@@ -97,6 +99,7 @@ class HomePage extends ConsumerWidget {
     final fieldMappings = fieldMappingsAsync.valueOrNull ?? [];
     final reports = reportsAsync.valueOrNull ?? [];
     final connections = connectionsAsync.valueOrNull ?? [];
+    final semanticModels = semanticModelsAsync.valueOrNull ?? [];
 
     return DelfosPageScaffold(
       title: 'Catálogo Analítico',
@@ -267,6 +270,35 @@ class HomePage extends ConsumerWidget {
                   draftCount: 0,
                   description: 'Fontes de dados configuradas',
                   onViewAll: () => context.go(AppRoutes.connections.path),
+                ),
+              ),
+              _constrainedCard(
+                child: CatalogHubSection(
+                  title: 'Camada Semântica',
+                  icon: Icons.schema,
+                  tone: CatalogBadgeTone.primary,
+                  totalCount: semanticModels.length,
+                  activeCount: semanticModels
+                      .where(
+                        (m) =>
+                            m.status == 'verified' || m.status == 'certified',
+                      )
+                      .length,
+                  draftCount:
+                      semanticModels.where((m) => m.status == 'draft').length,
+                  description: 'Modelos semânticos declarativos',
+                  warningCount: semanticModels
+                      .where(
+                        (m) => m.description == null || m.description!.isEmpty,
+                      )
+                      .length,
+                  withDescriptionCount: semanticModels
+                      .where(
+                        (m) =>
+                            m.description != null && m.description!.isNotEmpty,
+                      )
+                      .length,
+                  onViewAll: () => context.go(AppRoutes.semanticModels.path),
                 ),
               ),
             ],

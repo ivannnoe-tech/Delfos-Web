@@ -9,6 +9,7 @@ O app usa `API_URL` e headers temporários (`DELFOS_ADMIN_KEY`, `DELFOS_TENANT_I
 Após a **Execution Phase** a UX é uma foundation premium declarativa — toda metadata-only, sem runtime real. Resumo consolidado em [`docs/web-execution-phase-checkpoint.md`](./docs/web-execution-phase-checkpoint.md).
 
 - Catálogos declarativos: datasets, queries, dashboards, relatórios, conexões, credenciais, De-Para.
+- Camada Semântica declarativa (`/catalog/semantic-models`) — modelos semânticos com measures, dimensions e glossário; metadata-only, sem semantic engine real.
 - Catalog Hub (`/`) com health summary governado.
 - Builders declarativos interativos (drawers em abas) de query, dashboard e report — composição declarativa, sem execução real.
 - Semantic Foundation UX, Explainability UX e Template UX nos painéis de detalhe (governança, qualidade semântica, lineage declarativa, trust/readiness, preview e prontidão de template).

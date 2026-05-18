@@ -12,6 +12,7 @@ import '../../features/field_mappings/presentation/field_mappings_page.dart';
 import '../../features/home/presentation/home_page.dart';
 import '../../features/report_definitions/presentation/report_definitions_page.dart';
 import '../../features/runtime/presentation/execution_requests_page.dart';
+import '../../features/semantic_models/presentation/semantic_models_page.dart';
 import '../../shared/layout/delfos_app_shell.dart';
 import 'guards.dart';
 import 'routes.dart';
@@ -70,6 +71,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             name: AppRoutes.reportDefinitions.name,
             path: AppRoutes.reportDefinitions.path,
             builder: (context, state) => const ReportDefinitionsPage(),
+          ),
+          GoRoute(
+            name: AppRoutes.semanticModels.name,
+            path: AppRoutes.semanticModels.path,
+            builder: (context, state) => const SemanticModelsPage(),
           ),
           GoRoute(
             name: AppRoutes.executionRequests.name,

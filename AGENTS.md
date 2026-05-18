@@ -108,6 +108,7 @@ Detalhes em `docs/frontend-architecture.md`.
 | data_catalog / dashboard_definitions | `features/data_catalog/` | Implementado — catálogo + builder declarativo em abas + preview demo |
 | report_definitions | `features/report_definitions/` | Implementado — catálogo + builder declarativo |
 | templates | `features/templates/` | Implementado — Template UX (readiness/preview/badges/domínio); seções compostas nos detail panels |
+| semantic_models | `features/semantic_models/` | Implementado — Camada Semântica declarativa (modelos semânticos: measures, dimensions, glossário, governança); metadata-only, sem semantic engine real |
 | runtime | `features/runtime/` | Implementado — Runtime Monitor Foundation (dry-run, demo-execute; sem conector real) |
 | connections | `features/connections/` | Implementado — catálogo de fontes de dados declarativas |
 | credentials | `features/credentials/` | Implementado — catálogo de credenciais protegidas (referências, nunca o segredo) |

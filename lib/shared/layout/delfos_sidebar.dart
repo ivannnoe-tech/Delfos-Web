@@ -64,6 +64,11 @@ List<_NavGroup> _navGroups() => [
           'Dashboards',
           AppRoutes.dashboardDefinitions.path,
         ),
+        _NavEntry(
+          Icons.schema_outlined,
+          'Camada Semântica',
+          AppRoutes.semanticModels.path,
+        ),
       ]),
       _NavGroup('Execução', [
         _NavEntry(
