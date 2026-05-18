@@ -60,5 +60,3 @@ const List<String> semanticCardinalityHints = [
   'high',
   'unknown',
 ];
-
-const List<String> semanticQualityLevels = ['weak', 'fair', 'good', 'strong'];

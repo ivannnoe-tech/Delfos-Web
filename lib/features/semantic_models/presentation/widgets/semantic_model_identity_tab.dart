@@ -2,15 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
-
-const _semanticModelStatuses = <String>[
-  'draft',
-  'review',
-  'verified',
-  'certified',
-  'deprecated',
-  'archived',
-];
+import 'semantic_model_enums.dart';
 
 /// "Identidade" tab — stateless relocation of the identity/governance field
 /// column that previously lived inside [SemanticModelFormDrawer].
@@ -83,7 +75,7 @@ class SemanticModelIdentityTab extends StatelessWidget {
             label: 'Status',
             value: status,
             options: [
-              for (final s in _semanticModelStatuses)
+              for (final s in semanticModelStatuses)
                 DelfosSelectOption(
                   value: s,
                   label: s,

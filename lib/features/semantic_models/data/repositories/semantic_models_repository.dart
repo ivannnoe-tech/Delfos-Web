@@ -102,8 +102,15 @@ Map<String, Object?> _draftPayload(SemanticModelDraft draft) {
 Map<String, Object?> debugSemanticModelDraftPayload(SemanticModelDraft draft) =>
     _draftPayload(draft);
 
+/// Test-only accessor for the update payload builder. Not used in production.
+@visibleForTesting
+Map<String, Object?> debugSemanticModelUpdatePayload(
+  SemanticModelUpdate update,
+) =>
+    _updatePayload(update);
+
 Map<String, Object?> _updatePayload(SemanticModelUpdate update) {
-  return _withoutEmptyValues({
+  final payload = _withoutEmptyValues({
     'modelKey': _safeOptionalText(update.modelKey),
     'name': _safeOptionalText(update.name),
     'description': _safeOptionalText(update.description),
@@ -114,11 +121,16 @@ Map<String, Object?> _updatePayload(SemanticModelUpdate update) {
     'steward': _safeOptionalText(update.steward),
     'certificationOwner': _safeOptionalText(update.certificationOwner),
     'tags': update.tags == null ? null : _safeKeys(update.tags!),
-    'measures': update.measures,
-    'dimensions': update.dimensions,
-    'glossaryTerms': update.glossaryTerms,
-    'quality': update.quality,
   });
+  // Nested arrays must be sent explicitly even when empty so the API can
+  // clear stale items. They are only omitted when null (i.e. not touched).
+  if (update.measures != null) payload['measures'] = update.measures;
+  if (update.dimensions != null) payload['dimensions'] = update.dimensions;
+  if (update.glossaryTerms != null) {
+    payload['glossaryTerms'] = update.glossaryTerms;
+  }
+  if (update.quality != null) payload['quality'] = update.quality;
+  return payload;
 }
 
 Map<String, Object?> _withoutEmptyValues(Map<String, Object?> values) {

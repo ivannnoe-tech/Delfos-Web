@@ -26,4 +26,29 @@ void main() {
     expect((payload['dimensions'] as List), hasLength(1));
     expect((payload['glossaryTerms'] as List), hasLength(1));
   });
+
+  test(
+    'update payload retains empty measures list so API can clear stale items',
+    () {
+      final update = const SemanticModelUpdate(
+        name: 'Updated Name',
+        measures: [],
+      );
+      final payload = debugSemanticModelUpdatePayload(update);
+      expect(payload.containsKey('measures'), isTrue);
+      expect(payload['measures'], isEmpty);
+    },
+  );
+
+  test(
+    'update payload omits nested arrays when null (not edited)',
+    () {
+      final update = const SemanticModelUpdate(name: 'Updated Name');
+      final payload = debugSemanticModelUpdatePayload(update);
+      expect(payload.containsKey('measures'), isFalse);
+      expect(payload.containsKey('dimensions'), isFalse);
+      expect(payload.containsKey('glossaryTerms'), isFalse);
+      expect(payload.containsKey('quality'), isFalse);
+    },
+  );
 }

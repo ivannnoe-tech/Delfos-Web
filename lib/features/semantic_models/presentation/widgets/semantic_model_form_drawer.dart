@@ -4,6 +4,7 @@ import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/delfos_widgets.dart';
 import '../../domain/semantic_model.dart';
 import 'semantic_dimension_form_state.dart';
+import 'semantic_model_enums.dart';
 import 'semantic_glossary_term_form_state.dart';
 import 'semantic_measure_form_state.dart';
 import 'semantic_model_dimensions_tab.dart';
@@ -170,9 +171,9 @@ class _SemanticModelFormDrawerState extends State<SemanticModelFormDrawer>
     _tagsController = TextEditingController(text: model?.tags.join(', '));
     _datasetKeysController =
         TextEditingController(text: model?.datasetKeys.join(', '));
-    _status = _semanticModelStatuses.contains(model?.status)
+    _status = semanticModelStatuses.contains(model?.status)
         ? model!.status
-        : _semanticModelStatuses.first;
+        : semanticModelStatuses.first;
     _measures = (model?.measures ?? const <Map<String, Object?>>[])
         .map(MeasureFormState.fromMap)
         .toList(growable: true);
@@ -479,12 +480,3 @@ class _SemanticModelFormDrawerState extends State<SemanticModelFormDrawer>
         .toList(growable: false);
   }
 }
-
-const _semanticModelStatuses = <String>[
-  'draft',
-  'review',
-  'verified',
-  'certified',
-  'deprecated',
-  'archived',
-];
