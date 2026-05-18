@@ -64,6 +64,10 @@ class SemanticModelDraft {
     this.owner,
     this.steward,
     this.certificationOwner,
+    this.measures = const [],
+    this.dimensions = const [],
+    this.glossaryTerms = const [],
+    this.quality,
   });
 
   final String tenantId;
@@ -76,6 +80,10 @@ class SemanticModelDraft {
   final String? steward;
   final String? certificationOwner;
   final List<String> tags;
+  final List<Map<String, Object?>> measures;
+  final List<Map<String, Object?>> dimensions;
+  final List<Map<String, Object?>> glossaryTerms;
+  final Map<String, Object?>? quality;
 }
 
 /// Update payload — every field optional.
@@ -90,6 +98,10 @@ class SemanticModelUpdate {
     this.steward,
     this.certificationOwner,
     this.tags,
+    this.measures,
+    this.dimensions,
+    this.glossaryTerms,
+    this.quality,
   });
 
   final String? modelKey;
@@ -101,4 +113,8 @@ class SemanticModelUpdate {
   final String? steward;
   final String? certificationOwner;
   final List<String>? tags;
+  final List<Map<String, Object?>>? measures;
+  final List<Map<String, Object?>>? dimensions;
+  final List<Map<String, Object?>>? glossaryTerms;
+  final Map<String, Object?>? quality;
 }
