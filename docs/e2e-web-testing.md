@@ -148,6 +148,14 @@ automatico e os criterios para tanto.
 condicional do builder/modal foi removido na Fase G.2 (CORS resolvido). Qualquer
 skip novo neste suite e regressao — investigar, nao mascarar.
 
+> **Banco da API e o E2E integrado.** O MongoDB citado aqui e os comandos
+> `docker compose up -d mongo` sao **detalhe interno do `delfos-api`**, nao uma
+> dependencia do `delfos-web`. O `delfos-api` aprovou (ADR-0035) migrar o banco
+> primario de MongoDB para PostgreSQL de forma faseada; quando isso ocorrer, o
+> runbook abaixo passara a subir PostgreSQL no lugar de MongoDB. Essa troca **e
+> transparente para o `delfos-web`**: o contrato REST nao muda e nenhum
+> client/provider/repository do web e afetado.
+
 ### 9.1 Runbook
 
 1. Subir o `delfos-api` local com banco de teste e seed demo:
