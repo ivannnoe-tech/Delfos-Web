@@ -279,48 +279,57 @@ class _TechnicalDetails extends StatelessWidget {
       data: Theme.of(context).copyWith(
         dividerColor: colors.surface.withValues(alpha: 0),
       ),
-      child: ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        childrenPadding: EdgeInsets.zero,
-        title: const Text('Detalhes t\u00e9cnicos'),
-        children: [
-          CatalogDetailRow(
-            label: 'Query ID',
-            value: result.queryDefinitionId,
-            monospace: true,
-          ),
-          CatalogDetailRow(
-            label: 'Query key',
-            value: result.queryKey,
-            monospace: true,
-          ),
-          CatalogDetailRow(label: 'Mode', value: result.mode),
-          CatalogDetailRow(label: 'Generated at', value: result.generatedAt),
-          const SizedBox(height: DelfosSpacing.xs),
-          const CatalogDetailLabel(label: 'Columns'),
-          const SizedBox(height: DelfosSpacing.xxs),
-          CatalogDetailTable(
-            columns: const [
-              CatalogTableColumn('Key'),
-              CatalogTableColumn('Label'),
-              CatalogTableColumn('Type'),
-            ],
-            rows: result.columns
-                .map(
-                  (column) => [
-                    displayValue(column.key),
-                    displayValue(column.label),
-                    displayValue(column.type),
-                  ],
-                )
-                .toList(growable: false),
-            emptyLabel: 'Nenhuma coluna declarada.',
-          ),
-          const SizedBox(height: DelfosSpacing.xs),
-          const CatalogDetailLabel(label: 'Meta'),
-          const SizedBox(height: DelfosSpacing.xxs),
-          CatalogMetadataBlock(values: result.meta),
-        ],
+      // ExpansionTile renders a ListTile; it must sit on its own Material so
+      // the colored DecoratedBox of the surrounding detail panel does not
+      // hide the tile background/ink (Flutter assertion).
+      child: Material(
+        type: MaterialType.transparency,
+        child: ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: EdgeInsets.zero,
+          title: const Text('Detalhes t\u00e9cnicos'),
+          children: [
+            CatalogDetailRow(
+              label: 'Query ID',
+              value: result.queryDefinitionId,
+              monospace: true,
+            ),
+            CatalogDetailRow(
+              label: 'Query key',
+              value: result.queryKey,
+              monospace: true,
+            ),
+            CatalogDetailRow(label: 'Mode', value: result.mode),
+            CatalogDetailRow(
+              label: 'Generated at',
+              value: result.generatedAt,
+            ),
+            const SizedBox(height: DelfosSpacing.xs),
+            const CatalogDetailLabel(label: 'Columns'),
+            const SizedBox(height: DelfosSpacing.xxs),
+            CatalogDetailTable(
+              columns: const [
+                CatalogTableColumn('Key'),
+                CatalogTableColumn('Label'),
+                CatalogTableColumn('Type'),
+              ],
+              rows: result.columns
+                  .map(
+                    (column) => [
+                      displayValue(column.key),
+                      displayValue(column.label),
+                      displayValue(column.type),
+                    ],
+                  )
+                  .toList(growable: false),
+              emptyLabel: 'Nenhuma coluna declarada.',
+            ),
+            const SizedBox(height: DelfosSpacing.xs),
+            const CatalogDetailLabel(label: 'Meta'),
+            const SizedBox(height: DelfosSpacing.xxs),
+            CatalogMetadataBlock(values: result.meta),
+          ],
+        ),
       ),
     );
   }
